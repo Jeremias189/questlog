@@ -21,7 +21,7 @@ function receiveTransfer(){
      if(warning){fallback();return}
      try{
        localStorage.setItem('questlog-before-transfer',JSON.stringify(s))
-       s=next;normalize();previewItem=null;tryGrade=null;tick();newDay()
+       resetJourney();s=next;normalize();previewItem=null;tryGrade=null;tick();newDay()
        finish('Spielstand übernommen');queueSync(10)
      }catch{fallback()}
    }

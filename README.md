@@ -44,3 +44,11 @@ Der Browser erzeugt einen zufälligen Gerätecode. Web Crypto leitet mit HKDF zw
 Die Anwendung prüft im Vordergrund alle zehn Sekunden und beim Zurückkehren auf Änderungen. Nach Spielaktionen beginnt der Upload nach kurzer Verzögerung. Bei unterbrochener Verbindung bleibt der lokale Stand erhalten. Verlorene Codes können ohne ein verbundenes Gerät oder eine Sicherung nicht wiederhergestellt werden.
 
 `npm test` prüft die Zusammenführung von Fortschritten, doppelte Belohnungen, konkurrierende Einkäufe, Zugriffsgrenzen und die Versionskontrolle. Der Build übernimmt die Dateien aus `src/`. Die Lizenzen der eingebetteten Schriftarten und Symbole stehen am Ende der HTML-Datei.
+
+## Die Nachtlande
+
+Vom Lager öffnen die Waldhütte und der Steg zwei Wege. Am Steg führt die Karte neben dem Boot zu den vier Bossen und in die Reliktschmiede. In der Mitte der Weltkarte führt „Dein Lager“ wieder zu den Tagesquests. Der bisherige Ausbau des Vorratshauses gilt für den Steg mit. Alle Gebäude sind weiterhin für Gold ausbaubar.
+
+Die Hütte erlaubt freie Kombinationen aus sechs Bereichen. Ein Zimmerstil ist eine Vorschau. Erst das Speichern übernimmt die verfügbaren Stücke. Die automatische Beleuchtung richtet sich nach der Ortszeit des Geräts. Ab 6 Uhr ist Tag, ab 19 Uhr Abend. Unter Freischaltungen lässt sich ein Wunsch an die Questliste heften. Die Rüstkammer prüft bei jedem Kauf den Besitz der vorigen Stufe, die Aufgabe und das verfügbare Gold. Bereits gekaufte Stufen bleiben erhalten.
+
+Die Daten der Erweiterung stehen im optionalen Feld `realm` der vorhandenen Sicherung. Ein fehlendes Feld erzeugt beim Laden die Grundausstattung. Die Queststatistik wertet auch frühere Tagesdaten aus. Belohnungen, Käufe und Einrichtung werden mit dem bestehenden Gerätecode abgeglichen. Der laufende Kampf bleibt beim Wechsel zwischen Spielansichten erhalten und endet beim Neuladen. Für ein Update die Seite auf allen verbundenen Geräten neu laden.

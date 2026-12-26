@@ -1,0 +1,174 @@
+function campDoors(){
+ return b("modal.close();travel('home')",'','campDoor','aria-label="Waldhütte betreten"')+
+  b("modal.close();travel('steg')",'','campDock','aria-label="Zum Steg"')
+}
+function destinations(){
+ const link=(to,pic,label,sub)=>b("travel('"+to+"')",art(pic,42)+'<span>'+label+'<small>'+sub+'</small></span>'+ic('ChevronRight'),'gateway')
+ return '<div class="roads">'+link('home','cabin','Waldhütte betreten','Zimmer & Begleiter')+link('steg','compass','Zum Steg','Boot & Weltkarte')+'</div>'
+}
+function backCamp(){return b('go(0)',ic('TentTree')+'Zum Lager')}
+function heading(label,action=backCamp()){return '<div class="heading line"><h1>'+label+'</h1>'+action+'</div>'}
+function pier(){
+ return heading('Am Steg')+
+ '<div class="scene pic-steg">'+sparks(0,14+s.build[4]*4)+'<div class="ribbon">Steg · Stufe '+s.build[4]+'</div>'+b("travel('map')",'','paper','aria-label="Pergament auf der Kiste öffnen"')+'</div>'+
+ '<div class="launch line">'+art('compass',44)+'<span><strong>Die Nachtlande</strong><small>Tippe auf die Karte neben dem Boot.</small></span>'+
+ b("travel('map')",'Weltkarte öffnen','primary')+'</div><div class="places">'+
+ mons.map((m,i)=>b('intro('+i+')','<span class="landscape pic-b'+(i+1)+'"></span>'+m.arena,'beast')).join('')+'</div>'
+}
+const pic=(name,cls='token')=>'<img class="'+cls+'" src="realm-'+name+'.webp" alt="">'
+const secretSlot=[[5,8],[5,6],[5,7],[4,5],[5,9]]
+const prizeSlot=[[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,2],[-1,-1,-1,-1,-1],[-1,0,9,3,6],[-1,1,4,5,7,8]]
+const rooms=[
+ decor.map(x=>x[1]),decor.map(x=>x[2]),['Schreibtisch','Rüstkammer','Kräuterregal','Schneekugel','Zaubertisch','Sternwarte'],
+ ['Sternenteppich','Drachenteppich','Moosteppich','Frostteppich','Mondteppich'],
+ ['Kein Begleiter','Minidrache','Moosling','Wolfswelpe','Mondkatze',treasures[3]],
+ ['Freier Platz','Magisches Bücherregal','Magische Kristallkugel','Alchemietisch','Handelszimmer','Goldener Thron',treasures[1],treasures[2],treasures[0],treasures[4]]
+]
+const roomTabs=['Bett','Kamin','Tisch','Teppich','Begleiter','Schätze']
+const petId=(j,k)=>secretSlot.findIndex(([a,z])=>j===a&&k===z)
+const unlockedPrize=i=>s.realm.awards.includes(i)
+function available(j,k){
+ if(!k)return true
+ const sec=petId(j,k)
+ if(sec>=0)return s.realm.secrets.includes(sec)
+ const p=prizeSlot[j][k]
+ return p>=0?unlockedPrize(p):beatBoss(k-1)
+}
+function itemHint(j,k){
+ if(available(j,k))return k?'Freigeschaltet':'Grundausstattung'
+ if(petId(j,k)>=0)return 'Geheimer Schatz'
+ const p=prizeSlot[j][k]
+ return p>=0?prizes()[p][2]:'Besiege '+mons[k-1].name+' · '+mons[k-1].arena+'.'
+}
+function styleArt(j,k){
+ if(!k&&j>=4)return ic('X',24)
+ const sec=petId(j,k)
+ if(sec>=0)return pic('v'+sec)
+ if(j===5)return pic(['','u0','u1','v6','v7','v8'][k])
+ if(j===3)return '<i class="thumb rugSample rug'+k+' pic-'+(k?'tag':'r0')+'"></i>'
+ return '<i class="thumb pic-slot'+(k===5?0:k)+Math.min(3,j)+'"></i>'
+}
+let skyMode=0,shownSun=true,roomDraft=null,roomSlot=0
+const sunUp=()=>new Date().getHours()>=6&&new Date().getHours()<19
+const currentRoom=()=>roomDraft||s.realm.room
+function trySet(k){
+ travel('home')
+ roomSlot=0
+ roomDraft=[k,k,k,k,k,s.realm.room[5]]
+ render()
+}
+function tryPiece(j,k){
+ if(!rooms[j]?.[k])return
+ if(page!=='home'||tab!==5)travel('home')
+ closePop()
+ roomSlot=j
+ roomDraft=[...currentRoom()]
+ roomDraft[j]=k
+ render()
+}
+function roomSave(){
+ if(!roomDraft)return
+ const draft=roomDraft
+ let changes=0
+ draft.forEach((v,j)=>{
+   if(v!==s.realm.room[j]&&available(j,v)){s.realm.room[j]=v;changes++}
+ })
+ roomDraft=null
+ save();render();toast(changes?'Einrichtung gespeichert':'Dein Zimmer ist unverändert.')
+}
+function roomArt(parts,daylight,interactive=true){
+ const [bed,fireplace,desk,rug,pet,prize]=parts
+ const glow=rug===1&&hasBadge('hard0')
+ const mat=rug===1?'tag':'r'+rug
+ const petFits=rug>=2&&rug===pet
+ const areas=[[15,49,26,63],[54,41,17,55],[75,35,22,55],[54,82,43,22],[55,79,14,17],[83,73,13,35]]
+ const layers=[bed,fireplace,desk===5?0:desk].map((k,j)=>k?'<div class="layer l'+j+' pic-r'+k+'"></div>':'').join('')
+ const companion=pet===1?daylight?'<div class="wander"><i></i></div>':'<div class="layer sleep pic-abend"></div>':
+  pet===5?pic('v3','littleBlack'):pet&&!petFits?'<div class="layer familiar pet'+pet+' pic-r'+pet+'"></div>':''
+ const extra=prize?pic(['','u0','u1','v6','v7','v8','v1','v2','v0','v4'][prize],'placed placed'+prize):''
+ const touches=interactive?areas.map(([x,y,w,h],j)=>b('roomSlot='+j+';render()','','zone','aria-label="'+roomTabs[j]+' bearbeiten" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%"')).join('')+
+ b('go(0)','','zone door','aria-label="Durch die Tür zum Lager"'):''
+ return '<div class="scene room pic-r0">'+layers+
+ (daylight?'<div class="layer sunlight pic-tag"></div><div class="rays"></div>':'')+
+ (rug?'<div class="layer l3 pic-'+mat+(glow?' goldStitch':'')+'"></div>':'')+
+ (rug>=2&&!petFits?'<div class="layer middleRug pic-tag rug'+rug+'"></div>':'')+
+ (rug===1&&s.realm.wins[0]>=10?'<div class="rugSparks">'+sparks(1,20)+'</div>':'')+
+ (desk===5?'<div class="starArc">'+sparks(3,28)+art('sky',38)+'</div>':'')+
+ sparks('home',12)+'<div class="embers"></div>'+extra+companion+touches+'</div>'
+}
+function largeRoom(){
+ pop.classList.add('enlarged')
+ popup('Deine Waldhütte',roomArt(currentRoom(),shownSun,false))
+}
+pop.addEventListener('close',()=>{if(!pop.open)pop.classList.remove('enlarged')})
+function room(){
+ const parts=currentRoom(),j=roomSlot,k=parts[j]
+ shownSun=skyMode===0?sunUp():skyMode===1
+ const blocked=parts.some((v,i)=>!available(i,v))
+ const changes=parts.some((v,i)=>available(i,v)&&v!==s.realm.room[i])
+ const design=parts.slice(0,5).every(v=>v===parts[0])?parts[0]:-1
+ const mode=['Auto','Tag','Abend'].map((t,i)=>b('skyMode='+i+';render()',t,'','aria-pressed="'+(i===skyMode)+'"')).join('')
+ const tabs=roomTabs.map((t,i)=>b('roomSlot='+i+';render()',t,'','aria-pressed="'+(i===j)+'"')).join('')
+ const pieces=rooms[j].map((name,i)=>b('tryPiece('+j+','+i+')',styleArt(j,i)+'<span>'+name+'</span>'+(available(j,i)?'':ic('LockKeyhole',14)),'','aria-pressed="'+(k===i)+'"')).join('')
+ const sets=decor.map((r,i)=>b('trySet('+i+')','<i class="landscape pic-r'+i+'"></i>'+r[0],'','aria-pressed="'+(design===i)+'"')).join('')
+ const note=parts[4]===1?(shownSun?'Der kleine Drache erkundet dein Zimmer.':'Der kleine Drache schläft am Kamin.'):'Tippe auf einen Bereich und wähle ein Möbelstück.'
+ return heading('Deine Waldhütte')+roomArt(parts,shownSun)+
+ '<div class="line roomTime"><div class="seg">'+mode+'</div>'+b('largeRoom()',ic('Eye',16)+'Groß ansehen')+'</div>'+
+ '<div class="line roomNote"><span>'+note+'</span>'+b('dragonPath()','Drachenei','textbtn')+'</div>'+
+ '<section class="furnish"><div class="seg roomTabs">'+tabs+'</div><div class="swatches">'+pieces+'</div>'+
+ '<div class="line foot"><span><strong>'+rooms[j][k]+'</strong><small>'+itemHint(j,k)+'</small></span>'+
+ (roomDraft?b('roomDraft=null;render()','Zurücksetzen'):'')+'</div>'+
+ (roomDraft?b('roomSave()',changes?(blocked?'Nur freigeschaltete Teile übernehmen':'Einrichtung speichern'):blocked?'Gesperrt · Nur Vorschau':'Bereits eingerichtet','primary full end',changes?'':'disabled'):'')+
+ '</section><div class="pair end">'+b("travel('collection')",ic('KeyRound')+'Freischaltungen','soft full')+b("travel('steg')",ic('MapPin')+'Zum Steg','soft full')+'</div>'+
+ '<h3 class="end">Zimmerstile ausprobieren</h3><div class="swatches styles">'+sets+'</div>'
+}
+function pinWish(i){
+ if(!prizes()[i])return
+ s.realm.wish=s.realm.wish===i?-1:i
+ save();go(0)
+ toast(s.realm.wish<0?'Wunsch entfernt':'Wunsch an deine Tagesquests angeheftet')
+}
+function prizeBar(i,p){
+ const [,name,,v,m,u,extra]=p
+ return '<span class="prizeText"><strong>'+name+'</strong><small>'+(unlockedPrize(i)?'Freigeschaltet':v+' / '+m+' '+u+(extra?'':' · Boss fehlt'))+'</small>'+bar(v,m)+'</span>'
+}
+function wishCard(){
+ const i=s.realm.wish,p=prizes()[i]
+ return '<div class="card wishCard"><div class="flex between"><h3>Dein Wunsch</h3>'+btn("travel('collection')",p?'Ändern':'Auswählen','xp')+'</div>'+
+ (p?b('prizeDetails('+i+')',pic(p[0])+prizeBar(i,p),'wishRow'):b("travel('collection')",pic('v5')+'<span>Wähle eine Belohnung und verfolge hier deinen Fortschritt.</span>','wishRow'))+'</div>'
+}
+function furnishings(){
+ return heading('Freischaltungen',b("travel('home')",ic('House')+'Zur Hütte'))+
+ '<p>Wähle einen Wunsch für dein Questlog. Bisherige Erfolge zählen mit.</p><div class="unlockGrid">'+prizes().map((p,i)=>
+ b('prizeDetails('+i+')',pic(p[0])+'<span class="prizeCopy">'+prizeBar(i,p)+'<small>'+p[2]+'</small></span>'+(s.realm.wish===i?ic('Heart'):unlockedPrize(i)?ic('Check'):''),'prize')).join('')+
+ '</div>'+b('dragonPath()','Der Drachenteppich','soft full end')
+}
+function prizeDetails(i){
+ if(i===0)return dragonPath()
+ const p=prizes()[i]
+ const books=i===1?'<div class="volumes">'+seq(5,j=>'<span class="'+(p[3]>=(j+1)*100?'lit':'')+'">'+art('book',26)+(j+1)*100+'</span>')+'</div>':''
+ popup(p[1],pic(p[0],'bigToken')+books+'<p>'+p[2]+'</p>'+prizeBar(i,p)+
+ b('tryPiece('+p[7]+','+p[8]+')',unlockedPrize(i)?'Im Zimmer einrichten':'Im Zimmer ausprobieren','primary full end')+
+ b('pinWish('+i+')',s.realm.wish===i?'Wunsch entfernen':'Als Wunsch anheften','soft full end'))
+}
+function dragonPath(){
+ const p=prizes()[0]
+ popup('Der Drachenteppich','<div class="landscape pic-r1 intro"></div>'+[
+ ['u2','Teppich und Ei','Besiege Aschenschwinge am Glutpass.',beatBoss(0)],
+ ['v5','Ein Drache schlüpft','Sieben Tage mit je drei Quests. '+p[3]+' / 7 Tage',unlockedPrize(0)],
+ ['slot11','Glühende Goldstickerei','Besiege Aschenschwinge auf Albtraum.',hasBadge('hard0')],
+ ['b1','Fliegende Funken',s.realm.wins[0]+' / 10 Siege am Glutpass',s.realm.wins[0]>=10]
+ ].map(([k,n,t,ok])=>'<div class="flex dragonStep">'+pic(k)+'<span><strong>'+n+'</strong><small>'+t+'</small></span>'+ic(ok?'Check':'LockKeyhole',17)+'</div>').join('')+
+ b('trySet(1)','Drachenhort ansehen','primary full end')+b('pinWish(0)',s.realm.wish===0?'Wunsch entfernen':'Als Wunsch anheften','soft full end')+
+ b("travel('map');intro(0)",'Zum Glutpass','soft full end'))
+}
+let secretIndex=0
+function secrets(){
+ const i=secretIndex,open=s.realm.secrets.includes(i),[j,k]=secretSlot[i]
+ return heading('Geheime Schätze',b('go(4)',ic('Shirt')+'Shop'))+
+ '<div class="mystery">'+b('magnifySecret()',pic('v'+i,'bigToken'),'focusArt','aria-label="Schatz vergrößern"')+
+ '<div><span class="tag">'+(open?'Freigeschaltet':'Anprobe')+'</span><h2>'+treasures[i]+'</h2><p>'+(open?'Dieser Schatz gehört dir.':'Die Aufgabe bleibt geheim.')+'</p>'+
+ b('tryPiece('+j+','+k+')',open?'Im Zimmer einrichten':'Im Zimmer ansehen','primary')+'</div></div>'+
+ '<div class="swatches rare">'+treasures.map((n,k)=>b('secretIndex='+k+';render()',pic('v'+k)+n,'','aria-pressed="'+(i===k)+'"')).join('')+'</div>'
+}
+function magnifySecret(){popup(treasures[secretIndex],pic('v'+secretIndex,'bigToken'))}

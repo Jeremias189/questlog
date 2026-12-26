@@ -60,75 +60,8 @@ function caveOutfit(){
    (set[2]===10?seam(arm,'M1086 455H1134','M1085 462L1087 474H1126L1130 461'):'')
  return tint(set[0],cape)+'<svg class="seams" aria-hidden="true" viewBox="0 0 2172 724" fill="none">'+embroidery+'</svg><i class="caveGear head'+hat+' arm'+arm+'">'+equipment(set,52.46,53.35,4.32,3)+'</i>'
 }
-function itemArt(k,set){
- if(k<=5||k===10)return portrait(set)
- const a=k<=9?k-2:k-3,[,,w,h]=plates.armour[2][a]
- return '<span class="avatar"><i class="solo">'+gear(a,50-49*Math.min(1,w/h),50-49*Math.min(1,h/w),98*Math.min(1,w/h),98*Math.min(1,h/w),k>10?23:0)+'</i></span>'
-}
 let tryGrade=null
 const grade=k=>s.forge[k]||1
-const grades=['','Basis','Vergoldet','Mondlicht']
+const grades=['','Basis','Veredelt','Legendär']
 const visibleGrade=(k,i)=>tab===4&&gearTab===i&&tryGrade!==null?tryGrade:grade(k)
 const forgeCost=(k,n)=>Math.round((55+goods[k][1]*.35)*(n===2?1:2.1)/5)*5
-function tryOn(k){
- previewItem=k;tryGrade=null;render()
- if(innerWidth<781&&document.querySelector('.fitting').getBoundingClientRect().top<0)document.querySelector('.fitting').scrollIntoView({block:'start'})
-}
-function selectSlot(i){
- gearTab=i;previewItem=null;tryGrade=null;render()
-}
-function refine(k,upgrade){
- if(!s.owned.includes(k)||slot(k)!==gearTab||k!==outfit()[gearTab]||upgrade!==grade(k)+1||upgrade>3||tryGrade!==upgrade)return
- tick()
- const price=forgeCost(k,upgrade)
- if(s.money<price)return
- s.money-=price
- s.forge[k]=upgrade
- s.worn[gearTab]=k;previewItem=null;tryGrade=null
- finish(goods[k][0]+' · Stufe '+upgrade+' erreicht!')
-}
-function wardrobe(){
- const set=outfit(),look=set[gearTab],item=goods[look],owned=s.owned.includes(look),active=s.worn[gearTab]===look
- const current=grade(look),showing=visibleGrade(look,gearTab),price=owned?forgeCost(look,current+1):item[1]
- const next=current<3&&owned&&showing===current+1
- const benefit=[
-   ['Klassischer Stoff','Bestickter Goldsaum','Leuchtende Raute und eisblauer Saum'],
-   ['Klassische Kopfbedeckung','Goldband mit Stern','Leuchtender Mondstein'],
-   ['Klassische Ausrüstung','Goldener Glanz','Kristalllicht und leuchtende Gravur']
- ][gearTab][showing-1]
- const short='Noch '+(price-Math.floor(s.money))+' Gold nötig'
- let action=''
- if(!owned){
-   action=showing===1?btn('wear('+look+')',s.money<price?short:'Kaufen & anlegen · '+price+' Gold','primary wide',s.money<price):btn('tryGrade=1;render()','Zur Basis · '+price+' Gold','soft wide')
- }else if(next){
-   action=btn('refine('+look+','+showing+')',s.money<price?short:'Aufwerten & anlegen · '+price+' Gold','primary wide',s.money<price)
- }else if(showing!==current){
-   action=btn('tryGrade=null;render()','Zur aktuellen Stufe','soft wide')
- }else if(!active){
-   action=btn('wear('+look+')','Anlegen','primary wide')
- }else if(current<3){
-   action=btn('tryGrade='+(current+1)+';render()',ic('Eye',16)+'Ausbau ansehen · '+price+' Gold','primary wide')
- }else action=btn('',ic('Check',16)+'Höchste Stufe','primary wide',true)
- const ranks=[1,2,3].map(n=>'<button onclick="tryGrade='+n+';render()" aria-pressed="'+(showing===n)+'" aria-label="Stufe '+n+' '+grades[n]+'">'+(n===current&&owned?ic('Check',13):'')+'St. '+n+'</button>').join('')
- const fit='<section class="fitting card"><div class="flex between"><h3>'+esc(s.name)+'</h3><span class="count">'+(active&&current===showing?'Angelegt':'Anprobe')+'</span></div>'+
- '<div class="zoomFrame"><canvas data-camp="portrait" aria-label="Vorschau deiner Ausrüstung im Lager"></canvas></div>'+
- '<div class="forgeText"><h3>'+item[0]+'</h3><p class="xp">'+grades[showing]+' · Stufe '+showing+'</p><p>'+benefit+'</p></div>'+
- '<div class="gradeBar">'+ranks+'</div><div class="forgeAction">'+action+'</div></section>'
- return fit+'<section class="collection"><div class="flex between"><h2>Shop</h2><span class="count">'+s.owned.length+' / '+goods.length+'</span></div>'+
- '<div class="tabs">'+['Umhänge','Kopfbedeckung','Ausrüstung'].map((t,i)=>btn('selectSlot('+i+')',t,gearTab===i?'on':'')).join('')+'</div><div class="merch">'+
- seq(5,j=>{
- let k=5*gearTab+j,unit=[...s.worn];unit[gearTab]=k
- const has=s.owned.includes(k),worn=s.worn[gearTab]===k
- return btn('tryOn('+k+')',itemArt(k,unit)+'<b>'+goods[k][0]+'</b>'+(has?'<span class="'+(worn?'mint':'xp')+'">'+(worn?'Angelegt':'Besitz')+' · '+grade(k)+'/3</span>':coin(goods[k][1])),'item '+(k===look?'chosen':''))
- })+'</div><p>Probiere alle drei Stufen aus. Du kannst jedes Teil einzeln mit Gold aufwerten. Die Veredelung verändert nur das Aussehen.</p></section>'
-}
-function wear(k){
- if(!goods[k]||k!==previewItem)return
- tick()
- if(!s.owned.includes(k)){
-   let price=goods[k][1]
-   if(s.money<price)return
-   s.money-=price;s.owned.push(k)
- }
- s.worn[slot(k)]=k;previewItem=null;tryGrade=null;finish(goods[k][0]+' angelegt!')
-}

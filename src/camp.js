@@ -3,7 +3,7 @@ const buildings=[
  ['Waldhütte','House',125,3,'Gold / Std.','Anbau am See und neue Laternen'],
  ['Aussichtsturm','Telescope',280,6,'Gold / Std.','Wachturm mit leuchtendem Signal'],
  ['Goldmine','Pickaxe',440,9,'Gold / Std.','Ein Mineneingang am Berghang'],
- ['Vorratshaus','Warehouse',95,6,'Std. offline','Holzkisten am Ufer'],
+ ['Steg & Vorratshaus','Warehouse',95,6,'Std. offline','Holzkisten am Ufer'],
  ['Schatzkammer','KeyRound',145,20,'Gold je Tagestruhe','Eine wachsende Schatztruhe']
 ]
 const talents=[
@@ -23,6 +23,7 @@ const chestGold=()=>100+s.build[5]*20
 const offlineHours=()=>24+6*s.build[4]
 function normalize(){
  updateQuestPlan()
+ s.realm??=blankRealm()
  while(s.build.length<6)s.build.push(0)
  s.skills??=[0,0,0,0,0]
  s.forge??=Array(15).fill(1)
@@ -84,7 +85,7 @@ async function compareUpgrade(i,g,after=false){
  try{
    const ids=new Set([0,1,2,headSources[set[1]-5],handSources[set[2]-10]])
    const plates={}
-   await Promise.all([...ids].map(async id=>{plates[id]=await loadPlate(id)}))
+   await Promise.all([loadWear(plates,set,ranks),...[...ids].map(async id=>{plates[id]=await loadPlate(id)})])
    if(!holder.isConnected||!modal.open)return
    const frame=surface(W,H)
    for(const [j,canvas] of Array.from(holder.children).entries()){
@@ -123,7 +124,7 @@ function decorations(){
 }
 function landscape(cave=false){
  return cave?'<div class="world scene3">'+caveOutfit()+seq(10,i=>glint(1480+i*83%240,142+i*77%182,2+i%4,i))+'</div>':
- '<div class="world campView"><canvas data-camp="panorama" aria-label="Dein Lager am See"></canvas>'+decorations()+'</div>'
+ '<div class="world campView">'+(tab<2?campDoors():'')+'<canvas data-camp="panorama" aria-label="Dein Lager am See"></canvas>'+decorations()+'</div>'
 }
 function panorama(i,g){
  $('modal').classList.add('panorama')

@@ -285,48 +285,88 @@ function paintHero(c,plates,set,ranks){
  const [robeRank,hatRank,armRank]=ranks
  const cloth=dyeColors[cloak]
  if(hat)paint(c,plates[headSources[hat]],headShapes[hat],1.5)
- if(weapon)paint(c,plates[handSources[weapon]],gearShapes[weapon],1.5)
+ if(weapon&&armRank===1)paint(c,plates[handSources[weapon]],gearShapes[weapon],1.5)
  // Dye only the red textile, leaving copper, candlelight and leather untouched.
  c.save()
  c.clip(new Path2D(hem+' '+hood))
  if(hat>0)c.clip(new Path2D('M1198 300H1375V590H1198Z '+hatEdges[hat]),'evenodd')
- if(weapon>0)c.clip(new Path2D('M1198 300H1375V590H1198Z '+gearShapes[weapon]),'evenodd')
+ if(weapon>0&&armRank===1)c.clip(new Path2D('M1198 300H1375V590H1198Z '+gearShapes[weapon]),'evenodd')
  if(cloak!==0)material(c,'M1200 360H1368V590H1200Z',cloth,.95)
  if(robeRank>=2)material(c,hem,cloth,.24,'screen')
  c.restore()
- const gilt='#ffc34e',ice='#69efff'
- if(robeRank>=2){
-   strokeThread(c,'M1219 544L1233 553L1257 558L1275 560L1296 536','#723e29',6)
-   strokeThread(c,'M1219 543L1233 552L1257 557L1275 559L1296 535',robeRank===3?ice:gilt,3)
-   if(robeRank===3){
-     strokeThread(c,'M1259 532L1266 542L1256 551L1249 541Z',ice,3)
-     glimmer(c,1257,542,4,ice);shine(c,1261,546,53,ice,.38)
+ mantle(c,plates,cloak,robeRank)
+ regalia(c,plates,set,ranks)
+}
+// The same transparent garments as in the armoury, cut at the shoulders
+// for the sitting pose. Retain the original hood, bag, arms and firelight.
+const wearCache=new Map()
+async function loadWear(plates,set,ranks){
+ await Promise.all(set.map(async(k,i)=>{
+   const rank=ranks[i]
+   if(rank===1)return
+   const key='realm-g'+k+'-'+(rank-1)+'.webp'
+   if(!wearCache.has(key)){
+     const image=new Image()
+     image.src=key
+     wearCache.set(key,image.decode().then(()=>image).catch(e=>{wearCache.delete(key);throw e}))
+   }
+   plates['wear'+i]=await wearCache.get(key)
+ }))
+}
+function mantle(c,plates,k,n){
+ const image=plates.wear0
+ if(!image)return
+ const borders=[
+  ['M1 174H82L128 152L141 108L153 91L180 88L153 67','M0 191H45L66 165L105 148L141 128L151 97L193 89L156 61'],
+  ['M0 186H60L100 151L133 127L145 142L154 106L185 91L163 66','M0 191H55L87 164L134 149L151 113L154 96L197 96L158 59'],
+  ['M0 176H65L108 161L136 163L151 111L161 98L176 90L148 65','M0 198H42L98 171L121 153L145 149L149 106L157 96L195 95L155 58'],
+  ['M0 176H51L104 163L132 157L153 96L187 88L143 55','M0 192H76L91 176L104 155L143 134L156 93L189 90L156 57'],
+  ['M0 180H54L109 163L140 158L152 100L188 91L143 60','M0 194H62L84 170L120 157L148 141L154 100L200 92L163 55']
+ ]
+ c.save()
+ c.clip(new Path2D('M1130 440H1380V596H1130Z M1241 484L1250 470L1294 469L1300 482L1295 518L1286 527L1236 521Z'),'evenodd')
+ c.translate(1180,393)
+ c.clip(new Path2D(borders[k][n-2]+'L110 52L71 67L0 99Z'))
+ c.drawImage(image,0,0,200,200)
+ c.restore()
+ if(n===3)shine(c,1238,555,65,outfits[k][5],.26)
+}
+function regalia(c,plates,set,ranks){
+ const [,h,w]=set,[,hat,arm]=ranks
+ function draw(img,x,y,width,height,deg){
+   c.save()
+   c.translate(x,y)
+   c.rotate(deg*Math.PI/180)
+   c.drawImage(img,-width/2,-height/2,width,height)
+   c.restore()
+ }
+ if(plates.wear1){
+   const image=plates.wear1
+   // Keep the rear view of the helmet. Only show its upper crest and rims.
+   if(h===5){
+     const shade=hat===3?'#ffc93d':'#edb036'
+     strokeThread(c,'M1262 437Q1280 456 1312 449L1336 438',shade,3)
+     if(hat===3)strokeThread(c,'M1259 424L1275 436L1294 440L1311 437L1337 421',shade,2)
+     glimmer(c,1295,444,hat===3?8:4,shade)
+   }else if(h===9)draw(image,1306,356,hat===3?111:90,hat===3?88:69,0)
+   else if(h===8)draw(image,1303,390,157,120,-3)
+   else{
+     c.save()
+     const top=hat===3&&h===6?333:340
+     c.clip(new Path2D('M1200 295H1400V438L1342 416Q1294 437 1257 417L1200 439Z'))
+     draw(image,1300,top+63,h===7||hat===3?152:126,129,0)
+     c.restore()
    }
  }
- if(hatRank>=2){
-   const accent=hatRank===3?ice:gilt
-   let shape=hat?hatEdges[hat]:hood
-   const accents=['M1260 437Q1287 458 1338 438','M1260 420Q1309 432 1347 416','M1266 419Q1300 425 1334 418','M1270 416Q1296 424 1338 399','M1284 372L1333 374']
-   const [x,y]=[[1296,446],[1308,425],[1299,422],[1306,413],[1307,370]][hat]
-   material(c,shape,accent,.33,'soft-light')
-   strokeThread(c,accents[hat],'#41253d',6);strokeThread(c,accents[hat],accent,3)
-   glimmer(c,x,y,hatRank===3?8:4,accent)
-   if(hatRank===3){
-     shine(c,x,y-18,56,ice,.49)
-     strokeThread(c,'M'+(x-10)+' '+(y-1)+'l10 -12 10 12 -10 8Z',ice,2)
+ if(plates.wear2){
+   const weapon=plates.wear2,shineColor=outfits[w][5]
+   if(w===10)draw(weapon,1268,497,arm===3?87:80,arm===3?83:74,6)
+   else{
+     const tall=arm===3?159:143
+     const width=tall*weapon.naturalWidth/weapon.naturalHeight
+     draw(weapon,1271,493,Math.min(width,115),tall,w<=12?141:-39)
    }
- }
- if(armRank>=2){
-   const [x,y]=[[1258,500],[1235,443],[1243,458],[1260,468],[1249,471]][weapon]
-   const accent=armRank===3?ice:gilt
-   const shape=weapon?gearShapes[weapon]:'M1243 473H1296V522H1240Z'
-   material(c,shape,accent,.28,'soft-light')
-   glimmer(c,x,y,armRank===3?10:6,accent)
-   if(armRank===3){
-     shine(c,x,y,46,ice,.47)
-     const etch=['M1242 489H1290L1289 517H1243','M1264 478L1306 531','M1262 482L1314 534','M1274 486L1295 521','M1260 477L1314 536']
-     strokeThread(c,etch[weapon],ice,3)
-   }
+   if(arm===3)shine(c,1255,485,53,shineColor,.2)
  }
 }
 function paintCamps(){
@@ -349,7 +389,7 @@ function paintCamps(){
  const needsSecond=[Infinity,3,3,3,2,4,4,4,3,4,3]
  if(lv>=6||levels.some((l,i)=>l>=needsSecond[i]))ids.add(2)
  const plates={}
- Promise.all([...ids].map(async id=>{plates[id]=await loadPlate(id)})).then(()=>{
+ Promise.all([loadWear(plates,set,ranks),...[...ids].map(async id=>{plates[id]=await loadPlate(id)})]).then(()=>{
    if(token!==drawId)return
    if(key!==lastGround){terrain(plates,levels,lv);lastGround=key}
    finished.drawImage(ground.canvas,0,0)

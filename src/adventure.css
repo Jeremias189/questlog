@@ -1,0 +1,217 @@
+.hero[hidden]{display:none}
+main.journey{display:block;min-width:0;line-height:1.45}
+.night dialog{line-height:1.45}
+.night button:active{transform:none}
+.night .pin:active,.night .zone:active{transform:translate(-50%,-50%)}
+.night .pin,.night .zone{min-height:0}
+.night .zone{z-index:3}
+.night .swatches .thumb{flex-shrink:0}
+.night h1{max-width:100%;overflow-wrap:anywhere}
+.night .soft,.night .primary{line-height:1.32}
+.night .signal{background:#242036}
+.night .signal.notice{background:color-mix(in srgb,var(--tone) 7%,#171925)}
+.night .resources{display:flex;align-items:center}
+.night .title,.night .heading{gap:8px}
+.night .mapLinks,.night .roomTime,.night .roomNote{display:flex;align-items:center;justify-content:space-between;margin:12px 0}
+.night .roomNote{font-size:13px;color:#c7c7da}
+.night .roomNote button{color:var(--lav)}
+.night .roomTime .seg{flex:0 1 auto}
+.night .roomTime button{white-space:nowrap;min-height:41px}
+.night .roomTabs{display:grid;grid-template-columns:repeat(6,1fr)}
+.night .foot span:first-child{margin-right:auto}
+.night .foot strong{color:#eeedff}
+.night .foot small{margin-top:5px}
+.night .swatches.styles button,.night .rare button{flex-direction:column;text-align:center;padding:7px;gap:6px;min-width:0}
+.night .styles i{width:100%;border-radius:8px}
+.night .swatches svg{flex:none}
+.night .swatches button{position:relative;min-width:0}
+.night .swatches span{min-width:0}
+.night .swatches button>svg:last-child{position:absolute;top:3px;right:3px;background:#0d0e1be6;border-radius:6px;color:#d9c6ff;width:22px;height:22px;padding:4px}
+.night .seg button{min-width:0;overflow-wrap:anywhere}
+.night .launch{gap:13px;margin:14px 0;background:#191b2a;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.night .launch span{margin-right:auto}
+.night .launch button{flex:none}
+.places,.roads{display:grid;gap:13px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.places{grid-template-columns:repeat(4,minmax(0,1fr))}
+.night .places button{display:flex;flex-direction:column;gap:1px;padding:6px 6px 11px;text-align:center;font-size:13px}
+.night .places span{display:block;width:100%;border-radius:10px;margin-bottom:8px}
+.night .paper{position:absolute;right:3%;bottom:3%;width:43%;height:39%;border-radius:48%}
+.roads{margin:-13px 0 24px}
+.gateway{padding:14px 20px;gap:15px;justify-content:start;text-align:left;border:1px solid #38384f;border-radius:15px;background:linear-gradient(112deg,#302240,#19192a);font-size:15px;min-width:0}
+.gateway:nth-child(2){background:linear-gradient(112deg,#1d3043,#161b2c)}
+.gateway>span:nth-child(2){flex:1}
+.gateway small{display:block;margin-top:3px;color:#b9bbd3;font-size:12px;font-weight:550}
+.gateway svg{color:#c3b4ea;margin-left:auto}
+.campDoor,.campDock{position:absolute;z-index:2;pointer-events:auto;background:none;border-radius:12px;top:24%;left:69%;width:17%;height:40%}
+.campDock{left:34%;top:55%;width:15%;height:21%}
+.profile{pointer-events:none}
+.campDoor:hover,.campDock:hover{box-shadow:inset 0 0 36px #fad68252}
+.token,.bigToken,.placed,.littleBlack{display:block;object-fit:contain;filter:drop-shadow(0 3px 4px #0e081888)}
+.token{width:65px;height:65px;border-radius:10px}
+.bigToken{width:100%;height:min(38vh,300px);margin:18px auto}
+.wishCard h3{margin:0}
+.wishCard .xp{min-height:36px;font-size:12px}
+.wishRow,.night .prize{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:16px;width:100%;font-size:14px;min-width:0}
+.wishRow{margin-top:12px}
+.wishRow>span{font-size:13px;color:#c1c2d7;font-weight:550}
+.prizeText,.prizeCopy{display:block;flex:1;min-width:0}
+.prizeText strong{display:block;color:#f5f4ff;font-size:15px;overflow-wrap:anywhere;line-height:1.25}
+.prizeText small{display:block;font-size:12px;margin:6px 0;color:#c6c4df}
+.prizeText .track{height:8px;background:#35364e}
+.prizeCopy>small{margin-top:10px;font-weight:550}
+.unlockGrid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.night .prize{border:1px solid #38384f;background:linear-gradient(125deg,#211f34,#181a27);border-radius:15px;padding:19px}
+.night .prize svg,.dragonStep svg{color:#c7afff;flex:none}
+.dragonStep{gap:12px;margin:10px 0}
+.dragonStep img{width:52px;height:52px;border-radius:9px}
+.dragonStep span{flex:1}
+.night .mystery{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center;padding:20px;background:radial-gradient(ellipse at 29% 42%,#432b58,#1a1b29 70%);border:1px solid #474058;border-radius:18px}
+.night .mystery h2{margin-top:20px;font-size:clamp(22px,3vw,36px);overflow-wrap:anywhere}
+.night .mystery .focusArt{width:100%}
+.night .rare .token{width:min(90%,150px);height:auto;aspect-ratio:1}
+.night .enlarged{width:min(98vw,1570px);padding:12px}
+.night .tryGear{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;margin:12px 0 17px}
+.night .tryGear .zoomFrame{aspect-ratio:1;width:100%;margin:0;grid-column:auto;grid-row:auto}
+.night .tryGear .piece{height:94%;width:100%}
+.night .tier .gate{font-size:12px;color:#c8afff}
+.night .choice small{color:#91eed6}
+.gemRune{display:inline-block;object-fit:contain;flex:none;filter:drop-shadow(0 2px 3px #03021190)}
+.runeChoice{display:flex;align-items:stretch;gap:8px;margin:15px 0}
+.runeChoice button{flex:1;font-size:13px;color:#c5c6e2;padding:8px;border-radius:11px;background:#1a1b2b;border:1px solid #363955}
+.runeChoice .picked{color:#fff;background:#322653;border-color:#a27ff1}
+.night .room{background-size:100% 100%}
+.night .room .layer{background-size:100% 100%}
+.night .door{left:94%;top:44%;width:11%;height:50%}
+.night .l3{clip-path:ellipse(21.3% 12.8% at 55% 83%)}
+.night .middleRug{clip-path:ellipse(7.5% 7.7% at 54.6% 82%);mask-image:radial-gradient(ellipse 7.6% 7.9% at 54.6% 82%,black 73%,transparent 100%)}
+.night .rug2{filter:hue-rotate(110deg)}
+.night .rug3{filter:hue-rotate(203deg) brightness(1.48)}
+.night .rug4{filter:hue-rotate(294deg)}
+.night .rugSample{background-size:218% 425%;background-position:59% 92%}
+.room .familiar,.room .sleep{transform-origin:54% 83%;animation:slumber 4.5s ease-in-out infinite}
+.room .pet2{clip-path:polygon(47.7% 81%,48.7% 78%,50.7% 76%,52.3% 72.5%,54% 72.3%,53.3% 68.5%,55.1% 69.5%,57% 68.8%,56% 72.6%,57% 73%,58% 76%,59% 77%,60.9% 81%,60% 83.5%,58% 84%,51% 84%,49% 84%)}
+.room .pet3{clip-path:polygon(49.8% 77.5%,50.8% 74.4%,52.2% 74.7%,53.5% 73.2%,54% 74%,55.7% 69.7%,57% 74.2%,59.5% 75.1%,60.8% 78%,61% 82%,60% 84.4%,56% 85.3%,51.6% 84%,50% 81.7%)}
+.room .pet4{clip-path:polygon(50.4% 81.5%,51.2% 77%,51.7% 75.7%,51.8% 73%,53.2% 74%,55% 74%,56.5% 72.6%,57% 74.5%,59.4% 75.1%,61% 78.3%,61.3% 82%,59% 84%,54.6% 85%,51% 83.4%)}
+.room .sleep{clip-path:ellipse(7.7% 6.4% at 54% 66%);transform-origin:54% 72%}
+@keyframes slumber{50%{transform:scaleY(1.035)}}
+.night .sunlight{clip-path:polygon(19% 14%,45.4% 14%,45.4% 58%,42% 58%,42% 67%,30.5% 67%,30.5% 57%,20% 54%)}
+.rays,.starArc,.placed,.littleBlack,.rugSparks,.wander{position:absolute;pointer-events:none}
+.rays{inset:0;background:linear-gradient(58deg,transparent 25%,#ffd37a22 32%,#fff5b74d 33%,#ffb55430 34%,transparent 48%),radial-gradient(circle at 30% 26%,#fff5987a,transparent 32%);mix-blend-mode:screen}
+.placed{left:73%;width:13%;height:27%;bottom:17%;object-position:center bottom;filter:drop-shadow(0 4px 2px #150611bd) brightness(.93) saturate(.95)}
+.placed1,.placed6{left:66.2%;width:18%;bottom:46%;height:44%;background:#230e13;border-radius:6%}
+.placed2,.placed7{left:76%;bottom:45%;width:7.8%;height:17%;filter:drop-shadow(0 0 11px #a958ff93)}
+.placed3,.placed4{left:65.4%;width:20%;bottom:24%;height:37%}
+.placed8{left:75%;width:15%;height:34%}
+.placed9{left:50%;bottom:60%;width:8%;height:14%}
+.littleBlack{left:48%;bottom:14%;width:13%;height:25%;transform-origin:bottom;animation:slumber 3s infinite}
+.starArc{left:67%;top:14%;width:18%;height:29%}
+.starArc img{margin:0 auto;width:75%;height:100%;filter:drop-shadow(0 0 10px #62bcff)}
+.rugSparks{bottom:8%;left:35%;width:41%;height:26%}
+.goldStitch{animation:litRug 2.4s ease-in-out infinite alternate}
+@keyframes litRug{to{filter:brightness(1.45) saturate(1.25)}}
+.wander{width:14%;aspect-ratio:1;left:36%;bottom:7.5%;animation:roam 14s linear infinite;filter:drop-shadow(1px 3px 2px #2006147a)}
+.wander i{display:block;width:100%;height:100%;background:url(realm-walk.webp) 0 0 / 400% 200%;animation:dragonWalk .88s step-end infinite}
+@keyframes dragonWalk{
+ 0%{background-position:0 0}12.5%{background-position:33.333% 0}25%{background-position:66.667% 0}37.5%{background-position:100% 0}
+ 50%{background-position:0 100%}62.5%{background-position:33.333% 100%}75%{background-position:66.667% 100%}87.5%{background-position:100% 100%}}
+@keyframes roam{
+ 0%,100%{left:34%;bottom:6%;transform:scaleX(1)}
+ 24%{left:57%;bottom:2%}
+ 49%{left:79%;bottom:7%;transform:scaleX(1)}
+ 49.01%{left:79%;bottom:7%;transform:scaleX(-1)}
+ 74%{left:54%;bottom:4%}
+ 99.99%{left:34%;bottom:6%;transform:scaleX(-1)}}
+@media(max-width:980px){
+ .night .roomTabs button{padding:11px 6px;font-size:12px}
+ .night .swatches .token{width:55px;height:55px}
+ .night .rare .token{width:90%;height:auto}
+ .gateway{padding:13px;gap:10px}
+ .night .seg button{font-size:12px}
+ .night .swatches .thumb{width:100%;aspect-ratio:1.65}
+ .night .roomTabs{gap:5px}
+}
+@media(max-width:780px){
+ .roads{gap:8px;margin:-8px 0 19px}
+ .gateway{padding:11px 8px;gap:9px;font-size:13px;overflow-wrap:anywhere}
+ .gateway svg{display:none}
+ .gateway small{font-size:11px}
+ .gateway>:first-child{width:31px!important;height:31px!important}
+ .unlockGrid{grid-template-columns:1fr}
+ .night .prize{gap:12px;padding:14px}
+ .night .launch{gap:9px;padding:12px}
+ .night .launch strong{font-size:14px}
+ .night .launch small{font-size:11px}
+ .night .roomTabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .night .roomTime .seg{flex:1}
+ .night .roomTime button,.night .roomNote button{font-size:11px;padding:7px}
+ .night .roomTime button svg{display:none}
+ .night .mystery{grid-template-columns:1fr;gap:12px;text-align:center;padding:18px 10px}
+ .night .mystery .bigToken{margin:0;height:195px}
+ .runeChoice button{flex-direction:column;font-size:12px}
+ .places{gap:9px}
+}
+@media(max-width:610px){
+ .night .heading h1{font-size:clamp(20px,5.65vw,30px)}
+ .night .heading button{font-size:11px;padding:8px;gap:5px}
+ .gateway{gap:6px;font-size:11.5px;line-height:1.4;padding:10px 5px}
+ .gateway small{font-size:10px}
+ .places{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .night .launch{font-size:13px}.night .launch .primary{font-size:12px;padding:10px}
+ .night .launch>:first-child{display:none}
+ .night .styles button,.night .rare button{font-size:11px}
+ .night .roomTime .seg button{padding:8px 4px}
+ .night .roomTime{gap:6px}
+ .night .roomNote{font-size:11.5px;margin:6px 0}
+ .night .roomTabs button{font-size:12px}
+ .night .tier .gate{font-size:10px}
+ .night .category button{font-size:11px}
+ .night .choice small{font-size:10px}
+ .runeChoice button{font-size:10px}
+ .night .roomTime .seg{flex:0 1 auto}
+}
+@media(max-width:365px){
+ .night .heading button svg{display:none}
+ .night .roomTime button,.night .roomTime .seg button{font-size:10px}
+ .gateway small{font-size:9px}.gateway{font-size:10px}
+}
+.gear{position:relative}
+.night .roomTime .seg button{flex:none}
+.night .foot button,.night .roomNote button{flex:none}
+.night .tile>.sprite{flex:none;display:inline-block}
+.night .tile>span:not(.sprite){min-width:0}
+.night .quick .tile small,.night .quick .tile strong{overflow-wrap:normal;hyphens:auto}
+.night .quick .tile{min-width:0}
+.night .mapLinks .meter{padding:7px 13px}
+.night dialog button.plain{width:44px}
+.night .roomTime .seg{flex:none}
+.night .seg.roomTabs button{white-space:nowrap}
+.night .inspect .piece{max-width:100%}
+.night .category button{flex:1}
+.night .gate{overflow-wrap:anywhere}
+#toast{pointer-events:none}
+@media(max-width:610px){
+ .night .quick .tile{padding:11px 6px;gap:6px}
+ .night .quick .tile>.sprite{font-size:26px}
+ .night .quick .tile strong{font-size:12px}
+ .night .quick .tile small{font-size:10px}
+ .night .roomTime .seg button{padding:8px 7px}
+}
+@media(max-width:366px){
+ .night .quick .tile>.sprite{font-size:20px}
+ .night .quick .tile strong{font-size:10px}
+ .night .roomTime .seg button{padding:8px 4px}
+ .night .roomTime .soft{padding:7px 4px}
+ .night .heading .soft{font-size:10px}
+}
+/* Let the alcove and desk frames show through the individual treasures. */
+.placed1,.placed6{background:transparent;left:64.5%;bottom:46.5%;width:21.5%;height:44%;filter:drop-shadow(0 2px 2px #150611) drop-shadow(0 0 6px #ffae432c)}
+.placed6{bottom:44%;height:45%;filter:drop-shadow(0 1px 5px #5e2387)}
+.placed3{width:24%;height:47%;bottom:23%;left:63.6%}
+.placed4{width:23%;height:44%;bottom:23%;left:64%}
+.placed5{width:17%;height:33%;left:72.5%;bottom:14%}
+.room .pet2{clip-path:polygon(49.8% 82%,49.9% 79%,50.7% 78%,51% 76.9%,51.6% 76.7%,51.6% 75.6%,52.3% 73%,54.2% 72.2%,53.4% 68.7%,55.1% 69.5%,57% 69.2%,56.5% 71%,56% 72.6%,57% 73%,57.8% 76.7%,58.7% 78%,58.5% 82%,58% 84%,51.5% 84%,50% 83%)}
+.room .sleep{clip-path:polygon(48.5% 70%,48.6% 67.5%,49.3% 66.7%,49% 62.5%,50.4% 62.5%,51.6% 60.5%,55% 60%,56.7% 61%,58.5% 60.2%,59.9% 63.6%,60.5% 66%,59.7% 69.6%,58% 71.2%,51% 72.1%)}
+.starArc .sprite{position:absolute;left:8%;top:0;width:84%!important;height:100%!important;filter:drop-shadow(0 0 12px #64b6ff)}
+.volumes{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.volumes>span{display:flex;flex-direction:column;align-items:center;font-size:12px;gap:6px;filter:grayscale(1);opacity:.5}
+.volumes>span.lit{opacity:1;color:var(--mint);filter:none}

@@ -157,7 +157,7 @@ async function joinDevice(){
    if(!confirm('„'+next.name+'“ mit '+next.xp+' XP laden und den Spielstand auf diesem Gerät ersetzen?')){note.textContent='Verbindung abgebrochen.';return}
    localStorage.setItem('questlog-before-join',JSON.stringify(s))
    rememberLink({secret:code,rev:reply.rev,base:next})
-   modal.close();previewItem=null;tryGrade=null;adopt(next)
+   resetJourney();modal.close();previewItem=null;tryGrade=null;adopt(next)
    displaySync('Gerät verbunden',true);toast('Verbunden! Dein Fortschritt wird automatisch synchronisiert.')
  }catch(err){note.textContent=err.message==='missing'?'Kein Spielstand gefunden. Prüfe den Code und den Sync-Status am ersten Gerät.':'Verbindung fehlgeschlagen. Dein Spielstand bleibt erhalten.'}
  finally{linking=false;button.disabled=false;queueSync()}

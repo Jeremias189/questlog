@@ -8,14 +8,24 @@ const solved=d=>Object.keys(d.puzzles||{}).length
 const puzzleGold=d=>sum(Object.values(d.puzzles||{}))
 const prize=id=>[10,15,25][id%3]+s.skills[4]*2
 const paid=id=>today().puzzles?.[id]>0
-const magic=['#68edd1','#ffbd5b','#b89fff','#fb8599','#6ebeff']
+const runeNames=[['Windrune','Morgenstern','Geweih','Blitz','Bergspitze'],['Smaragd','Sonne','Mond','Flügelherz','Saphir'],['Blatt','Flamme','Zauberhut','Pilz','Eiskristall']]
+let runeStyle=0
+try{runeStyle=Number(localStorage.getItem('questlog-runes'))||0}catch{}
+if(!runeNames[runeStyle])runeStyle=0
 function rune(v,size=32){
  if(v<0)return ''
- const d=['M12 2L22 12 12 22 2 12Z M12 8L8 12 12 16 16 12Z','M12 2L15 9H23L17 14 19 22 12 17 5 22 7 14 1 9H9Z','M2 3H22V8H15V21H9V8H2Z','M10 1H14V10H23V14H14V23H10V14H1V10H10Z','M12 2L23 22H1Z M12 10L8 18H16Z'][v]
- return '<svg aria-label="'+['Raute','Stern','T','Kreuz','Dreieck'][v]+'" width="'+size+'" height="'+size+'" viewBox="0 0 24 24"><path d="'+d+'" fill="'+magic[v]+'" fill-rule="evenodd"/></svg>'
+ return '<img src="rune-'+runeStyle+v+'.png" alt="'+runeNames[runeStyle][v]+'" class="gemRune" width="'+size+'" height="'+size+'">'
+}
+function switchRune(i){
+ runeStyle=i
+ try{localStorage.setItem('questlog-runes',String(i))}catch{}
+ render()
+}
+function stylePicker(){
+ return '<div class="runeChoice">'+['Nordlicht','Königsschatz','Zauberwald'].map((name,i)=>btn('switchRune('+i+')','<img width="29" height="29" class="gemRune" alt="" src="rune-'+i+'0.png">'+name,runeStyle===i?'picked':'')).join('')+'</div>'
 }
 function puzzleHub(){
- return '<section><div class="flex between"><h2>Deine Prüfungen</h2><span class="count">'+solved(today())+' / 9</span></div><p>Für jede Stufe bekommst du einmal am Tag Gold. Danach kannst du mit neuen Aufgaben weiterüben.</p></section>'+
+ return '<section><div class="flex between"><h2>Deine Prüfungen</h2><span class="count">'+solved(today())+' / 9</span></div><p>Für jede Stufe bekommst du einmal am Tag Gold. Danach kannst du mit neuen Aufgaben weiterüben.</p>'+stylePicker()+'</section>'+
  '<div class="boards">'+games.map(([name,skill,desc,cls],i)=>{
  let svg=art(['runes','compass','sky'][i],74)
  return '<section class="card trial '+cls+'"><div class="trialArt">'+svg+'</div><small>'+skill+'</small><h3>'+name+'</h3><p>'+desc+'</p><div class="stack">'+seq(3,k=>{
@@ -126,7 +136,7 @@ function paintBoard(){
      content=k>=0?k+1:ic('Sparkles',24)
      disabled=r.state!=='input'||k>=0
    }
-   board+='<button class="cell '+cls+'" aria-label="Zeile '+(Math.floor(i/n)+1)+', Spalte '+(i%n+1)+(kind===0&&r.cells[i]>=0?', '+['Raute','Stern','T','Kreuz','Dreieck'][r.cells[i]]:'')+'" onclick="moveTile('+i+')" '+(disabled?'disabled':'')+'>'+content+'</button>'
+   board+='<button class="cell '+cls+'" aria-label="Zeile '+(Math.floor(i/n)+1)+', Spalte '+(i%n+1)+(kind===0&&r.cells[i]>=0?', '+runeNames[runeStyle][r.cells[i]]:'')+'" onclick="moveTile('+i+')" '+(disabled?'disabled':'')+'>'+content+'</button>'
  }
  if(kind===0)tools='<div class="symbols">'+seq(n,i=>btn('putRune('+i+')',rune(i,22),'symbol'))+btn('putRune(-1)',ic('Eraser',19),'symbol')+'</div>'
  if(kind===2){

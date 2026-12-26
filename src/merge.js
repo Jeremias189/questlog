@@ -31,6 +31,7 @@ function mergeProgress(base,local,remote){
    return d
  }
  const result=JSON.parse(JSON.stringify(remote))
+ if(local.realm||remote.realm)result.realm=mergeRealm(base.realm,local.realm,remote.realm,pick,union)
  const raised=(l,r)=>l.map((n,i)=>Math.max(n,r[i]))
  result.build=raised(local.build,remote.build)
  result.skills=raised(local.skills,remote.skills)
@@ -58,6 +59,7 @@ function mergeProgress(base,local,remote){
      net-=goods[k][1]
      for(let tier=2;tier<=v.forge[k];tier++)net-=forgeCost(k,tier)
    }
+   if(v.realm)net+=realmBalance(v.realm)
    return {xp,net}
  }
  const rr=ledger(remote),ll=ledger(local)
@@ -71,6 +73,7 @@ function mergeProgress(base,local,remote){
  if(conflict){
    // Two devices spent the same last coins. Keep server purchases and all earnings.
    for(const k of ['build','skills','forge','owned','worn'])result[k]=remote[k]
+   if(result.realm)result.realm.ranks=remote.realm?.ranks||[0,0,0,0]
    for(const [id,d] of Object.entries(remote.days)){
      const localDay=result.days[id]
      for(const quest of Object.keys(d.done)){
