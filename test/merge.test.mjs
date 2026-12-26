@@ -37,3 +37,31 @@ test('a later undo survives a concurrent change on another day',()=>{
  const {state:m}=fn(b,a,c)
  assert.equal(m.money,130);assert.equal(m.xp,60);assert.deepEqual(m.days.today.done,{})
 })
+test('supplements are independent and a shared trading session only earns one reward',()=>{
+ const b=initial(),a=initial(),c=initial()
+ a.days.today.done.suppAM=20
+ c.days.today.done.suppPM=20
+ a.days.today.tradingMinutes=10
+ a.money+=10;c.money+=10;a.xp=c.xp=20
+ const progress=fn(b,a,c).state
+ assert.equal(progress.days.today.tradingMinutes,10)
+ assert.deepEqual(progress.days.today.done,{suppAM:20,suppPM:20})
+ assert.equal(progress.money,120)
+ const complete=structuredClone(progress)
+ complete.days.today.done.market=30
+ complete.days.today.tradingMinutes=20
+ complete.money+=15;complete.xp+=30
+ const result=fn(progress,complete,structuredClone(complete)).state
+ assert.equal(result.days.today.tradingMinutes,20)
+ assert.equal(result.xp,70)
+ assert.equal(result.money,135)
+})
+test('previously completed journal entries do not add minutes',()=>{
+ const b=initial()
+ b.days.today.done.market=30
+ b.xp=30;b.money+=15
+ const result=fn(b,structuredClone(b),structuredClone(b)).state
+ assert.equal(result.days.today.tradingMinutes,undefined)
+ assert.equal(result.xp,30)
+ assert.equal(result.money,115)
+})

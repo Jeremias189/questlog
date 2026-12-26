@@ -1,5 +1,6 @@
 // Source rectangles in pixels. The art stays on shared transparent sheets at all screen sizes.
 const plates={
+ potions:[400,200,[[26,12,148,180],[226,12,148,180]]],
  supplies:[1448,1086,[
  [10,12,365,333],[379,41,338,285],[729,86,352,242],[1090,44,340,295],
  [10,370,356,312],[380,364,335,327],[729,362,348,324],[1090,374,349,315],
@@ -23,6 +24,7 @@ function sprite(sheet,i,side){
  return '<span class="sprite" style="--side:'+side+'px;--ratio:'+w/h+';width:'+Math.min(1,w/h)+'em;height:'+Math.min(1,h/w)+'em">'+decal(sheet,i)+'</span>'
 }
 function art(k,size=34){
+ if(k==='sunPotion'||k==='moonPotion')return sprite('potions',k==='sunPotion'?0:1,size)
  return sprite('jewels',['sword','coin','fire','star','book','gym','drop','learn','chart','chest','opened','cabin','runes','compass','sky','cup'].indexOf(k),size)
 }
 function upgradeIcon(g,i){

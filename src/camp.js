@@ -10,7 +10,7 @@ const talents=[
  ['Lesefokus','BookOpen',55,5,'Gold fürs Lesen','Ein aufgeschlagenes Buch am Feuer'],
  ['Ausdauer','Dumbbell',75,8,'Gold für Sport','Eine Zielscheibe zum Trainieren'],
  ['Pflegeroutine','Flower2',65,3,'Gold je Pflegequest','Ein blühender Kräutergarten'],
- ['Lernkunst','GraduationCap',90,10,'XP für Lernen & Analyse','Ein Teleskop am See'],
+ ['Lernkunst','GraduationCap',90,10,'XP für Lernen & Trading','Ein Teleskop am See'],
  ['Scharfsinn','Gem',120,2,'Gold je Tagesrätsel','Leuchtende Kristalle am Ufer']
 ]
 const caps=[0,1,2,4,6,9,12,16,21,27]
@@ -22,6 +22,7 @@ const xpBonus=id=>['study','market'].includes(id)?s.skills[3]*10:0
 const chestGold=()=>100+s.build[5]*20
 const offlineHours=()=>24+6*s.build[4]
 function normalize(){
+ updateQuestPlan()
  while(s.build.length<6)s.build.push(0)
  s.skills??=[0,0,0,0,0]
  s.forge??=Array(15).fill(1)
@@ -139,6 +140,6 @@ function drawHero(){
  $('hero').className='hero'+(cave?' caveHero':'')
  $('hero').innerHTML='<div class="canvasFrame">'+landscape(cave)+'</div><div class="shade"></div><div class="profile">'+(cave?
  '<div class="level">'+ic('Gem',17)+' Tagesrätsel</div><h1>Rätselhöhle</h1><div class="flex between"><span>'+solved(today())+' / 9 gelöst</span>'+coin(puzzleGold(today())+' Gold')+'</div>'+bar(solved(today()),9):
- '<div class="level">'+art('star',18)+' Level '+level()+'</div><h1>'+esc(s.name)+'</h1><div class="flex between"><span><span class="xp">'+s.xp%200+'</span> / 200 XP</span><span>Lvl. '+(level()+1)+'</span></div>'+bar(s.xp%200,200))+'</div>'+
+ '<div class="level">'+art('star',18)+' Level '+level()+'</div><h1><span style="--chars:'+Math.max(1,Array.from(s.name).length)+'">'+esc(s.name)+'</span></h1><div class="flex between"><span><span class="xp">'+s.xp%200+'</span> / 200 XP</span><span>Lvl. '+(level()+1)+'</span></div>'+bar(s.xp%200,200))+'</div>'+
  (cave?'':'<button class="income" onclick="go(1)">'+art('coin',19)+'+'+rate()+' Gold / Std. '+ic('ChevronRight',15)+'</button><button onclick="panorama()" class="look" aria-label="Lager vergrößern">'+ic('Eye',18)+' Lager · '+campLevel()+'</button>')
 }

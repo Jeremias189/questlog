@@ -23,6 +23,9 @@ function mergeProgress(base,local,remote){
    const notes=flags(b.notes,l.notes,r.notes)
    if(notes.length)d.notes=notes
    d.pages=d.done.read?20:Math.min(19,pick(b.pages||0,l.pages||0,r.pages||0))
+   // An older completed journal entry carries a reward but no trading time.
+   const minutes=pick(b.tradingMinutes||0,l.tradingMinutes||0,r.tradingMinutes||0)
+   if(minutes)d.tradingMinutes=d.done.market?20:Math.min(19,minutes)
    const sport=pick(b.sport,l.sport,r.sport)
    if(d.done.sport&&sport)d.sport=sport
    return d
@@ -75,6 +78,7 @@ function mergeProgress(base,local,remote){
        localDay.done[quest]=d.done[quest]
        localDay.gold[quest]=d.gold?.[quest]??d.done[quest]/2
        if(quest==='read')localDay.pages=20
+       if(quest==='market'&&d.tradingMinutes)localDay.tradingMinutes=20
      }
    }
    const adjusted=ledger(result)

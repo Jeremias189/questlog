@@ -1,5 +1,7 @@
 nav{gap:24px;margin:0}nav button{font-size:14px}
 .hero{container-type:size}
+.profile h1{container-type:inline-size}
+.profile h1 span{font-size:min(1em,calc(160cqw / var(--chars) + 3px))}
 .world,.shade,.detailsLayer{position:absolute;pointer-events:none}
 .world{width:max(100%,300cqh);aspect-ratio:3;top:54%;left:50%;transform:translate(-50%,-54%);background-size:cover}
 
@@ -106,6 +108,9 @@ button{-webkit-tap-highlight-color:transparent}
 .supplies{background-image:url(ground4.png)}
 .armour{background-image:url(ground5.png)}
 .jewels{background-image:url(ground6.png)}
+.potions{background-image:url(potions.png)}
+.tile.sunPotion{background:#412b20}
+.tile.moonPotion{background:#302049}
 .traveler{background-image:url(ground7.png)}
 .sprite,.cut{display:inline-block;position:relative;vertical-align:middle;flex-shrink:0;pointer-events:none}
 .sprite{font-size:var(--side);line-height:0;filter:drop-shadow(0 1px 2px #07091477)}
