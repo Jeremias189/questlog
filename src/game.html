@@ -108,6 +108,7 @@ const groups=['Alle','Morgens','Tagsüber','Abends']
 @puzzle.js
 @merge.js
 @sync.js
+@transfer.js
 function render(){
 $('head').innerHTML='<div class="brand">'+art('sword',39)+'<span>Quest<span>log</span></span></div><nav>'+[0,3,1,4,2].map(i=>btn('go('+i+')',ic(['ScrollText','TentTree','ChartNoAxesColumn','Puzzle','Store'][i])+['Quests','Lager','Statistik','Rätsel','Shop'][i],tab===i?'on':''))
 .join('')+'</nav><div class="flex stats"><button title="Tage in Folge" class="pill fire" onclick="go(2)">'+art('fire',21)+streak()+'</button><button class="pill gold" title="Gold" onclick="go(1)">'+art('coin',21)+'<span id="cash">'+Math.floor(s.money)+'</span></button><button class="gear" aria-label="Einstellungen" onclick="settings()">'+ic('Settings',22)+(link?'<i id="syncDot" class="'+(syncGood?'synced':'')+'" title="'+esc(syncState)+'"></i>':'')+'</button></div>'
@@ -242,7 +243,7 @@ window.addEventListener('pagehide',()=>{tick();save()})
 document.addEventListener('visibilitychange',refresh)
 normalize();let before=Math.floor(s.money);tick();let earned=Math.floor(s.money)-before;newDay();render();if(earned>0)toast('Willkommen zurück! +'+earned+' Gold aus deinem Lager')
 setInterval(refresh,2000)
-setupSync();render()
+setupSync();render();receiveTransfer()
 </script></body></html>
 
 

@@ -2,9 +2,13 @@
 
 Tagesquests, drei Rätselspiele, ein ausbaubares Lager und ein Shop. Die neutrale Version enthält keine persönlichen Aufgaben, Spielstände oder Gerätecodes aus einer privaten Installation.
 
+[Questlog auf GitHub Pages öffnen](https://jeremias189.github.io/questlog/)
+
 ## Spielen
 
 Das Spiel merkt sich den Fortschritt im Browser. Bei eingerichteter Synchronisation erscheint unter **Einstellungen** der Status **Synchronisiert**. Auf dem ersten Gerät unter **Geräte verbinden** den Code anzeigen und auf dem zweiten Gerät dort eingeben. Die Eingabe ersetzt den dort aktiven Spielstand nach Bestätigung. Wer den Code kennt, kann das Spiel lesen und verändern. Den Code privat aufbewahren. Geräte mit voneinander getrennten Browserprofilen werden einzeln verbunden.
+
+Für den Umzug aus der alten Vorschau dort **Einstellungen → Zum neuen Spiel wechseln** wählen und die Übernahme im neuen Tab bestätigen. Dabei wird der Spielstand direkt zwischen den Tabs übertragen. Der alte Gerätecode bleibt in der Vorschau. Die GitHub-Version hat ihren eigenen Code.
 
 Eine Sicherung lässt sich unter **Spielstand sichern** als JSON-Datei herunterladen und in einer neuen Installation mit **Spielstand laden** einspielen. Sie enthält auch persönliche Aufgaben, aber keinen Gerätecode. Bei einem Serverwechsel zuerst eine Sicherung vom bisherigen Server laden und anschließend die anderen Geräte mit dem neuen Code verbinden.
 
@@ -23,6 +27,8 @@ Der Server liefert die statischen Dateien aus `docs` und stellt den Abgleich unt
 ## GitHub Pages
 
 Den Inhalt von `docs/` als Website ausliefern. In **Settings → Pages** lässt sich dafür der Branch `main` mit dem Verzeichnis `/docs` auswählen. Die Grafiken nutzen relative Pfade, auch auf einer Projektseite unter `/questlog/`. Die Stammseite und Quellen sind öffentlich, wenn das Repository öffentlich ist.
+
+Für die veröffentlichte Questlog-Version ist ein separater Speicherdienst eingerichtet, der die verschlüsselten Daten verwaltet. Nur die offizielle Spielseite verwendet ihn.
 
 GitHub Pages kann keine Serverprogramme ausführen. Ohne konfigurierten Dienst speichert die Seite auf github.io den Fortschritt im jeweiligen Browser. Für automatischen Abgleich kann der mitgelieferte Worker mit einer D1-Datenbank oder ein eigener HTTPS-Endpunkt verwendet werden.
 
