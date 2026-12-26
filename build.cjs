@@ -1,6 +1,6 @@
 const fs=require('node:fs')
 let html=fs.readFileSync('src/game.html','utf8')
-for(const part of ['style.css','night.css','adventure.css','realm.js','battle.js','lodge.js','armory.js','sprites.js','camp.js','scenery.js','outfit.js','puzzle.js','merge.js','sync.js','transfer.js']){
+for(const part of ['style.css','night.css','adventure.css','realm.js','battle.js','lodge.js','armory.js','sprites.js','camp.js','scenery.js','attire.js','voyage.js','outfit.js','puzzle.js','merge.js','sync.js','transfer.js']){
   html=html.replace('@'+part,()=>fs.readFileSync('src/'+part,'utf8'))
 }
 const publicHost='https://jeremias189.github.io'

@@ -50,7 +50,7 @@ nav{gap:24px;margin:0}nav button{font-size:14px}
 
 
 
-.scene3{background-image:url(ground3.png)}
+.scene3{background:#12112e}
 .detailsLayer,.shade{inset:0;width:100%;height:100%}
 .shade{background:linear-gradient(90deg,#090b21e8,#0d0e2769 30%,transparent 55%)}
 .look{position:absolute;right:17px;top:16px;background:#111429bb;border-radius:10px;border:1px solid #ffffff36;padding:8px 12px;font-size:12px}
@@ -164,8 +164,8 @@ button{-webkit-tap-highlight-color:transparent}
 .win>.sprite{margin:12px auto}
 .shop .tile{background:radial-gradient(ellipse at 50% 70%,#38304f,transparent 71%)}
 .hero .world{isolation:isolate}
-.scenery,.wearable,.avatar .traveler,.avatar .dyed,.world .dyed,.haze,.firelight,.cinder,.glint,.comet{position:absolute;pointer-events:none}
-.scenery,.wearable{transform-origin:50% 80%}
+.scenery,.haze,.firelight,.cinder,.glint,.comet{position:absolute;pointer-events:none}
+.scenery{transform-origin:50% 80%}
 
 
 
@@ -180,13 +180,9 @@ button{-webkit-tap-highlight-color:transparent}
 @keyframes glow{0%{opacity:.17}85%,100%{opacity:.98}}
 .comet{height:1px;background:linear-gradient(90deg,transparent,#a4d5ff);animation:meteor 14s ease-in infinite;transform:rotate(150deg);opacity:0}
 @keyframes meteor{0%{opacity:0}4%{opacity:.92}9%,100%{transform:translate(-120%,4000%) rotate(150deg);opacity:0}}
-.wearable{filter:brightness(.91) saturate(.95) drop-shadow(0 1px 1px #16091caa)}
-.wearable .cut{position:relative}
 .avatar{position:relative;aspect-ratio:1.04;display:block;flex-shrink:0;isolation:isolate;pointer-events:none}
 .avatar:before{content:'';position:absolute;inset:89% 19% -2% 16%;background:radial-gradient(ellipse,#100a21d9,transparent 68%)}
 .traveler{background-size:100% 100%;width:68.4%;height:85%;left:14%;bottom:4%;filter:drop-shadow(0 4px 3px #07062257)}
-.dyed{background:inherit;inset:0}
-.traveler .dyed{position:absolute}
 .fitting .avatar{margin-top:17px}
 .merch .avatar{width:125px;max-width:95%}
 .item .avatar:has(.solo){width:95px;max-width:75%}
@@ -206,17 +202,7 @@ button{-webkit-tap-highlight-color:transparent}
  .look{background:#090c23b3}
 }
 @media(max-width:365px){.brand .sprite{font-size:23px}.pill .sprite{font-size:16px}.trialArt .sprite{font-size:43px}.tile .sprite{font-size:25px}}
-.wearable{transform-origin:50% 50%}
-.world .wearable{filter:brightness(.92) saturate(1.03) drop-shadow(0 1px 1px #170e22bb)}
-.solo .wearable{filter:none}
-.world .scenery,.world .wearable,.avatar .wearable{pointer-events:none}
 .world{overflow:hidden}
-.backgear{position:absolute;inset:0;pointer-events:none}
-.backgear .cut:before{
- content:'';position:absolute;inset:0;background:inherit
-}
-.backgear .cut:after{content:'';position:absolute;left:37%;width:26%;top:55%;height:8%;border-right:1px solid #6f391e;background:linear-gradient(90deg,#2c1120,#c27536 16%,#793d21 45%,#361722);box-shadow:0 1px 2px #150b1299;border-radius:20%}
-.traveler+.backgear .cut:after{height:6%}
 @media(max-width:540px){
  .caveHero h1{font-size:clamp(18px,5.75vw,30px);white-space:nowrap;letter-spacing:-.7px}
  .caveHero .profile{width:46%}
@@ -225,7 +211,7 @@ button{-webkit-tap-highlight-color:transparent}
 }
 @media(max-width:365px){.caveHero .profile{width:48%}.caveHero .level{font-size:10px;padding:4px 5px}.caveHero .gold{gap:2px!important}.caveHero .gold .sprite{font-size:11px}}
 .campView{background:#101531}
-.campView canvas,.zoomFrame canvas{width:100%;height:100%;display:block}
+.scene3 canvas,.campView canvas,.zoomFrame canvas{width:100%;height:100%;display:block}
 .campView canvas:not([data-painted]),.zoomFrame canvas:not([data-painted]){background:radial-gradient(ellipse at 68% 63%,#653d5380,transparent 36%),linear-gradient(150deg,#0f1b3f,#262155)}
 .upgradeLight{position:absolute;background:radial-gradient(ellipse,#ffe3aab3,transparent 68%);opacity:0;pointer-events:none;mix-blend-mode:screen}
 .zoomFrame{aspect-ratio:1.28;margin:14px auto;overflow:hidden;border:1px solid #7361b95e;border-radius:12px}
@@ -253,9 +239,6 @@ button{-webkit-tap-highlight-color:transparent}
 .compare{margin-top:14px}
 .compare button{padding:5px 3px}
 @media(max-width:365px){.compare button{font-size:10px}}
-.seams,.caveGear{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.caveGear.head2>.wearable,.caveGear.arm2 .backgear .wearable{filter:sepia(.52) saturate(1.7) drop-shadow(0 0 3px #ffc44bba)}
-.caveGear.head3>.wearable,.caveGear.arm3 .backgear .wearable{filter:brightness(1.15) drop-shadow(0 0 2px #71ffff) drop-shadow(0 0 5px #24baffb5)}
 .detailCrop{position:relative}
 .detailCrop:has(canvas:not([data-painted])):before{content:'Lager wird geladen …';position:absolute;inset:0;display:grid;place-items:center;color:#b29aff}
 
@@ -359,7 +342,6 @@ input[hidden]{display:none!important}
 .night .l0{clip-path:polygon(0 8%,16.6% 8%,17% 49%,22% 55%,32.7% 56%,32.7% 87%,0 87%)}
 .night .l1{clip-path:polygon(47.6% 14%,60.3% 14%,60.4% 29%,58.5% 34.2%,54.2% 36.6%,52% 32.6%,48.6% 31.7%,47.6% 28%)}
 .night .l2{clip-path:polygon(64% 11%,87.5% 11%,87.5% 71%,72% 71%,72% 69.5%,64% 69.5%)}
-.night .l3{clip-path:polygon(32.8% 69.7%,48% 69.7%,49% 67.7%,60% 67.7%,60% 69.6%,70% 69.6%,77.7% 76%,77.7% 97%,32.8% 97%)}
 .night .zone{position:absolute;transform:translate(-50%,-50%);border-radius:24px}
 .night .furnish{padding:16px 21px;margin-top:15px}
 .night .swatches{display:grid;gap:10px;grid-template-columns:repeat(5,minmax(0,1fr));margin:12px 0}
@@ -400,7 +382,7 @@ input[hidden]{display:none!important}
 .night .under .textbtn{min-height:38px}
 @media(min-width:1040px) and (max-height:970px){
 .night .battleLayout{grid-template-columns:minmax(0,2.1fr) minmax(345px,1fr);align-items:stretch}
-.night .battle{height:100%;aspect-ratio:auto;min-height:418px;max-height:524px;background-position:49% 50%}
+.night .battle{height:100%;aspect-ratio:auto;align-self:center;max-height:min(524px,38vw);background-position:30% 50%}
 .night .hud{grid-template-columns:1fr;align-content:center;gap:12px}
 .night .actions{grid-template-columns:repeat(2,1fr)}
 .night .actions strong{font-size:13px}
@@ -826,7 +808,7 @@ main.journey{display:block;min-width:0;line-height:1.45}
 .campDock{left:34%;top:55%;width:15%;height:21%}
 .profile{pointer-events:none}
 .campDoor:hover,.campDock:hover{box-shadow:inset 0 0 36px #fad68252}
-.token,.bigToken,.placed,.littleBlack{display:block;object-fit:contain;filter:drop-shadow(0 3px 4px #0e081888)}
+.token,.bigToken{display:block;object-fit:contain;filter:drop-shadow(0 3px 4px #0e081888)}
 .token{width:65px;height:65px;border-radius:10px}
 .bigToken{width:100%;height:min(38vh,300px);margin:18px auto}
 .wishCard h3{margin:0}
@@ -862,30 +844,23 @@ main.journey{display:block;min-width:0;line-height:1.45}
 .night .room{background-size:100% 100%}
 .night .room .layer{background-size:100% 100%}
 .night .door{left:94%;top:44%;width:11%;height:50%}
-.night .l3{clip-path:ellipse(21.3% 12.8% at 55% 83%)}
-.night .middleRug{clip-path:ellipse(7.5% 7.7% at 54.6% 82%);mask-image:radial-gradient(ellipse 7.6% 7.9% at 54.6% 82%,black 73%,transparent 100%)}
-.night .rug2{filter:hue-rotate(110deg)}
-.night .rug3{filter:hue-rotate(203deg) brightness(1.48)}
-.night .rug4{filter:hue-rotate(294deg)}
-.night .rugSample{background-size:218% 425%;background-position:59% 92%}
-.room .familiar,.room .sleep{transform-origin:54% 83%;animation:slumber 4.5s ease-in-out infinite}
-.room .pet2{clip-path:polygon(47.7% 81%,48.7% 78%,50.7% 76%,52.3% 72.5%,54% 72.3%,53.3% 68.5%,55.1% 69.5%,57% 68.8%,56% 72.6%,57% 73%,58% 76%,59% 77%,60.9% 81%,60% 83.5%,58% 84%,51% 84%,49% 84%)}
-.room .pet3{clip-path:polygon(49.8% 77.5%,50.8% 74.4%,52.2% 74.7%,53.5% 73.2%,54% 74%,55.7% 69.7%,57% 74.2%,59.5% 75.1%,60.8% 78%,61% 82%,60% 84.4%,56% 85.3%,51.6% 84%,50% 81.7%)}
-.room .pet4{clip-path:polygon(50.4% 81.5%,51.2% 77%,51.7% 75.7%,51.8% 73%,53.2% 74%,55% 74%,56.5% 72.6%,57% 74.5%,59.4% 75.1%,61% 78.3%,61.3% 82%,59% 84%,54.6% 85%,51% 83.4%)}
-.room .sleep{clip-path:ellipse(7.7% 6.4% at 54% 66%);transform-origin:54% 72%}
+.room .alcove,.room .floorboards,.room .woven,.room .petSpot{position:absolute;pointer-events:none}
+.room .alcove{left:63.6%;width:23.65%;top:10.65%;height:60.9%;clip-path:polygon(5% 0,93% 0,100% 7%,100% 99%,96% 100%,4% 100%,0 98%,0 8%);filter:brightness(.92) saturate(.94);mask-image:linear-gradient(to bottom,transparent,#000 1.9%,#000 98.4%,transparent)}
+/* Replace the painted-in carpet before laying down the selected textile. */
+.room .floorboards{left:32.4%;top:68.9%;width:45%;height:29.5%;background:url(realm-boards.webp) center / 100% 100% no-repeat;mask-image:radial-gradient(ellipse 50% 49% at 50% 49%,#000 95%,transparent)}
+.room .woven{left:33.7%;width:42.3%;top:70.45%;height:25%;filter:drop-shadow(0 .3cqw .22cqw #160621bd)}
+.night .matSample{width:min(43%,75px);flex:none;object-fit:contain}
+.room .petSpot{left:49.25%;width:11%;bottom:14.5%}
+.room .petSpot:before{content:'';position:absolute;inset:auto -12% -6% -12%;height:42%;background:radial-gradient(ellipse,#0d0515ed 12%,#130621a8 40%,transparent 69%)}
+.room .resting{display:block;width:100%;transform-origin:50% 98%;animation:slumber 4.5s ease-in-out infinite;filter:drop-shadow(0 .18cqw .12cqw #0d0417cc)}
+.room .pet2{width:10%;left:49.8%}
+.room .pet4{width:10%;left:50%}
+.room .pet5{width:12.4%;left:48.6%}
+.room .sleep{left:47.4%;bottom:26.3%;width:13.6%;filter:drop-shadow(0 -.3cqw .45cqw #ff8a2b75)}
 @keyframes slumber{50%{transform:scaleY(1.035)}}
 .night .sunlight{clip-path:polygon(19% 14%,45.4% 14%,45.4% 58%,42% 58%,42% 67%,30.5% 67%,30.5% 57%,20% 54%)}
-.rays,.starArc,.placed,.littleBlack,.rugSparks,.wander{position:absolute;pointer-events:none}
+.rays,.rugSparks,.wander{position:absolute;pointer-events:none}
 .rays{inset:0;background:linear-gradient(58deg,transparent 25%,#ffd37a22 32%,#fff5b74d 33%,#ffb55430 34%,transparent 48%),radial-gradient(circle at 30% 26%,#fff5987a,transparent 32%);mix-blend-mode:screen}
-.placed{left:73%;width:13%;height:27%;bottom:17%;object-position:center bottom;filter:drop-shadow(0 4px 2px #150611bd) brightness(.93) saturate(.95)}
-.placed1,.placed6{left:66.2%;width:18%;bottom:46%;height:44%;background:#230e13;border-radius:6%}
-.placed2,.placed7{left:76%;bottom:45%;width:7.8%;height:17%;filter:drop-shadow(0 0 11px #a958ff93)}
-.placed3,.placed4{left:65.4%;width:20%;bottom:24%;height:37%}
-.placed8{left:75%;width:15%;height:34%}
-.placed9{left:50%;bottom:60%;width:8%;height:14%}
-.littleBlack{left:48%;bottom:14%;width:13%;height:25%;transform-origin:bottom;animation:slumber 3s infinite}
-.starArc{left:67%;top:14%;width:18%;height:29%}
-.starArc img{margin:0 auto;width:75%;height:100%;filter:drop-shadow(0 0 10px #62bcff)}
 .rugSparks{bottom:8%;left:35%;width:41%;height:26%}
 .goldStitch{animation:litRug 2.4s ease-in-out infinite alternate}
 @keyframes litRug{to{filter:brightness(1.45) saturate(1.25)}}
@@ -907,7 +882,8 @@ main.journey{display:block;min-width:0;line-height:1.45}
  .night .rare .token{width:90%;height:auto}
  .gateway{padding:13px;gap:10px}
  .night .seg button{font-size:12px}
- .night .swatches .thumb{width:100%;aspect-ratio:1.65}
+ .night .swatches .thumb,.night .matSample{width:100%;aspect-ratio:1.65;object-fit:cover}
+ .night .matSample{object-fit:contain}
  .night .roomTabs{gap:5px}
 }
 @media(max-width:780px){
@@ -983,18 +959,11 @@ main.journey{display:block;min-width:0;line-height:1.45}
  .night .roomTime .soft{padding:7px 4px}
  .night .heading .soft{font-size:10px}
 }
-/* Let the alcove and desk frames show through the individual treasures. */
-.placed1,.placed6{background:transparent;left:64.5%;bottom:46.5%;width:21.5%;height:44%;filter:drop-shadow(0 2px 2px #150611) drop-shadow(0 0 6px #ffae432c)}
-.placed6{bottom:44%;height:45%;filter:drop-shadow(0 1px 5px #5e2387)}
-.placed3{width:24%;height:47%;bottom:23%;left:63.6%}
-.placed4{width:23%;height:44%;bottom:23%;left:64%}
-.placed5{width:17%;height:33%;left:72.5%;bottom:14%}
-.room .pet2{clip-path:polygon(49.8% 82%,49.9% 79%,50.7% 78%,51% 76.9%,51.6% 76.7%,51.6% 75.6%,52.3% 73%,54.2% 72.2%,53.4% 68.7%,55.1% 69.5%,57% 69.2%,56.5% 71%,56% 72.6%,57% 73%,57.8% 76.7%,58.7% 78%,58.5% 82%,58% 84%,51.5% 84%,50% 83%)}
-.room .sleep{clip-path:polygon(48.5% 70%,48.6% 67.5%,49.3% 66.7%,49% 62.5%,50.4% 62.5%,51.6% 60.5%,55% 60%,56.7% 61%,58.5% 60.2%,59.9% 63.6%,60.5% 66%,59.7% 69.6%,58% 71.2%,51% 72.1%)}
-.starArc .sprite{position:absolute;left:8%;top:0;width:84%!important;height:100%!important;filter:drop-shadow(0 0 12px #64b6ff)}
 .volumes{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
 .volumes>span{display:flex;flex-direction:column;align-items:center;font-size:12px;gap:6px;filter:grayscale(1);opacity:.5}
 .volumes>span.lit{opacity:1;color:var(--mint);filter:none}
+.night .travelerScene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:-1;background:#141732}
+.night .battle .travelerScene{object-position:30% 50%}
 
 </style></head>
 <body><header><div class="wrap flex between" id="head"></div></header>
@@ -1310,11 +1279,11 @@ async function compareUpgrade(i,g,after=false){
  btn('buy('+i+','+g+')',s.money<price?'Noch '+(price-Math.floor(s.money))+' Gold nötig':'Ausbauen · '+price+' Gold','primary wide',s.money<price)
  show(name,'<div class="detailCrop">'+[lower,upper].map(level=>'<canvas aria-label="'+name+' · Stufe '+level+'" width="'+w+'" height="'+h+'" '+(n===level?'':'hidden')+'></canvas>').join('')+'</div><div class="gradeBar compare">'+toggle+'</div><p class="xp">'+step*lower+' → '+step*upper+' '+unit+'</p>'+action)
  const holder=modal.querySelector('.detailCrop')
- const set=s.worn.slice(),ranks=set.map(grade)
+ const {set,ranks}=heroLook()
  try{
-   const ids=new Set([0,1,2,headSources[set[1]-5],handSources[set[2]-10]])
+   const ids=heroSources(set,ranks).add(1).add(2)
    const plates={}
-   await Promise.all([loadWear(plates,set,ranks),...[...ids].map(async id=>{plates[id]=await loadPlate(id)})])
+   await Promise.all([...ids].map(async id=>{plates[id]=await loadPlate(id)}))
    if(!holder.isConnected||!modal.open)return
    const frame=surface(W,H)
    for(const [j,canvas] of Array.from(holder.children).entries()){
@@ -1352,7 +1321,7 @@ function decorations(){
  }).join('')
 }
 function landscape(cave=false){
- return cave?'<div class="world scene3">'+caveOutfit()+seq(10,i=>glint(1480+i*83%240,142+i*77%182,2+i%4,i))+'</div>':
+ return cave?'<div class="world scene3"><canvas data-camp="cave" aria-label="Deine Figur in der Rätselhöhle"></canvas>'+seq(10,i=>glint(1480+i*83%240,142+i*77%182,2+i%4,i))+'</div>':
  '<div class="world campView">'+(tab<2?campDoors():'')+'<canvas data-camp="panorama" aria-label="Dein Lager am See"></canvas>'+decorations()+'</div>'
 }
 function panorama(i,g){
@@ -1376,13 +1345,13 @@ function drawHero(){
 
 // Alternate paintings use the same camera. Regions include their surroundings, e.g.
 // the mine's entrance, trees, cart, track, spilling lamplight and approach path.
-const worlds=['camp-0.webp','camp-1.webp','camp-2.webp','camp-3.webp','camp-4.webp','camp-5.webp','camp-6.webp']
+const worlds=['camp-0.webp','camp-1.webp','camp-2.webp','camp-3.webp','camp-4.webp','camp-5.webp','camp-6.webp','ground3.png']
 const W=2172,H=724
 const atlas=new Map()
 function loadPlate(i){
  if(!atlas.has(i)){
    const image=new Image()
-   image.src=worlds[i]
+   image.src=worlds[i]||(i.startsWith('realm-')?i:'worn-'+i)+'.webp'
    atlas.set(i,image.decode().then(()=>image).catch(e=>{atlas.delete(i);throw e}))
  }
  return atlas.get(i)
@@ -1626,131 +1595,13 @@ function terrain(plates,levels,lv,c=ground){
  }
  if(lv>8)shine(c,1022,44,240,'#4affa7',.08*(lv-8))
 }
-const headShapes=[
- '',
- 'M1233 367L1355 356L1366 433L1341 455L1284 449L1241 442Z',
- 'M1239 352L1360 352L1368 427L1343 453L1280 447L1236 433Z',
- 'M1236 344L1352 345L1373 413L1348 450L1285 449L1236 446Z',
- 'M1262 321L1346 317L1353 378L1333 395L1269 392Z'
-]
-// Only the hat, not the folded cloth underneath, should resist the dye.
-const hatEdges=[
- '',
- 'M1233 367L1355 356L1366 433L1348 433L1337 441L1318 445L1295 446L1275 442L1257 436Z',
- 'M1239 352L1360 352L1364 420L1342 410L1333 425L1311 429L1287 429L1265 423L1236 414Z',
- 'M1236 344L1352 345L1373 413L1348 411L1326 426L1295 440L1270 445L1251 442Z',
- 'M1262 321L1346 317L1353 378L1335 384L1281 380Z'
-]
-const gearShapes=[
- '',
- 'M1222 431L1241 431L1255 453L1284 469L1319 523L1321 553L1299 547L1266 531L1233 522L1237 479L1246 462L1221 451Z',
- 'M1225 446L1253 446L1284 467L1332 525L1326 550L1286 535L1232 526L1237 478Z',
- 'M1232 449L1264 450L1296 480L1308 527L1281 533L1233 528Z',
- 'M1218 449L1253 441L1280 452L1311 503L1331 549L1305 552L1265 530L1224 517Z'
-]
-const headSources=[0,3,4,5,6],handSources=[0,6,3,5,4]
-const dyeColors=['#cf1831','#30b76d','#3282ff','#ac52ff','#ffb433']
-const hem='M1208 551L1245 520L1266 525L1295 524L1300 480L1328 459L1344 467L1326 478L1316 518L1294 559L1279 576L1230 569Z'
-const hood='M1248 418L1268 392L1292 376L1316 376L1342 386L1354 398L1348 437L1337 452L1326 460L1296 475L1259 469L1267 458L1253 445L1260 420Z'
-function strokeThread(c,line,color,width){
- c.save();c.lineCap='round';c.lineJoin='round';c.lineWidth=width;c.strokeStyle=color
- c.stroke(new Path2D(line));c.restore()
-}
-function paintHero(c,plates,set,ranks){
- const [cloak,h,w]=set,hat=h-5,weapon=w-10
- const [robeRank,hatRank,armRank]=ranks
- const cloth=dyeColors[cloak]
- if(hat)paint(c,plates[headSources[hat]],headShapes[hat],1.5)
- if(weapon&&armRank===1)paint(c,plates[handSources[weapon]],gearShapes[weapon],1.5)
- // Dye only the red textile, leaving copper, candlelight and leather untouched.
- c.save()
- c.clip(new Path2D(hem+' '+hood))
- if(hat>0)c.clip(new Path2D('M1198 300H1375V590H1198Z '+hatEdges[hat]),'evenodd')
- if(weapon>0&&armRank===1)c.clip(new Path2D('M1198 300H1375V590H1198Z '+gearShapes[weapon]),'evenodd')
- if(cloak!==0)material(c,'M1200 360H1368V590H1200Z',cloth,.95)
- if(robeRank>=2)material(c,hem,cloth,.24,'screen')
- c.restore()
- mantle(c,plates,cloak,robeRank)
- regalia(c,plates,set,ranks)
-}
-// The same transparent garments as in the armoury, cut at the shoulders
-// for the sitting pose. Retain the original hood, bag, arms and firelight.
-const wearCache=new Map()
-async function loadWear(plates,set,ranks){
- await Promise.all(set.map(async(k,i)=>{
-   const rank=ranks[i]
-   if(rank===1)return
-   const key='realm-g'+k+'-'+(rank-1)+'.webp'
-   if(!wearCache.has(key)){
-     const image=new Image()
-     image.src=key
-     wearCache.set(key,image.decode().then(()=>image).catch(e=>{wearCache.delete(key);throw e}))
-   }
-   plates['wear'+i]=await wearCache.get(key)
- }))
-}
-function mantle(c,plates,k,n){
- const image=plates.wear0
- if(!image)return
- const borders=[
-  ['M1 174H82L128 152L141 108L153 91L180 88L153 67','M0 191H45L66 165L105 148L141 128L151 97L193 89L156 61'],
-  ['M0 186H60L100 151L133 127L145 142L154 106L185 91L163 66','M0 191H55L87 164L134 149L151 113L154 96L197 96L158 59'],
-  ['M0 176H65L108 161L136 163L151 111L161 98L176 90L148 65','M0 198H42L98 171L121 153L145 149L149 106L157 96L195 95L155 58'],
-  ['M0 176H51L104 163L132 157L153 96L187 88L143 55','M0 192H76L91 176L104 155L143 134L156 93L189 90L156 57'],
-  ['M0 180H54L109 163L140 158L152 100L188 91L143 60','M0 194H62L84 170L120 157L148 141L154 100L200 92L163 55']
- ]
- c.save()
- c.clip(new Path2D('M1130 440H1380V596H1130Z M1241 484L1250 470L1294 469L1300 482L1295 518L1286 527L1236 521Z'),'evenodd')
- c.translate(1180,393)
- c.clip(new Path2D(borders[k][n-2]+'L110 52L71 67L0 99Z'))
- c.drawImage(image,0,0,200,200)
- c.restore()
- if(n===3)shine(c,1238,555,65,outfits[k][5],.26)
-}
-function regalia(c,plates,set,ranks){
- const [,h,w]=set,[,hat,arm]=ranks
- function draw(img,x,y,width,height,deg){
-   c.save()
-   c.translate(x,y)
-   c.rotate(deg*Math.PI/180)
-   c.drawImage(img,-width/2,-height/2,width,height)
-   c.restore()
- }
- if(plates.wear1){
-   const image=plates.wear1
-   // Keep the rear view of the helmet. Only show its upper crest and rims.
-   if(h===5){
-     const shade=hat===3?'#ffc93d':'#edb036'
-     strokeThread(c,'M1262 437Q1280 456 1312 449L1336 438',shade,3)
-     if(hat===3)strokeThread(c,'M1259 424L1275 436L1294 440L1311 437L1337 421',shade,2)
-     glimmer(c,1295,444,hat===3?8:4,shade)
-   }else if(h===9)draw(image,1306,356,hat===3?111:90,hat===3?88:69,0)
-   else if(h===8)draw(image,1303,390,157,120,-3)
-   else{
-     c.save()
-     const top=hat===3&&h===6?333:340
-     c.clip(new Path2D('M1200 295H1400V438L1342 416Q1294 437 1257 417L1200 439Z'))
-     draw(image,1300,top+63,h===7||hat===3?152:126,129,0)
-     c.restore()
-   }
- }
- if(plates.wear2){
-   const weapon=plates.wear2,shineColor=outfits[w][5]
-   if(w===10)draw(weapon,1268,497,arm===3?87:80,arm===3?83:74,6)
-   else{
-     const tall=arm===3?159:143
-     const width=tall*weapon.naturalWidth/weapon.naturalHeight
-     draw(weapon,1271,493,Math.min(width,115),tall,w<=12?141:-39)
-   }
-   if(arm===3)shine(c,1255,485,53,shineColor,.2)
- }
-}
 function paintCamps(){
  const canvases=[...document.querySelectorAll('canvas[data-camp]')]
  if(!canvases.length)return
- const token=++drawId,set=outfit(),ranks=set.map((k,i)=>visibleGrade(k,i))
+ const token=++drawId,{set,ranks}=heroLook()
+ const cave=canvases[0].dataset.camp==='cave'
  const levels=[...s.build,...s.skills].map(v=>Math.min(v,6)),lv=campLevel()
- const key=levels.join(',')+':'+lv,fullKey=key+':'+set.join(',')+':'+ranks.join(',')
+ const key=cave?'cave':levels.join(',')+':'+lv,fullKey=key+':'+set.join(',')+':'+ranks.join(',')
  const draw=()=>{
    for(const canvas of canvases){
      const box=canvas.dataset.camp==='portrait'?[1122,282,353,353]:[0,0,W,H]
@@ -1760,18 +1611,401 @@ function paintCamps(){
    }
  }
  if(lastFrame===fullKey){draw();return}
- const ids=new Set([0,headSources[set[1]-5],handSources[set[2]-10]])
- if(lv>=4||levels.slice(1).some(l=>l>0))ids.add(1)
+ const ids=heroSources(set,ranks,cave)
+ if(!cave&&(lv>=4||levels.slice(1).some(l=>l>0)))ids.add(1)
  const needsSecond=[Infinity,3,3,3,2,4,4,4,3,4,3]
- if(lv>=6||levels.some((l,i)=>l>=needsSecond[i]))ids.add(2)
+ if(!cave&&(lv>=6||levels.some((l,i)=>l>=needsSecond[i])))ids.add(2)
  const plates={}
- Promise.all([loadWear(plates,set,ranks),...[...ids].map(async id=>{plates[id]=await loadPlate(id)})]).then(()=>{
+ Promise.all([...ids].map(async id=>{plates[id]=await loadPlate(id)})).then(()=>{
    if(token!==drawId)return
-   if(key!==lastGround){terrain(plates,levels,lv);lastGround=key}
-   finished.drawImage(ground.canvas,0,0)
-   paintHero(finished,plates,set,ranks)
+   if(!cave&&key!==lastGround){terrain(plates,levels,lv);lastGround=key}
+   finished.drawImage(cave?plates[7]:ground.canvas,0,0)
+   paintHero(finished,plates,set,ranks,cave)
    lastFrame=fullKey;draw()
  }).catch(e=>{console.error(e);toast('Lagerbild konnte nicht geladen werden. Bitte lade die Seite neu.')})
+}
+
+// The paintings are registered to the same rear view at (1200,320).
+// Trace only the worn part of each painting. Keep the environment, pose and
+// light from the destination. The shop illustrations face the other way.
+const handSources=[0,6,3,5,4]
+const wizardBrim='M50 119L68 100L69 69Q61 68 56 85Q41 81 53 64Q66 36 88 47L109 56L135 75L157 76L163 80Q163 90 140 100L97 118Q54 134 50 119Z'
+const wizardHood='M58 120L151 91L152 102L149 111L154 119L145 133L127 141L111 145L84 144L70 139Z'
+const plainHood='M49 93L65 78Q87 44 125 59L151 78L157 92L146 128L123 139L96 143L71 139L53 123L62 100Z'
+// The helmet includes the nape. No hood or faceplate underneath, even at level one.
+// Rows are iron, Viking and crown. Each has three independent rear views.
+const helmets=[
+ [[65,83,308,325],[394,4,392,402],[832,28,415,378]],
+ [[26,436,371,355],[421,422,403,370],[828,417,424,375]],
+ [[44,867,343,355],[437,800,360,422],[812,795,449,427]]
+]
+const fittingBoxes=[
+ [[50,38,109,113],[16,8,144,143],[39,19,139,132]],
+ [[36,32,134,119],[34,27,139,124],[33,24,142,127]],
+ [[45,30,116,122],[43,14,119,138],[28,9,151,143]]
+]
+const helmetIndex=[-1,0,1,-1,2]
+const carriedCuts=[
+ '',
+ 'M27 130L27 121L34 115L42 117L45 124L44 129L59 144L69 138L73 143L65 151L89 172L88 179L117 215L117 224L110 225L80 192L72 181L70 174L54 159L45 161L42 156L49 151L35 134Z',
+ 'M34 140L36 132L45 129L53 134L54 141L51 146L59 154L72 149L78 155L71 161L96 185L102 182L108 186L103 193L121 211L125 226L110 223L92 202L84 204L81 198L84 193L60 168L51 174L46 169L52 160L44 149Z',
+ 'M42 152Q42 138 54 133L53 143L60 137L68 145L68 152L76 145L80 156L74 166L87 187L90 196L101 205L95 212L87 209L78 194L64 168Q42 168 42 152Z',
+ 'M49 176Q18 170 27 139L39 145L46 138L46 128Q72 125 76 155L64 149L59 151L122 218L125 224L119 229L111 227L49 164Z'
+]
+// The mantle and loads each have two rows of five made-to-fit sprites.
+const loadFrames=[
+ [[50,41,333,313],[423,25,346,349],[821,25,347,349],[1210,24,347,350],[1580,23,375,351]],
+ [[40,429,335,327],[421,404,348,366],[820,405,351,365],[1190,391,373,379],[1570,387,385,383]]
+]
+const mantleFrames=[
+ [[0,0,402,387],[402,0,393,388],[795,0,405,388],[1200,0,395,389],[1595,0,388,389]],
+ [[0,388,404,405],[404,389,391,404],[795,389,400,404],[1195,390,392,403],[1587,390,396,403]]
+]
+const loadBounds=[[30,137,79,75],[24,125,89,91],[24,125,89,91],[21,124,94,94],[16,121,99,98]]
+const hoodCut='M44 93L95 40L140 57L160 85L150 128L126 144L99 158L59 151L50 120Z'
+const campHem='M6 235L41 201L80 208L96 196L100 160L120 140Q132 132 145 146L132 150L124 162L113 209L95 234L78 263L32 251Z'
+const caveHem='M1046 516L1049 502L1059 490L1091 475L1127 480L1137 473L1143 440L1163 421L1181 432L1169 435L1158 481L1142 506L1122 522L1091 527L1052 509Z'
+const leather='M37 200L39 170L48 154L55 151L94 156Q101 156 99 170L96 197L83 207Z'
+// Preview substitutions apply only while trying on equipment in the shop.
+// Resolve grades by the equipped item ID, not by the slot's position.
+function heroLook(){
+ const set=outfit()
+ return {set,ranks:set.map(visibleGrade)}
+}
+function includeHat(ids,hat,rank){
+ if(helmetIndex[hat-5]>=0)ids.add('helms')
+ else if(rank>1)ids.add('head')
+ else if(hat===8)ids.add(5)
+}
+function heroSources(set,ranks,cave=false){
+ const ids=new Set([cave?7:0])
+ if(ranks[0]>1)ids.add('mantle')
+ includeHat(ids,set[1],ranks[1])
+ if(ranks[2]>1)ids.add('carry')
+ else if(set[2]!==10||ranks[0]>1)ids.add(handSources[set[2]-10])
+ if(ranks[0]>1||ranks[1]>1||set[1]!==5)ids.add(cave?'falls':'bank')
+ return ids
+}
+// Dye the hood fabric below the headpiece, preserving the red plumes, stones,
+// amber rims, dark contours and the wearer's hair.
+function hoodDye(ctx,cloak,hat=0,row=0){
+ const {width:w,height:h}=ctx.canvas
+ const data=ctx.getImageData(0,0,w,h),p=data.data
+ const [cr,cg,cb]=[[1,0,0],[.04,.94,.55],[.15,.57,1.08],[.76,.25,1.08],[1.2,.65,.045]][cloak]
+ const start=hat===3?(row?.76:.77):0
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   if(y/h<start-(hat===3?.27*x/w:0))continue
+   const i=(y*w+x)*4,r=p[i],g=p[i+1],b=p[i+2]
+   const strength=Math.min(1,Math.max(0,(r-g-10)/23),Math.max(0,(r-b)/20),Math.max(0,(.58*r-g)/26))
+   if(!strength)continue
+   const base=Math.min(g,b),value=r-base
+   p[i]+=strength*(base+cr*value-r)
+   p[i+1]+=strength*(base+cg*value-g)
+   p[i+2]+=strength*(base+cb*value-b)
+ }
+ ctx.putImageData(data,0,0)
+}
+// Recolour only red pixels inside the fabric. A solid colour blend on a
+// polygon also stains the water between the cap, hair and shoulder.
+function tintFabric(ctx,cloak,path){
+ const m=ctx.getTransform()
+ const [left,top,w,h]=m.e===0?[1040,335,160,198]:[Math.floor(m.e),Math.floor(m.f),180,270]
+ const dye=surface(w,h)
+ dye.drawImage(ctx.canvas,left,top,w,h,0,0,w,h)
+ hoodDye(dye,cloak,0,0)
+ ctx.save();ctx.clip(new Path2D(path))
+ ctx.resetTransform();ctx.drawImage(dye.canvas,left,top);ctx.restore()
+ dye.canvas.width=1
+}
+function wornPart(c,atlas,frame,box,shadow,tailor,design=[1983,793]){
+ const [x,y,w,h]=box
+ const layer=surface(Math.round(w*.79),Math.round(h*.79))
+ const [sx,sy,sw,sh]=frame.map((v,i)=>v*(i%2?atlas.height/design[1]:atlas.width/design[0]))
+ layer.imageSmoothingQuality='high'
+ layer.drawImage(atlas,sx,sy,sw,sh,0,0,layer.canvas.width,layer.canvas.height)
+ if(tailor)tailor(layer)
+ // One pixel density and local contact shadows for every material.
+ c.save()
+ c.shadowOffsetX=-1;c.shadowOffsetY=shadow;c.shadowBlur=shadow+1;c.shadowColor='#10071ee6'
+ c.drawImage(layer.canvas,x,y,w,h)
+ c.restore()
+ layer.canvas.width=1
+}
+// The hood has an irregular outline against the violet waterfall. Keep
+// the cave pixels through gaps in the new silhouette, right up to the rim.
+function clearCaveHood(c,falls){
+ const x=1092,y=342,w=104,h=78
+ const sample=surface(w,h)
+ sample.drawImage(falls,975-x,260-y,290,316)
+ const clean=sample.getImageData(0,0,w,h).data
+ const original=c.getImageData(x,y,w,h),pixels=original.data
+ for(let i=0;i<pixels.length;i+=4){
+   const [r,g,b]=[pixels[i],pixels[i+1],pixels[i+2]]
+   if(b>r*1.7&&b>g*1.6&&b>110)continue
+   const mist=.17+.19*Math.floor(i/(4*w))/h
+   for(let j=0;j<3;j++)pixels[i+j]=clean[i+j]*(1-mist)+[130,125,255][j]*mist
+ }
+ c.putImageData(original,x,y)
+ sample.canvas.width=1
+}
+function paintHero(c,plates,set,ranks,cave=false){
+ const [cloak,h,w]=set,hat=h-5,weapon=w-10
+ const [robeRank,hatRank,armRank]=ranks
+ const empty=plates[cave?'falls':'bank']
+ const patch=d=>{
+   c.save();c.clip(new Path2D(d))
+   if(cave){
+     c.drawImage(empty,975,260,290,316)
+     // Match the fall's blue light, which brightens at the waterline.
+     const mist=c.createLinearGradient(0,331,0,475)
+     mist.addColorStop(0,'#677fff1a')
+     mist.addColorStop(.52,'#9385ff49')
+     mist.addColorStop(.74,'#b3a5ff64')
+     mist.addColorStop(.79,'#8980ff2e')
+     mist.addColorStop(1,'#737aff16')
+     c.fillStyle=mist;c.fillRect(1030,322,185,225)
+   }
+   else c.drawImage(empty,-110,-85,380,392)
+   c.restore()
+ }
+ c.save()
+ if(!cave)c.translate(1200,320)
+ // Restore the lake behind the silhouette before changing its outline.
+ if(hat||hatRank>1){
+   if(cave)clearCaveHood(c,empty)
+   else patch('M44 50H161V124L141 137L124 137L110 132H76L64 139L44 127Z')
+ }
+ if(robeRank>1){
+   patch(cave?'M1040 522L1040 493L1078 464L1084 430L1103 430L1148 431L1172 423L1178 430L1165 436L1156 479L1139 503L1126 519L1118 529L1088 531Z':
+    'M3 240L31 198L32 157L58 151L71 159L91 156L106 150L120 145L132 140L143 147L123 162L114 201L77 265L22 255Z')
+   mantle(c,plates,cloak,robeRank,cave?[1040,410,142,121]:[4,131,144,135])
+ }else if(cloak)tintFabric(c,cloak,cave?caveHem:campHem)
+ if(cloak&&(hat||hatRank>1)){
+   tintFabric(c,cloak,cave?'M1102 413H1170L1167 431L1145 441L1102 430Z':'M60 131L135 130L111 155L90 159L62 152Z')
+ }
+ c.save()
+ if(cave)c.transform(.87,0,0,.87,1054,302)
+ paintHead(c,plates,cloak,hat,hatRank,false)
+ c.restore()
+ if(cave)c.transform(.85,0,0,.85,1054,305)
+ paintLoad(c,plates,weapon,armRank,robeRank>1)
+ c.restore()
+}
+function fittedPatch(c,d,source){
+ c.save();c.clip(new Path2D(d))
+ c.drawImage(source,1200,320,180,270,0,0,180,270);c.restore()
+}
+function paintLoad(c,plates,weapon,armRank,restoreBag){
+ if(armRank===1){
+   const source=plates[handSources[weapon]]
+   if(weapon||restoreBag){
+     c.save();c.shadowOffsetY=3;c.shadowBlur=4;c.shadowColor='#10051ed9'
+     c.fillStyle='#261325';c.fill(new Path2D(leather));c.restore()
+     fittedPatch(c,leather,source)
+     if(weapon)fittedPatch(c,carriedCuts[weapon],source)
+   }
+ }else{
+   wornPart(c,plates.carry,loadFrames[armRank-2][weapon],loadBounds[weapon],4)
+   if(armRank===3)shine(c,weapon?57:96,weapon?165:187,24,weapon?outfits[weapon+10][5]:'#64ffff',.18)
+ }
+}
+function paintHead(c,plates,cloak,hat,n,detached){
+ if(hat||n>1||detached){
+   c.fillStyle=['#540e26','#074535','#102458','#371466','#713018'][cloak]
+   c.fill(new Path2D('M69 121L125 120L126 139L100 149L73 146Z'))
+ }
+ const row=helmetIndex[hat]
+ if(row>=0){
+   wornPart(c,plates.helms,helmets[row][n-1],fittingBoxes[row][n-1],3,null,[1263,1246])
+   return
+ }
+ if(n>1){
+   const box=hat===3?(n===3?[34,39,135,111]:[36,39,133,109]):[45,51,118,95]
+   wornPart(c,plates.head,[(n-2)*256,hat===3?210:0,256,210],box,2,cloak?layer=>hoodDye(layer,cloak,hat,n-2):null,[512,420])
+   return
+ }
+ if(!hat&&!detached){
+   if(cloak)tintFabric(c,cloak,hoodCut)
+   return
+ }
+ const cap=surface(180,160)
+ if(hat===3)fittedPatch(cap,wizardHood,plates[5])
+ else fittedPatch(cap,plainHood,plates[0])
+ if(cloak)hoodDye(cap,cloak)
+ if(hat===3)fittedPatch(cap,wizardBrim,plates[5])
+ c.drawImage(cap.canvas,0,0);cap.canvas.width=1
+}
+
+function mantle(c,plates,cloak,n,rect){
+ wornPart(c,plates.mantle,mantleFrames[n-2][cloak],rect,3,layer=>{
+   // A neighbouring hem in the atlas projects into the margin.
+   const {width:w,height:h}=layer.canvas
+   layer.clearRect(0,0,w*.18,h*.37)
+   layer.clearRect(w*.92,h*.58,w*.08,h*.42)
+ })
+}
+
+// The dock, arena cards, challenge dialog and fight all use the saved outfit.
+// Work in a small registered patch of the original painting at native resolution.
+function travelerScene(id){
+ return '<canvas class="travelerScene" data-voyage="'+id+'" width="1774" height="887" aria-hidden="true"></canvas>'
+}
+const backdrops=['steg','b1','b2','b3','b4']
+function travelingGear(set,ranks,battle){
+ const ids=new Set([0,battle?'paths':'water'])
+ const [,h,w]=set
+ includeHat(ids,h,ranks[1])
+ if(battle){
+   ids.add('wind')
+   if(w!==10)ids.add('arms')
+ }else{
+   ids.add(ranks[0]>1?'mantle':'wind')
+   if(w!==10&&ranks[2]===1)ids.add(handSources[w-10])
+ }
+ if(ranks[2]>1&&(w===10||!battle))ids.add('carry')
+ return ids
+}
+function originalPart(c,picture,path){
+ c.save();c.clip(new Path2D(path));c.drawImage(picture,0,0);c.restore()
+}
+function standOnDock(c,base,plates,set,ranks){
+ const [cloak,h,w]=set
+ c.drawImage(base,0,0)
+ paint(c,plates.water,'M96 167L115 151L116 85L161 44L261 47L288 114L271 177L265 219L253 257L185 327L116 328L43 302L45 217L92 211Z',8)
+ // Keep only the original boots and sword-free right sleeve. The old
+ // scabbard crosses the tunic, so rebuild the cloth behind it first.
+ c.fillStyle='#161229'
+ c.fill(new Path2D('M144 258L216 204L242 246L236 302L190 296L180 322L149 322Z'))
+ originalPart(c,base,'M145 345L146 316L172 315L184 307L196 290L204 279L237 278L241 299L238 306L244 318L266 325L266 348Z')
+ originalPart(c,base,'M215 198L241 177L266 200L279 256L264 272L251 273L250 287L239 301L202 300L202 282L214 268L232 269L234 256L222 235Z')
+ // Fold the collar into the back of the cloak beneath the pack straps.
+ const collar=c.createLinearGradient(170,165,184,208)
+ collar.addColorStop(0,'#1c1027')
+ collar.addColorStop(.46,goods[cloak][2])
+ collar.addColorStop(.59,goods[cloak][3])
+ collar.addColorStop(.68,goods[cloak][2])
+ collar.addColorStop(1,'#241124')
+ c.fillStyle=collar
+ c.fill(new Path2D('M144 206Q143 173 177 147L219 147L246 176L220 225L174 241Z'))
+ c.save();c.lineCap='round'
+ const straps=new Path2D('M149 212Q147 184 163 174M188 213Q198 185 231 170')
+ for(const [color,width] of [['#180d1d',10],['#612429',6],['#b96130',2]]){
+   c.strokeStyle=color;c.lineWidth=width;c.stroke(straps)
+ }
+ c.restore()
+ if(ranks[0]===1){
+   c.save();c.translate(244,161);c.rotate(-.27)
+   windMantle(c,plates.wind,cloak,0,[-190,-3,197,135])
+   c.restore()
+ }else mantle(c,plates,cloak,ranks[0],[52,156,202,166])
+ c.save();c.translate(85,7);c.scale(1.15,1.15)
+ paintHead(c,plates,cloak,h-5,ranks[1],true)
+ c.restore()
+ c.save();c.translate(86,15);c.scale(1.2,1.2)
+ paintLoad(c,plates,w-10,ranks[2],true)
+ c.restore()
+}
+const windEdges=[6,363,714,1066,1416,1774]
+function windMantle(c,atlas,cloak,row,box){
+ const left=windEdges[cloak]
+ wornPart(c,atlas,[left,[32,310,594][row],windEdges[cloak+1]-left,[251,260,271][row]],box,3,null,[1774,887])
+}
+const armEdges=[84,448,935,1335,1774]
+const gripX=[174,603,1056,1496]
+const battleBodies=[
+ // The first and third poses align. The rest are just a few pixels apart.
+ [0,0],[ -8,7],[0,0],[-4,3]
+]
+function drawDuelist(c,base,plates,set,ranks,index){
+ const [cloak,h,w]=set,[robeRank,hatRank,armRank]=ranks
+ const [dx,dy]=battleBodies[index]
+ const clean=surface(470,377)
+ clean.drawImage(plates.paths,index%2*470,Math.floor(index/2)*377,470,377,0,0,470,377)
+ c.drawImage(base,0,0)
+ // Keep the landscape and the original footing on each side of the repair.
+ paint(c,clean.canvas,'M10 123L144 113L158 58L218 27L298 40L311 138L425 94L449 153L323 230L278 238L213 232L146 261L22 249Z',13)
+ if(index>=2)paint(c,clean.canvas,'M15 303L460 301L463 405L12 399Z',20)
+ clean.canvas.width=1
+ const pose=surface(470,377)
+ pose.translate(dx,dy)
+ // Restore the weight-bearing legs and sword arm from the original action pose.
+ pose.save()
+ pose.clip(new Path2D('M144 280L175 207L204 134L245 125L268 144L272 161L297 197L288 211L289 241L322 279L269 282L234 225L192 238L179 278Z'))
+ pose.drawImage(base,-dx,-dy)
+ pose.restore()
+ pose.fillStyle=['#6c1328','#0a4834','#16376a','#471770','#894219'][cloak]
+ pose.fill(new Path2D('M173 162L194 109L248 108L264 144L219 178Z'))
+ if(cloak){
+   const lining=surface(74,49)
+   lining.drawImage(base,194+dx,191+dy,74,49,0,0,74,49)
+   hoodDye(lining,cloak)
+   pose.save();pose.clip(new Path2D('M202 228L211 190L256 195L259 217L245 240L214 241Z'))
+   pose.drawImage(lining.canvas,194,191);pose.restore()
+   lining.canvas.width=1
+ }
+ windMantle(pose,plates.wind,cloak,robeRank-1,[22,116,249,139])
+ pose.save();pose.translate(128,-5);pose.scale(.93,.93)
+ paintHead(pose,plates,cloak,h-5,hatRank,true)
+ pose.restore()
+ pose.save();pose.translate(133,5);pose.scale(.94,.89);pose.transform(1,.08,-.08,1,13,-8)
+ paintLoad(pose,plates,0,w===10?armRank:1,true)
+ pose.restore()
+ if(w===10){
+   pose.save()
+   pose.clip(new Path2D('M248 214L266 202L291 192L286 166L305 157L425 99L425 138L324 199L327 214L316 221L301 209L256 230Z'))
+   pose.drawImage(base,-dx,-dy);pose.restore()
+ }else{
+   const kind=w-11,top=(armRank-1)*287
+   const x=armEdges[kind],width=armEdges[kind+1]-x
+   const length=kind===2?.52:.47
+   wornPart(pose,plates.arms,[x,top,width,286],
+     [284-(gripX[kind]-x)*length,199-[204,208,211][armRank-1]*length,width*length,286*length],2,null,[1774,887])
+ }
+ pose.save()
+ pose.clip(new Path2D('M243 145Q262 125 270 162L296 193L293 205L282 211L265 191L246 176Z'))
+ pose.drawImage(base,-dx,-dy);pose.restore()
+ if(index>=2){
+   c.save();c.translate(0,index===2?566:571);c.scale(1,-1)
+   c.globalAlpha=.31;c.globalCompositeOperation='multiply';c.drawImage(pose.canvas,0,0);c.restore()
+ }
+ c.drawImage(pose.canvas,0,0);pose.canvas.width=1
+}
+function travelPatch(id,photo,plates,set,ranks){
+ const [x,y,w,h]=id?[140,420,470,377]:[342,245,330,375]
+ const base=surface(w,h),out=surface(w,h)
+ base.drawImage(photo,x,y,w,h,0,0,w,h)
+ if(id)drawDuelist(out,base.canvas,plates,set,ranks,id-1)
+ else standOnDock(out,base.canvas,plates,set,ranks)
+ base.canvas.width=1
+ return {x,y,picture:out.canvas}
+}
+const travelCache=new Map()
+function paintTravel(){
+ for(const target of document.querySelectorAll('canvas[data-voyage]:not([data-painted])')){
+   target.dataset.painted='loading'
+   const id=Number(target.dataset.voyage),{set,ranks}=heroLook()
+   const key=set.join('-')+':'+ranks.join('-')
+   const draw=({photo,patch})=>{
+     if(!target.isConnected)return
+     const c=target.getContext('2d')
+     c.drawImage(photo,0,0)
+     c.drawImage(patch.picture,patch.x,patch.y)
+     target.dataset.painted='yes'
+   }
+   const cached=travelCache.get(id)
+   if(cached?.key===key){draw(cached);continue}
+   const ids=travelingGear(set,ranks,id!==0),plates={}
+   const source='realm-'+backdrops[id]
+   ids.add(source)
+   Promise.all([...ids].map(async name=>{plates[name]=await loadPlate(name)})).then(()=>{
+     if(!target.isConnected)return
+     const photo=plates[source],frame={key,photo,patch:travelPatch(id,photo,plates,set,ranks)}
+     travelCache.set(id,frame);draw(frame)
+   }).catch(err=>{
+     if(!target.isConnected)return
+     console.error(err);target.remove();toast('Szene konnte nicht geladen werden.')
+   })
+ }
 }
 
 const goods=[
@@ -1786,56 +2020,6 @@ const goods=[
 const slot=i=>Math.floor(i/5)
 let gearTab=0,previewItem=null
 const outfit=()=>s.worn.map((item,k)=>tab===4&&previewItem!==null&&slot(previewItem)===k?previewItem:item)
-// Cloth dyes keep the same shadows and gold trim in the portrait and panorama.
-const dyes=['','hue-rotate(143deg) brightness(1.39) saturate(.72)','hue-rotate(-128deg) brightness(1.27) saturate(1.13)','hue-rotate(-65deg) brightness(1.15)','sepia(.92) saturate(3.2) brightness(1.55)']
-function tint(cloak,points){
- if(!cloak)return ''
- return '<i class="dyed" style="clip-path:polygon('+points+');filter:'+dyes[cloak]+'"></i>'
-}
-function gear(asset,x,y,w,h,angle=0){
- return '<i class="wearable" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%;transform:rotate('+angle+'deg)">'+decal('armour',asset)+'</i>'
-}
-function equipment(set,x,y,headWidth,hRatio){
- const [,hat,weapon]=set
- let items=''
- // Coordinates here are in multiples of the hood width. Tilt each item about its centre.
- function layer(asset,dx,dy,width,height,angle=0){
-   const w=width*headWidth,h=height*headWidth*hRatio
-   return gear(asset,x+dx*headWidth-.5*w,y+dy*headWidth*hRatio-.5*h,w,h,angle)
- }
- if(weapon!==10){
-   const idx=weapon-3
-   const [,,w,h]=plates.armour[2][idx]
-   const scale=weapon===13?1.43:weapon===14?1.16:1.37
-   items+='<i class="backgear">'+layer(idx,-.47,.62,scale*w/h,scale,weapon<=12?142:-37)+'</i>'
- }
- if(hat!==5){
-   const [dx,dy,w,h,rotate]=[
-     [-.045,-.13,1.02,.91,-4],
-     [-.04,-.16,1.27,.99,-3],
-     [-.075,-.29,1.43,1.13,-6],
-     [0,-.32,.93,.69,-6]
-   ][hat-6]
-   items+=layer(hat-6,dx,dy,w,h,rotate)
- }
- return items
-}
-function portrait(set){
- // Keep the leather, hair, straps, boots and skin in their original palette.
- const cape='0% 0%,76% 0%,76% 26%,78% 30%,74% 35%,75% 45%,68% 42%,65% 52%,62% 60%,58% 69%,54% 78%,35% 78%,32% 86%,0% 86%,0% 46%,36% 46%,37% 56%,41% 60%,55% 60%,58% 57%,58% 46%,61% 40%,66% 37%,60% 38%,56% 44%,46% 44%,46% 42%,42% 42%,41% 45%,0% 45%'
- return '<span class="avatar" aria-hidden="true"><i class="traveler">'+tint(set[0],cape)+'</i>'+equipment(set,51.9,29.3,36,1.04)+'</span>'
-}
-function caveOutfit(){
- const set=outfit(),[cloak,hat,arm]=set.map(grade)
- const bounds=[[1095,387],[1099,379],[1118,354],[1134,347],[1155,347],[1174,356],[1181,370],[1176,395],[1178,418],[1172,421],[1181,432],[1168,436],[1161,453],[1158,481],[1143,505],[1123,522],[1087,528],[1068,513],[1054,508],[1048,520],[1047,505],[1059,492],[1091,476],[1113,480],[1136,479],[1142,471],[1142,437],[1160,424],[1137,434],[1104,434],[1109,422],[1100,408],[1106,388]]
- const cape=bounds.map(([x,y])=>x/21.72+'% '+y/7.24+'%').join(',')
- const color=['','transparent','#ffd571','#70f6fc']
- const seam=(rank,path,rune)=>rank<2?'':'<path d="'+path+(rank===3?rune:'')+'" stroke="'+color[rank]+'" stroke-width="3.5" style="filter:drop-shadow(0 0 6px '+color[rank]+')"/>'
- const embroidery=seam(cloak,'M1055 500L1078 511L1091 520L1116 515L1139 501','M1102 488L1111 496L1104 506L1095 497Z')+
-   (set[1]===5?seam(hat,'M1102 395Q1131 409 1174 394','M1137 391L1144 400L1137 408L1130 400Z'):'')+
-   (set[2]===10?seam(arm,'M1086 455H1134','M1085 462L1087 474H1126L1130 461'):'')
- return tint(set[0],cape)+'<svg class="seams" aria-hidden="true" viewBox="0 0 2172 724" fill="none">'+embroidery+'</svg><i class="caveGear head'+hat+' arm'+arm+'">'+equipment(set,52.46,53.35,4.32,3)+'</i>'
-}
 let tryGrade=null
 const grade=k=>s.forge[k]||1
 const grades=['','Basis','Veredelt','Legendär']
@@ -2406,7 +2590,7 @@ function resetJourney(){
 }
 function travel(name){
  closePop()
- if(name==='home')roomDraft=null
+ if(name==='home'){roomDraft=null;roomSlot=0}
  if(name==='battle'&&!fight)name='map'
  page=name
  go(5)
@@ -2444,6 +2628,7 @@ function popup(title,contents,mode=''){
  pop.innerHTML=`<div class="line"><h2>${title}</h2>${b('dismiss()',icon('X',22),'plain','aria-label="Schließen"')}</div>${contents}`
  if(!pop.open)pop.showModal()
  pop.scrollTop=0
+ paintTravel()
 }
 function dismiss(){if(dialogMode==='victory'||dialogMode==='lost'){travel('map');return}closePop();if(tab===4)render()}
 function closePop(){if(dialogMode==='inspect')tryGrade=null;pop.close();pop.innerHTML='';dialogMode=''}
@@ -2487,7 +2672,7 @@ function intro(i,rush=false){
  if(fight?.rush&&rush&&fight.hp===0&&fight.i<3)return winScreen()
  const m=mons[i],ongoing=fight&&!fight.over
  let resume=ongoing?b("travel('battle')",`Fortsetzen · ${mOf().name}`,'soft full end'):''
- popup(rush?'Bosslauf':m.name,`<div class="landscape intro pic-b${i+1}"></div>
+ popup(rush?'Bosslauf':m.name,`<div class="landscape intro pic-b${i+1}">${travelerScene(i+1)}</div>
  <div class="line"><strong>${rush?'Vier Bosse · ein Leben':m.kind+' · '+m.arena}</strong>${coins(rush?(hasBadge('rush'+Number(hard))?0:350):beatBoss(i)?0:m.gold)}</div>
  <p>${rush?'Besiege alle vier Bosse nacheinander. Leben und Tränke bleiben zwischen den Kämpfen erhalten. Wähle nach jedem Sieg einen Segen. Der erste Lauf pro Stufe bringt 350 Bonusgold.':m.hint+' '+(beatBoss(i)?'Bereits besiegt. Einmalige Boni für Albtraum und makellose Siege sind möglich.':'Beim ersten Sieg erhältst du '+(i===0?'den Drachenteppich, ein Drachenei':'Möbel aus dem Set „'+decor[i+1][0]+'“')+' und ein Relikt.')}</p>
  <div class="seg mode">${['Normal','Albtraum'].map((name,k)=>b(`hard=${!!k};intro(${i},${rush})`,name,'',`aria-pressed="${hard===!!k}"`)).join('')}</div>
@@ -2516,7 +2701,7 @@ function gauge(name,value,max,clr){
 function arena(){
  const f=fight,m=mOf(),a=intent()
  const action=(fn,pic,title,hint,style,disabled=false)=>b(fn,`${pic}<span><strong>${title}</strong><small>${hint}</small></span>`,style,disabled||f.locked||f.over?'disabled':'')
- const fightScene=`<div class="scene pic-b${f.i+1} battle stage${phase()}" style="--tone:${m.tint}">${sparks(f.i+1,phase()===1?24:48)}<div id="fx"></div><div class="ribbon">${f.rush?'Boss '+(f.i+1)+' / 4 · ':''}${f.hard?'Albtraum · ':''}Phase ${phase()} · Zug ${f.turn}</div>${f.relic>=0?'<div class="ribbon wearing">'+relicImg(f.relic,20)+relics[f.relic][0]+'</div>':''}</div>`
+ const fightScene=`<div class="scene pic-b${f.i+1} battle stage${phase()}" style="--tone:${m.tint}">${travelerScene(f.i+1)}${sparks(f.i+1,phase()===1?24:48)}<div id="fx"></div><div class="ribbon">${f.rush?'Boss '+(f.i+1)+' / 4 · ':''}${f.hard?'Albtraum · ':''}Phase ${phase()} · Zug ${f.turn}</div>${f.relic>=0?'<div class="ribbon wearing">'+relicImg(f.relic,20)+relics[f.relic][0]+'</div>':''}</div>`
  const last=f.note||'Kontere den Spezialangriff mit einer kurzen Prüfung.'
  return `<div class="heading line"><h1>${m.name}</h1>${b(`travel('map')`,icon('ArrowLeft')+'Karte','soft')}</div>
  <div class="battleLayout">${fightScene}<div class="hud" style="--tone:${m.tint}">
@@ -2695,10 +2880,10 @@ function backCamp(){return b('go(0)',ic('TentTree')+'Zum Lager')}
 function heading(label,action=backCamp()){return '<div class="heading line"><h1>'+label+'</h1>'+action+'</div>'}
 function pier(){
  return heading('Am Steg')+
- '<div class="scene pic-steg">'+sparks(0,14+s.build[4]*4)+'<div class="ribbon">Steg · Stufe '+s.build[4]+'</div>'+b("travel('map')",'','paper','aria-label="Pergament auf der Kiste öffnen"')+'</div>'+
+ '<div class="scene pic-steg">'+travelerScene(0)+sparks(0,14+s.build[4]*4)+'<div class="ribbon">Steg · Stufe '+s.build[4]+'</div>'+b("travel('map')",'','paper','aria-label="Pergament auf der Kiste öffnen"')+'</div>'+
  '<div class="launch line">'+art('compass',44)+'<span><strong>Die Nachtlande</strong><small>Tippe auf die Karte neben dem Boot.</small></span>'+
  b("travel('map')",'Weltkarte öffnen','primary')+'</div><div class="places">'+
- mons.map((m,i)=>b('intro('+i+')','<span class="landscape pic-b'+(i+1)+'"></span>'+m.arena,'beast')).join('')+'</div>'
+ mons.map((m,i)=>b('intro('+i+')','<span class="landscape pic-b'+(i+1)+'">'+travelerScene(i+1)+'</span>'+m.arena,'beast')).join('')+'</div>'
 }
 const pic=(name,cls='token')=>'<img class="'+cls+'" src="realm-'+name+'.webp" alt="">'
 const secretSlot=[[5,8],[5,6],[5,7],[4,5],[5,9]]
@@ -2730,8 +2915,10 @@ function styleArt(j,k){
  const sec=petId(j,k)
  if(sec>=0)return pic('v'+sec)
  if(j===5)return pic(['','u0','u1','v6','v7','v8'][k])
- if(j===3)return '<i class="thumb rugSample rug'+k+' pic-'+(k?'tag':'r0')+'"></i>'
- return '<i class="thumb pic-slot'+(k===5?0:k)+Math.min(3,j)+'"></i>'
+ if(j===4)return pic('pet'+k)
+ if(j===3)return pic('mat'+k,'matSample')
+ if(j===2&&k===5)return pic('niche0','thumb')
+ return '<i class="thumb pic-slot'+k+j+'"></i>'
 }
 let skyMode=0,shownSun=true,roomDraft=null,roomSlot=0
 const sunUp=()=>new Date().getHours()>=6&&new Date().getHours()<19
@@ -2759,27 +2946,29 @@ function roomSave(){
    if(v!==s.realm.room[j]&&available(j,v)){s.realm.room[j]=v;changes++}
  })
  roomDraft=null
+ if(s.realm.room[5]&&roomSlot===2)roomSlot=5
  save();render();toast(changes?'Einrichtung gespeichert':'Dein Zimmer ist unverändert.')
 }
 function roomArt(parts,daylight,interactive=true){
  const [bed,fireplace,desk,rug,pet,prize]=parts
  const glow=rug===1&&hasBadge('hard0')
- const mat=rug===1?'tag':'r'+rug
- const petFits=rug>=2&&rug===pet
+ // The wall recess can display one complete furnishing at a time.
+ // Keep both saved selections. The table tab lets you inspect the desk behind a treasure.
+ const showPrize=prize&&roomSlot!==2
+ const niche=showPrize?prize:desk===5?0:null
  const areas=[[15,49,26,63],[54,41,17,55],[75,35,22,55],[54,82,43,22],[55,79,14,17],[83,73,13,35]]
- const layers=[bed,fireplace,desk===5?0:desk].map((k,j)=>k?'<div class="layer l'+j+' pic-r'+k+'"></div>':'').join('')
- const companion=pet===1?daylight?'<div class="wander"><i></i></div>':'<div class="layer sleep pic-abend"></div>':
-  pet===5?pic('v3','littleBlack'):pet&&!petFits?'<div class="layer familiar pet'+pet+' pic-r'+pet+'"></div>':''
- const extra=prize?pic(['','u0','u1','v6','v7','v8','v1','v2','v0','v4'][prize],'placed placed'+prize):''
+ const layers=[bed,fireplace,niche===null?desk:0].map((k,j)=>k?'<div class="layer l'+j+' pic-r'+k+'"></div>':'').join('')
+ const companion=!pet?'':pet===1&&daylight?'<div class="wander"><i></i></div>':
+  '<div class="petSpot pet'+pet+(pet===1?' sleep':'')+'">'+pic('pet'+pet,'resting')+'</div>'
  const touches=interactive?areas.map(([x,y,w,h],j)=>b('roomSlot='+j+';render()','','zone','aria-label="'+roomTabs[j]+' bearbeiten" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%"')).join('')+
  b('go(0)','','zone door','aria-label="Durch die Tür zum Lager"'):''
  return '<div class="scene room pic-r0">'+layers+
- (daylight?'<div class="layer sunlight pic-tag"></div><div class="rays"></div>':'')+
- (rug?'<div class="layer l3 pic-'+mat+(glow?' goldStitch':'')+'"></div>':'')+
- (rug>=2&&!petFits?'<div class="layer middleRug pic-tag rug'+rug+'"></div>':'')+
+ (niche===null?'':pic('niche'+niche,'alcove'))+
+ (daylight?'<div class="layer sunlight pic-tag"></div>':'')+
+ '<div class="floorboards"></div>'+pic('mat'+rug,'woven'+(glow?' goldStitch':''))+
  (rug===1&&s.realm.wins[0]>=10?'<div class="rugSparks">'+sparks(1,20)+'</div>':'')+
- (desk===5?'<div class="starArc">'+sparks(3,28)+art('sky',38)+'</div>':'')+
- sparks('home',12)+'<div class="embers"></div>'+extra+companion+touches+'</div>'
+ companion+(daylight?'<div class="rays"></div>':'')+
+ sparks('home',12)+'<div class="embers"></div>'+touches+'</div>'
 }
 function largeRoom(){
  pop.classList.add('enlarged')
@@ -2796,7 +2985,7 @@ function room(){
  const tabs=roomTabs.map((t,i)=>b('roomSlot='+i+';render()',t,'','aria-pressed="'+(i===j)+'"')).join('')
  const pieces=rooms[j].map((name,i)=>b('tryPiece('+j+','+i+')',styleArt(j,i)+'<span>'+name+'</span>'+(available(j,i)?'':ic('LockKeyhole',14)),'','aria-pressed="'+(k===i)+'"')).join('')
  const sets=decor.map((r,i)=>b('trySet('+i+')','<i class="landscape pic-r'+i+'"></i>'+r[0],'','aria-pressed="'+(design===i)+'"')).join('')
- const note=parts[4]===1?(shownSun?'Der kleine Drache erkundet dein Zimmer.':'Der kleine Drache schläft am Kamin.'):'Tippe auf einen Bereich und wähle ein Möbelstück.'
+ const note=parts[5]&&(j===2||j===5)?(j===2?'Tischvorschau · Unter „Schätze“ kannst du die Nische freigeben.':'Der Schatz nutzt die Tischnische. „Freier Platz“ zeigt wieder deinen Tisch.'):parts[4]===1?(shownSun?'Der kleine Drache erkundet dein Zimmer.':'Der kleine Drache schläft am Kamin.'):'Tippe auf einen Bereich und wähle ein Möbelstück.'
  return heading('Deine Waldhütte')+roomArt(parts,shownSun)+
  '<div class="line roomTime"><div class="seg">'+mode+'</div>'+b('largeRoom()',ic('Eye',16)+'Groß ansehen')+'</div>'+
  '<div class="line roomNote"><span>'+note+'</span>'+b('dragonPath()','Drachenei','textbtn')+'</div>'+
@@ -2979,6 +3168,7 @@ $('paths').innerHTML=tab===0||tab===1?destinations():''
 $('main').className=tab>=4?'night journey':tab===3?'cavern':''
 $('main').innerHTML=tab===5?journey():tab===6?secrets():tab===4?wardrobe():tab===3?puzzleHub():'<section style="min-width:0">'+[quests,shop,stats][tab]()+'</section><aside>'+(tab===1?campSummary():(tab===0?wishCard():'')+bonus()+week())+(tab===0?notes():'')+'</aside>'
 paintCamps()
+paintTravel()
 if(warning)toast('Speicher blockiert. Sichere deinen Spielstand in den Einstellungen.')
 }
 function go(i){

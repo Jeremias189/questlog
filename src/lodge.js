@@ -10,10 +10,10 @@ function backCamp(){return b('go(0)',ic('TentTree')+'Zum Lager')}
 function heading(label,action=backCamp()){return '<div class="heading line"><h1>'+label+'</h1>'+action+'</div>'}
 function pier(){
  return heading('Am Steg')+
- '<div class="scene pic-steg">'+sparks(0,14+s.build[4]*4)+'<div class="ribbon">Steg · Stufe '+s.build[4]+'</div>'+b("travel('map')",'','paper','aria-label="Pergament auf der Kiste öffnen"')+'</div>'+
+ '<div class="scene pic-steg">'+travelerScene(0)+sparks(0,14+s.build[4]*4)+'<div class="ribbon">Steg · Stufe '+s.build[4]+'</div>'+b("travel('map')",'','paper','aria-label="Pergament auf der Kiste öffnen"')+'</div>'+
  '<div class="launch line">'+art('compass',44)+'<span><strong>Die Nachtlande</strong><small>Tippe auf die Karte neben dem Boot.</small></span>'+
  b("travel('map')",'Weltkarte öffnen','primary')+'</div><div class="places">'+
- mons.map((m,i)=>b('intro('+i+')','<span class="landscape pic-b'+(i+1)+'"></span>'+m.arena,'beast')).join('')+'</div>'
+ mons.map((m,i)=>b('intro('+i+')','<span class="landscape pic-b'+(i+1)+'">'+travelerScene(i+1)+'</span>'+m.arena,'beast')).join('')+'</div>'
 }
 const pic=(name,cls='token')=>'<img class="'+cls+'" src="realm-'+name+'.webp" alt="">'
 const secretSlot=[[5,8],[5,6],[5,7],[4,5],[5,9]]
@@ -45,8 +45,10 @@ function styleArt(j,k){
  const sec=petId(j,k)
  if(sec>=0)return pic('v'+sec)
  if(j===5)return pic(['','u0','u1','v6','v7','v8'][k])
- if(j===3)return '<i class="thumb rugSample rug'+k+' pic-'+(k?'tag':'r0')+'"></i>'
- return '<i class="thumb pic-slot'+(k===5?0:k)+Math.min(3,j)+'"></i>'
+ if(j===4)return pic('pet'+k)
+ if(j===3)return pic('mat'+k,'matSample')
+ if(j===2&&k===5)return pic('niche0','thumb')
+ return '<i class="thumb pic-slot'+k+j+'"></i>'
 }
 let skyMode=0,shownSun=true,roomDraft=null,roomSlot=0
 const sunUp=()=>new Date().getHours()>=6&&new Date().getHours()<19
@@ -74,27 +76,29 @@ function roomSave(){
    if(v!==s.realm.room[j]&&available(j,v)){s.realm.room[j]=v;changes++}
  })
  roomDraft=null
+ if(s.realm.room[5]&&roomSlot===2)roomSlot=5
  save();render();toast(changes?'Einrichtung gespeichert':'Dein Zimmer ist unverändert.')
 }
 function roomArt(parts,daylight,interactive=true){
  const [bed,fireplace,desk,rug,pet,prize]=parts
  const glow=rug===1&&hasBadge('hard0')
- const mat=rug===1?'tag':'r'+rug
- const petFits=rug>=2&&rug===pet
+ // The wall recess can display one complete furnishing at a time.
+ // Keep both saved selections. The table tab lets you inspect the desk behind a treasure.
+ const showPrize=prize&&roomSlot!==2
+ const niche=showPrize?prize:desk===5?0:null
  const areas=[[15,49,26,63],[54,41,17,55],[75,35,22,55],[54,82,43,22],[55,79,14,17],[83,73,13,35]]
- const layers=[bed,fireplace,desk===5?0:desk].map((k,j)=>k?'<div class="layer l'+j+' pic-r'+k+'"></div>':'').join('')
- const companion=pet===1?daylight?'<div class="wander"><i></i></div>':'<div class="layer sleep pic-abend"></div>':
-  pet===5?pic('v3','littleBlack'):pet&&!petFits?'<div class="layer familiar pet'+pet+' pic-r'+pet+'"></div>':''
- const extra=prize?pic(['','u0','u1','v6','v7','v8','v1','v2','v0','v4'][prize],'placed placed'+prize):''
+ const layers=[bed,fireplace,niche===null?desk:0].map((k,j)=>k?'<div class="layer l'+j+' pic-r'+k+'"></div>':'').join('')
+ const companion=!pet?'':pet===1&&daylight?'<div class="wander"><i></i></div>':
+  '<div class="petSpot pet'+pet+(pet===1?' sleep':'')+'">'+pic('pet'+pet,'resting')+'</div>'
  const touches=interactive?areas.map(([x,y,w,h],j)=>b('roomSlot='+j+';render()','','zone','aria-label="'+roomTabs[j]+' bearbeiten" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%"')).join('')+
  b('go(0)','','zone door','aria-label="Durch die Tür zum Lager"'):''
  return '<div class="scene room pic-r0">'+layers+
- (daylight?'<div class="layer sunlight pic-tag"></div><div class="rays"></div>':'')+
- (rug?'<div class="layer l3 pic-'+mat+(glow?' goldStitch':'')+'"></div>':'')+
- (rug>=2&&!petFits?'<div class="layer middleRug pic-tag rug'+rug+'"></div>':'')+
+ (niche===null?'':pic('niche'+niche,'alcove'))+
+ (daylight?'<div class="layer sunlight pic-tag"></div>':'')+
+ '<div class="floorboards"></div>'+pic('mat'+rug,'woven'+(glow?' goldStitch':''))+
  (rug===1&&s.realm.wins[0]>=10?'<div class="rugSparks">'+sparks(1,20)+'</div>':'')+
- (desk===5?'<div class="starArc">'+sparks(3,28)+art('sky',38)+'</div>':'')+
- sparks('home',12)+'<div class="embers"></div>'+extra+companion+touches+'</div>'
+ companion+(daylight?'<div class="rays"></div>':'')+
+ sparks('home',12)+'<div class="embers"></div>'+touches+'</div>'
 }
 function largeRoom(){
  pop.classList.add('enlarged')
@@ -111,7 +115,7 @@ function room(){
  const tabs=roomTabs.map((t,i)=>b('roomSlot='+i+';render()',t,'','aria-pressed="'+(i===j)+'"')).join('')
  const pieces=rooms[j].map((name,i)=>b('tryPiece('+j+','+i+')',styleArt(j,i)+'<span>'+name+'</span>'+(available(j,i)?'':ic('LockKeyhole',14)),'','aria-pressed="'+(k===i)+'"')).join('')
  const sets=decor.map((r,i)=>b('trySet('+i+')','<i class="landscape pic-r'+i+'"></i>'+r[0],'','aria-pressed="'+(design===i)+'"')).join('')
- const note=parts[4]===1?(shownSun?'Der kleine Drache erkundet dein Zimmer.':'Der kleine Drache schläft am Kamin.'):'Tippe auf einen Bereich und wähle ein Möbelstück.'
+ const note=parts[5]&&(j===2||j===5)?(j===2?'Tischvorschau · Unter „Schätze“ kannst du die Nische freigeben.':'Der Schatz nutzt die Tischnische. „Freier Platz“ zeigt wieder deinen Tisch.'):parts[4]===1?(shownSun?'Der kleine Drache erkundet dein Zimmer.':'Der kleine Drache schläft am Kamin.'):'Tippe auf einen Bereich und wähle ein Möbelstück.'
  return heading('Deine Waldhütte')+roomArt(parts,shownSun)+
  '<div class="line roomTime"><div class="seg">'+mode+'</div>'+b('largeRoom()',ic('Eye',16)+'Groß ansehen')+'</div>'+
  '<div class="line roomNote"><span>'+note+'</span>'+b('dragonPath()','Drachenei','textbtn')+'</div>'+

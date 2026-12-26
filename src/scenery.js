@@ -1,12 +1,12 @@
 // Alternate paintings use the same camera. Regions include their surroundings, e.g.
 // the mine's entrance, trees, cart, track, spilling lamplight and approach path.
-const worlds=['camp-0.webp','camp-1.webp','camp-2.webp','camp-3.webp','camp-4.webp','camp-5.webp','camp-6.webp']
+const worlds=['camp-0.webp','camp-1.webp','camp-2.webp','camp-3.webp','camp-4.webp','camp-5.webp','camp-6.webp','ground3.png']
 const W=2172,H=724
 const atlas=new Map()
 function loadPlate(i){
  if(!atlas.has(i)){
    const image=new Image()
-   image.src=worlds[i]
+   image.src=worlds[i]||(i.startsWith('realm-')?i:'worn-'+i)+'.webp'
    atlas.set(i,image.decode().then(()=>image).catch(e=>{atlas.delete(i);throw e}))
  }
  return atlas.get(i)
@@ -250,131 +250,13 @@ function terrain(plates,levels,lv,c=ground){
  }
  if(lv>8)shine(c,1022,44,240,'#4affa7',.08*(lv-8))
 }
-const headShapes=[
- '',
- 'M1233 367L1355 356L1366 433L1341 455L1284 449L1241 442Z',
- 'M1239 352L1360 352L1368 427L1343 453L1280 447L1236 433Z',
- 'M1236 344L1352 345L1373 413L1348 450L1285 449L1236 446Z',
- 'M1262 321L1346 317L1353 378L1333 395L1269 392Z'
-]
-// Only the hat, not the folded cloth underneath, should resist the dye.
-const hatEdges=[
- '',
- 'M1233 367L1355 356L1366 433L1348 433L1337 441L1318 445L1295 446L1275 442L1257 436Z',
- 'M1239 352L1360 352L1364 420L1342 410L1333 425L1311 429L1287 429L1265 423L1236 414Z',
- 'M1236 344L1352 345L1373 413L1348 411L1326 426L1295 440L1270 445L1251 442Z',
- 'M1262 321L1346 317L1353 378L1335 384L1281 380Z'
-]
-const gearShapes=[
- '',
- 'M1222 431L1241 431L1255 453L1284 469L1319 523L1321 553L1299 547L1266 531L1233 522L1237 479L1246 462L1221 451Z',
- 'M1225 446L1253 446L1284 467L1332 525L1326 550L1286 535L1232 526L1237 478Z',
- 'M1232 449L1264 450L1296 480L1308 527L1281 533L1233 528Z',
- 'M1218 449L1253 441L1280 452L1311 503L1331 549L1305 552L1265 530L1224 517Z'
-]
-const headSources=[0,3,4,5,6],handSources=[0,6,3,5,4]
-const dyeColors=['#cf1831','#30b76d','#3282ff','#ac52ff','#ffb433']
-const hem='M1208 551L1245 520L1266 525L1295 524L1300 480L1328 459L1344 467L1326 478L1316 518L1294 559L1279 576L1230 569Z'
-const hood='M1248 418L1268 392L1292 376L1316 376L1342 386L1354 398L1348 437L1337 452L1326 460L1296 475L1259 469L1267 458L1253 445L1260 420Z'
-function strokeThread(c,line,color,width){
- c.save();c.lineCap='round';c.lineJoin='round';c.lineWidth=width;c.strokeStyle=color
- c.stroke(new Path2D(line));c.restore()
-}
-function paintHero(c,plates,set,ranks){
- const [cloak,h,w]=set,hat=h-5,weapon=w-10
- const [robeRank,hatRank,armRank]=ranks
- const cloth=dyeColors[cloak]
- if(hat)paint(c,plates[headSources[hat]],headShapes[hat],1.5)
- if(weapon&&armRank===1)paint(c,plates[handSources[weapon]],gearShapes[weapon],1.5)
- // Dye only the red textile, leaving copper, candlelight and leather untouched.
- c.save()
- c.clip(new Path2D(hem+' '+hood))
- if(hat>0)c.clip(new Path2D('M1198 300H1375V590H1198Z '+hatEdges[hat]),'evenodd')
- if(weapon>0&&armRank===1)c.clip(new Path2D('M1198 300H1375V590H1198Z '+gearShapes[weapon]),'evenodd')
- if(cloak!==0)material(c,'M1200 360H1368V590H1200Z',cloth,.95)
- if(robeRank>=2)material(c,hem,cloth,.24,'screen')
- c.restore()
- mantle(c,plates,cloak,robeRank)
- regalia(c,plates,set,ranks)
-}
-// The same transparent garments as in the armoury, cut at the shoulders
-// for the sitting pose. Retain the original hood, bag, arms and firelight.
-const wearCache=new Map()
-async function loadWear(plates,set,ranks){
- await Promise.all(set.map(async(k,i)=>{
-   const rank=ranks[i]
-   if(rank===1)return
-   const key='realm-g'+k+'-'+(rank-1)+'.webp'
-   if(!wearCache.has(key)){
-     const image=new Image()
-     image.src=key
-     wearCache.set(key,image.decode().then(()=>image).catch(e=>{wearCache.delete(key);throw e}))
-   }
-   plates['wear'+i]=await wearCache.get(key)
- }))
-}
-function mantle(c,plates,k,n){
- const image=plates.wear0
- if(!image)return
- const borders=[
-  ['M1 174H82L128 152L141 108L153 91L180 88L153 67','M0 191H45L66 165L105 148L141 128L151 97L193 89L156 61'],
-  ['M0 186H60L100 151L133 127L145 142L154 106L185 91L163 66','M0 191H55L87 164L134 149L151 113L154 96L197 96L158 59'],
-  ['M0 176H65L108 161L136 163L151 111L161 98L176 90L148 65','M0 198H42L98 171L121 153L145 149L149 106L157 96L195 95L155 58'],
-  ['M0 176H51L104 163L132 157L153 96L187 88L143 55','M0 192H76L91 176L104 155L143 134L156 93L189 90L156 57'],
-  ['M0 180H54L109 163L140 158L152 100L188 91L143 60','M0 194H62L84 170L120 157L148 141L154 100L200 92L163 55']
- ]
- c.save()
- c.clip(new Path2D('M1130 440H1380V596H1130Z M1241 484L1250 470L1294 469L1300 482L1295 518L1286 527L1236 521Z'),'evenodd')
- c.translate(1180,393)
- c.clip(new Path2D(borders[k][n-2]+'L110 52L71 67L0 99Z'))
- c.drawImage(image,0,0,200,200)
- c.restore()
- if(n===3)shine(c,1238,555,65,outfits[k][5],.26)
-}
-function regalia(c,plates,set,ranks){
- const [,h,w]=set,[,hat,arm]=ranks
- function draw(img,x,y,width,height,deg){
-   c.save()
-   c.translate(x,y)
-   c.rotate(deg*Math.PI/180)
-   c.drawImage(img,-width/2,-height/2,width,height)
-   c.restore()
- }
- if(plates.wear1){
-   const image=plates.wear1
-   // Keep the rear view of the helmet. Only show its upper crest and rims.
-   if(h===5){
-     const shade=hat===3?'#ffc93d':'#edb036'
-     strokeThread(c,'M1262 437Q1280 456 1312 449L1336 438',shade,3)
-     if(hat===3)strokeThread(c,'M1259 424L1275 436L1294 440L1311 437L1337 421',shade,2)
-     glimmer(c,1295,444,hat===3?8:4,shade)
-   }else if(h===9)draw(image,1306,356,hat===3?111:90,hat===3?88:69,0)
-   else if(h===8)draw(image,1303,390,157,120,-3)
-   else{
-     c.save()
-     const top=hat===3&&h===6?333:340
-     c.clip(new Path2D('M1200 295H1400V438L1342 416Q1294 437 1257 417L1200 439Z'))
-     draw(image,1300,top+63,h===7||hat===3?152:126,129,0)
-     c.restore()
-   }
- }
- if(plates.wear2){
-   const weapon=plates.wear2,shineColor=outfits[w][5]
-   if(w===10)draw(weapon,1268,497,arm===3?87:80,arm===3?83:74,6)
-   else{
-     const tall=arm===3?159:143
-     const width=tall*weapon.naturalWidth/weapon.naturalHeight
-     draw(weapon,1271,493,Math.min(width,115),tall,w<=12?141:-39)
-   }
-   if(arm===3)shine(c,1255,485,53,shineColor,.2)
- }
-}
 function paintCamps(){
  const canvases=[...document.querySelectorAll('canvas[data-camp]')]
  if(!canvases.length)return
- const token=++drawId,set=outfit(),ranks=set.map((k,i)=>visibleGrade(k,i))
+ const token=++drawId,{set,ranks}=heroLook()
+ const cave=canvases[0].dataset.camp==='cave'
  const levels=[...s.build,...s.skills].map(v=>Math.min(v,6)),lv=campLevel()
- const key=levels.join(',')+':'+lv,fullKey=key+':'+set.join(',')+':'+ranks.join(',')
+ const key=cave?'cave':levels.join(',')+':'+lv,fullKey=key+':'+set.join(',')+':'+ranks.join(',')
  const draw=()=>{
    for(const canvas of canvases){
      const box=canvas.dataset.camp==='portrait'?[1122,282,353,353]:[0,0,W,H]
@@ -384,16 +266,16 @@ function paintCamps(){
    }
  }
  if(lastFrame===fullKey){draw();return}
- const ids=new Set([0,headSources[set[1]-5],handSources[set[2]-10]])
- if(lv>=4||levels.slice(1).some(l=>l>0))ids.add(1)
+ const ids=heroSources(set,ranks,cave)
+ if(!cave&&(lv>=4||levels.slice(1).some(l=>l>0)))ids.add(1)
  const needsSecond=[Infinity,3,3,3,2,4,4,4,3,4,3]
- if(lv>=6||levels.some((l,i)=>l>=needsSecond[i]))ids.add(2)
+ if(!cave&&(lv>=6||levels.some((l,i)=>l>=needsSecond[i])))ids.add(2)
  const plates={}
- Promise.all([loadWear(plates,set,ranks),...[...ids].map(async id=>{plates[id]=await loadPlate(id)})]).then(()=>{
+ Promise.all([...ids].map(async id=>{plates[id]=await loadPlate(id)})).then(()=>{
    if(token!==drawId)return
-   if(key!==lastGround){terrain(plates,levels,lv);lastGround=key}
-   finished.drawImage(ground.canvas,0,0)
-   paintHero(finished,plates,set,ranks)
+   if(!cave&&key!==lastGround){terrain(plates,levels,lv);lastGround=key}
+   finished.drawImage(cave?plates[7]:ground.canvas,0,0)
+   paintHero(finished,plates,set,ranks,cave)
    lastFrame=fullKey;draw()
  }).catch(e=>{console.error(e);toast('Lagerbild konnte nicht geladen werden. Bitte lade die Seite neu.')})
 }

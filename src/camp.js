@@ -81,11 +81,11 @@ async function compareUpgrade(i,g,after=false){
  btn('buy('+i+','+g+')',s.money<price?'Noch '+(price-Math.floor(s.money))+' Gold nötig':'Ausbauen · '+price+' Gold','primary wide',s.money<price)
  show(name,'<div class="detailCrop">'+[lower,upper].map(level=>'<canvas aria-label="'+name+' · Stufe '+level+'" width="'+w+'" height="'+h+'" '+(n===level?'':'hidden')+'></canvas>').join('')+'</div><div class="gradeBar compare">'+toggle+'</div><p class="xp">'+step*lower+' → '+step*upper+' '+unit+'</p>'+action)
  const holder=modal.querySelector('.detailCrop')
- const set=s.worn.slice(),ranks=set.map(grade)
+ const {set,ranks}=heroLook()
  try{
-   const ids=new Set([0,1,2,headSources[set[1]-5],handSources[set[2]-10]])
+   const ids=heroSources(set,ranks).add(1).add(2)
    const plates={}
-   await Promise.all([loadWear(plates,set,ranks),...[...ids].map(async id=>{plates[id]=await loadPlate(id)})])
+   await Promise.all([...ids].map(async id=>{plates[id]=await loadPlate(id)}))
    if(!holder.isConnected||!modal.open)return
    const frame=surface(W,H)
    for(const [j,canvas] of Array.from(holder.children).entries()){
@@ -123,7 +123,7 @@ function decorations(){
  }).join('')
 }
 function landscape(cave=false){
- return cave?'<div class="world scene3">'+caveOutfit()+seq(10,i=>glint(1480+i*83%240,142+i*77%182,2+i%4,i))+'</div>':
+ return cave?'<div class="world scene3"><canvas data-camp="cave" aria-label="Deine Figur in der Rätselhöhle"></canvas>'+seq(10,i=>glint(1480+i*83%240,142+i*77%182,2+i%4,i))+'</div>':
  '<div class="world campView">'+(tab<2?campDoors():'')+'<canvas data-camp="panorama" aria-label="Dein Lager am See"></canvas>'+decorations()+'</div>'
 }
 function panorama(i,g){

@@ -34,7 +34,7 @@ function resetJourney(){
 }
 function travel(name){
  closePop()
- if(name==='home')roomDraft=null
+ if(name==='home'){roomDraft=null;roomSlot=0}
  if(name==='battle'&&!fight)name='map'
  page=name
  go(5)
@@ -72,6 +72,7 @@ function popup(title,contents,mode=''){
  pop.innerHTML=`<div class="line"><h2>${title}</h2>${b('dismiss()',icon('X',22),'plain','aria-label="Schließen"')}</div>${contents}`
  if(!pop.open)pop.showModal()
  pop.scrollTop=0
+ paintTravel()
 }
 function dismiss(){if(dialogMode==='victory'||dialogMode==='lost'){travel('map');return}closePop();if(tab===4)render()}
 function closePop(){if(dialogMode==='inspect')tryGrade=null;pop.close();pop.innerHTML='';dialogMode=''}
@@ -115,7 +116,7 @@ function intro(i,rush=false){
  if(fight?.rush&&rush&&fight.hp===0&&fight.i<3)return winScreen()
  const m=mons[i],ongoing=fight&&!fight.over
  let resume=ongoing?b("travel('battle')",`Fortsetzen · ${mOf().name}`,'soft full end'):''
- popup(rush?'Bosslauf':m.name,`<div class="landscape intro pic-b${i+1}"></div>
+ popup(rush?'Bosslauf':m.name,`<div class="landscape intro pic-b${i+1}">${travelerScene(i+1)}</div>
  <div class="line"><strong>${rush?'Vier Bosse · ein Leben':m.kind+' · '+m.arena}</strong>${coins(rush?(hasBadge('rush'+Number(hard))?0:350):beatBoss(i)?0:m.gold)}</div>
  <p>${rush?'Besiege alle vier Bosse nacheinander. Leben und Tränke bleiben zwischen den Kämpfen erhalten. Wähle nach jedem Sieg einen Segen. Der erste Lauf pro Stufe bringt 350 Bonusgold.':m.hint+' '+(beatBoss(i)?'Bereits besiegt. Einmalige Boni für Albtraum und makellose Siege sind möglich.':'Beim ersten Sieg erhältst du '+(i===0?'den Drachenteppich, ein Drachenei':'Möbel aus dem Set „'+decor[i+1][0]+'“')+' und ein Relikt.')}</p>
  <div class="seg mode">${['Normal','Albtraum'].map((name,k)=>b(`hard=${!!k};intro(${i},${rush})`,name,'',`aria-pressed="${hard===!!k}"`)).join('')}</div>
@@ -144,7 +145,7 @@ function gauge(name,value,max,clr){
 function arena(){
  const f=fight,m=mOf(),a=intent()
  const action=(fn,pic,title,hint,style,disabled=false)=>b(fn,`${pic}<span><strong>${title}</strong><small>${hint}</small></span>`,style,disabled||f.locked||f.over?'disabled':'')
- const fightScene=`<div class="scene pic-b${f.i+1} battle stage${phase()}" style="--tone:${m.tint}">${sparks(f.i+1,phase()===1?24:48)}<div id="fx"></div><div class="ribbon">${f.rush?'Boss '+(f.i+1)+' / 4 · ':''}${f.hard?'Albtraum · ':''}Phase ${phase()} · Zug ${f.turn}</div>${f.relic>=0?'<div class="ribbon wearing">'+relicImg(f.relic,20)+relics[f.relic][0]+'</div>':''}</div>`
+ const fightScene=`<div class="scene pic-b${f.i+1} battle stage${phase()}" style="--tone:${m.tint}">${travelerScene(f.i+1)}${sparks(f.i+1,phase()===1?24:48)}<div id="fx"></div><div class="ribbon">${f.rush?'Boss '+(f.i+1)+' / 4 · ':''}${f.hard?'Albtraum · ':''}Phase ${phase()} · Zug ${f.turn}</div>${f.relic>=0?'<div class="ribbon wearing">'+relicImg(f.relic,20)+relics[f.relic][0]+'</div>':''}</div>`
  const last=f.note||'Kontere den Spezialangriff mit einer kurzen Prüfung.'
  return `<div class="heading line"><h1>${m.name}</h1>${b(`travel('map')`,icon('ArrowLeft')+'Karte','soft')}</div>
  <div class="battleLayout">${fightScene}<div class="hud" style="--tone:${m.tint}">

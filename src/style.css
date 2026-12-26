@@ -7,7 +7,7 @@ nav{gap:24px;margin:0}nav button{font-size:14px}
 
 
 
-.scene3{background-image:url(ground3.png)}
+.scene3{background:#12112e}
 .detailsLayer,.shade{inset:0;width:100%;height:100%}
 .shade{background:linear-gradient(90deg,#090b21e8,#0d0e2769 30%,transparent 55%)}
 .look{position:absolute;right:17px;top:16px;background:#111429bb;border-radius:10px;border:1px solid #ffffff36;padding:8px 12px;font-size:12px}
@@ -121,8 +121,8 @@ button{-webkit-tap-highlight-color:transparent}
 .win>.sprite{margin:12px auto}
 .shop .tile{background:radial-gradient(ellipse at 50% 70%,#38304f,transparent 71%)}
 .hero .world{isolation:isolate}
-.scenery,.wearable,.avatar .traveler,.avatar .dyed,.world .dyed,.haze,.firelight,.cinder,.glint,.comet{position:absolute;pointer-events:none}
-.scenery,.wearable{transform-origin:50% 80%}
+.scenery,.haze,.firelight,.cinder,.glint,.comet{position:absolute;pointer-events:none}
+.scenery{transform-origin:50% 80%}
 
 
 
@@ -137,13 +137,9 @@ button{-webkit-tap-highlight-color:transparent}
 @keyframes glow{0%{opacity:.17}85%,100%{opacity:.98}}
 .comet{height:1px;background:linear-gradient(90deg,transparent,#a4d5ff);animation:meteor 14s ease-in infinite;transform:rotate(150deg);opacity:0}
 @keyframes meteor{0%{opacity:0}4%{opacity:.92}9%,100%{transform:translate(-120%,4000%) rotate(150deg);opacity:0}}
-.wearable{filter:brightness(.91) saturate(.95) drop-shadow(0 1px 1px #16091caa)}
-.wearable .cut{position:relative}
 .avatar{position:relative;aspect-ratio:1.04;display:block;flex-shrink:0;isolation:isolate;pointer-events:none}
 .avatar:before{content:'';position:absolute;inset:89% 19% -2% 16%;background:radial-gradient(ellipse,#100a21d9,transparent 68%)}
 .traveler{background-size:100% 100%;width:68.4%;height:85%;left:14%;bottom:4%;filter:drop-shadow(0 4px 3px #07062257)}
-.dyed{background:inherit;inset:0}
-.traveler .dyed{position:absolute}
 .fitting .avatar{margin-top:17px}
 .merch .avatar{width:125px;max-width:95%}
 .item .avatar:has(.solo){width:95px;max-width:75%}
@@ -163,17 +159,7 @@ button{-webkit-tap-highlight-color:transparent}
  .look{background:#090c23b3}
 }
 @media(max-width:365px){.brand .sprite{font-size:23px}.pill .sprite{font-size:16px}.trialArt .sprite{font-size:43px}.tile .sprite{font-size:25px}}
-.wearable{transform-origin:50% 50%}
-.world .wearable{filter:brightness(.92) saturate(1.03) drop-shadow(0 1px 1px #170e22bb)}
-.solo .wearable{filter:none}
-.world .scenery,.world .wearable,.avatar .wearable{pointer-events:none}
 .world{overflow:hidden}
-.backgear{position:absolute;inset:0;pointer-events:none}
-.backgear .cut:before{
- content:'';position:absolute;inset:0;background:inherit
-}
-.backgear .cut:after{content:'';position:absolute;left:37%;width:26%;top:55%;height:8%;border-right:1px solid #6f391e;background:linear-gradient(90deg,#2c1120,#c27536 16%,#793d21 45%,#361722);box-shadow:0 1px 2px #150b1299;border-radius:20%}
-.traveler+.backgear .cut:after{height:6%}
 @media(max-width:540px){
  .caveHero h1{font-size:clamp(18px,5.75vw,30px);white-space:nowrap;letter-spacing:-.7px}
  .caveHero .profile{width:46%}
@@ -182,7 +168,7 @@ button{-webkit-tap-highlight-color:transparent}
 }
 @media(max-width:365px){.caveHero .profile{width:48%}.caveHero .level{font-size:10px;padding:4px 5px}.caveHero .gold{gap:2px!important}.caveHero .gold .sprite{font-size:11px}}
 .campView{background:#101531}
-.campView canvas,.zoomFrame canvas{width:100%;height:100%;display:block}
+.scene3 canvas,.campView canvas,.zoomFrame canvas{width:100%;height:100%;display:block}
 .campView canvas:not([data-painted]),.zoomFrame canvas:not([data-painted]){background:radial-gradient(ellipse at 68% 63%,#653d5380,transparent 36%),linear-gradient(150deg,#0f1b3f,#262155)}
 .upgradeLight{position:absolute;background:radial-gradient(ellipse,#ffe3aab3,transparent 68%);opacity:0;pointer-events:none;mix-blend-mode:screen}
 .zoomFrame{aspect-ratio:1.28;margin:14px auto;overflow:hidden;border:1px solid #7361b95e;border-radius:12px}
@@ -210,9 +196,6 @@ button{-webkit-tap-highlight-color:transparent}
 .compare{margin-top:14px}
 .compare button{padding:5px 3px}
 @media(max-width:365px){.compare button{font-size:10px}}
-.seams,.caveGear{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.caveGear.head2>.wearable,.caveGear.arm2 .backgear .wearable{filter:sepia(.52) saturate(1.7) drop-shadow(0 0 3px #ffc44bba)}
-.caveGear.head3>.wearable,.caveGear.arm3 .backgear .wearable{filter:brightness(1.15) drop-shadow(0 0 2px #71ffff) drop-shadow(0 0 5px #24baffb5)}
 .detailCrop{position:relative}
 .detailCrop:has(canvas:not([data-painted])):before{content:'Lager wird geladen …';position:absolute;inset:0;display:grid;place-items:center;color:#b29aff}
 

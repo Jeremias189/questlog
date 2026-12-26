@@ -138,6 +138,8 @@ const groups=['Alle','Morgens','Tagsüber','Abends']
 @realm.js
 @camp.js
 @scenery.js
+@attire.js
+@voyage.js
 @outfit.js
 @puzzle.js
 @merge.js
@@ -156,6 +158,7 @@ $('paths').innerHTML=tab===0||tab===1?destinations():''
 $('main').className=tab>=4?'night journey':tab===3?'cavern':''
 $('main').innerHTML=tab===5?journey():tab===6?secrets():tab===4?wardrobe():tab===3?puzzleHub():'<section style="min-width:0">'+[quests,shop,stats][tab]()+'</section><aside>'+(tab===1?campSummary():(tab===0?wishCard():'')+bonus()+week())+(tab===0?notes():'')+'</aside>'
 paintCamps()
+paintTravel()
 if(warning)toast('Speicher blockiert. Sichere deinen Spielstand in den Einstellungen.')
 }
 function go(i){
