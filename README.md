@@ -1,0 +1,40 @@
+# Questlog
+
+Tagesquests, drei Rätselspiele, ein ausbaubares Lager und ein Shop. Die neutrale Version enthält keine persönlichen Aufgaben, Spielstände oder Gerätecodes aus einer privaten Installation.
+
+## Spielen
+
+Das Spiel merkt sich den Fortschritt im Browser. Bei eingerichteter Synchronisation erscheint unter **Einstellungen** der Status **Synchronisiert**. Auf dem ersten Gerät unter **Geräte verbinden** den Code anzeigen und auf dem zweiten Gerät dort eingeben. Die Eingabe ersetzt den dort aktiven Spielstand nach Bestätigung. Wer den Code kennt, kann das Spiel lesen und verändern. Den Code privat aufbewahren. Geräte mit voneinander getrennten Browserprofilen werden einzeln verbunden.
+
+Eine Sicherung lässt sich unter **Spielstand sichern** als JSON-Datei herunterladen und in einer neuen Installation mit **Spielstand laden** einspielen. Sie enthält auch persönliche Aufgaben, aber keinen Gerätecode. Bei einem Serverwechsel zuerst eine Sicherung vom bisherigen Server laden und anschließend die anderen Geräte mit dem neuen Code verbinden.
+
+## Selbst betreiben
+
+Node.js 22.13 oder neuer genügt. Es gibt keine zusätzlichen npm-Laufzeitabhängigkeiten.
+
+```sh
+npm run build
+npm test
+HOST=127.0.0.1 npm start
+```
+
+Der Server liefert die statischen Dateien aus `docs` und stellt den Abgleich unter `/api/save` bereit. Im Browser `http://localhost:3000` öffnen. Außerhalb von localhost ist für Web Crypto HTTPS erforderlich. Für einen dauerhaft laufenden Node-Server mit persistentem Speicher `GAME_DB` auf eine SQLite-Datei außerhalb der Webdateien setzen. `PORT` und `HOST` steuern die Bindung. Einen öffentlich erreichbaren Dienst mit HTTPS, Anfragelimits und begrenztem Speicher betreiben.
+
+## GitHub Pages
+
+Den Inhalt von `docs/` als Website ausliefern. In **Settings → Pages** lässt sich dafür der Branch `main` mit dem Verzeichnis `/docs` auswählen. Die Grafiken nutzen relative Pfade, auch auf einer Projektseite unter `/questlog/`. Die Stammseite und Quellen sind öffentlich, wenn das Repository öffentlich ist.
+
+GitHub Pages kann keine Serverprogramme ausführen. Ohne konfigurierten Dienst speichert die Seite auf github.io den Fortschritt im jeweiligen Browser. Für automatischen Abgleich kann der mitgelieferte Worker mit einer D1-Datenbank oder ein eigener HTTPS-Endpunkt verwendet werden.
+
+1. In einer D1-Datenbank die Migration `server/0001.sql` anwenden und die Datenbank mit dem Worker als `DB` verbinden.
+2. `server/worker.mjs` mit dem Modul `server/api.mjs` veröffentlichen. Die Umgebungsvariable `GAME_ORIGIN` muss exakt der Ursprung der Spielseite sein, etwa `https://beispiel.github.io`, ohne Pfad und ohne abschließenden Schrägstrich. Für den Worker Anfragelimits und ein Ausgabenlimit setzen.
+3. Das Spiel mit `SYNC_ORIGIN=https://beispiel.workers.dev npm run build` bauen. Hier die eigene Worker-Adresse einsetzen. Keine Zugangsdaten in der Adresse speichern. Die geänderte `docs/index.html` auf GitHub ablegen.
+4. Im Spiel prüfen, ob der Status **Synchronisiert** erscheint. Bei einem separaten Gerät mit dem Gerätecode verbinden.
+
+## Speicherung und Tests
+
+Der Browser erzeugt einen zufälligen Gerätecode. Web Crypto leitet mit HKDF zwei getrennte Schlüssel ab. Nur die vom Code abgeleitete Schreibberechtigung und der mit AES-GCM verschlüsselte Spielstand werden übertragen. Die Datenbank speichert die Kennung als Hash, die Versionsnummer und verschlüsselte Daten. Bei gleichzeitigen Änderungen vergleicht der Client beide Spielstände mit der letzten bestätigten Fassung. Dieselbe Tagesquest, Truhe, Rätselbelohnung oder Ausbaustufe zählt nur einmal. Falls das Gold für zwei gleichzeitig vorgenommene Käufe nicht reicht, haben bereits bestätigte Käufe Vorrang.
+
+Die Anwendung prüft im Vordergrund alle zehn Sekunden und beim Zurückkehren auf Änderungen. Nach Spielaktionen beginnt der Upload nach kurzer Verzögerung. Bei unterbrochener Verbindung bleibt der lokale Stand erhalten. Verlorene Codes können ohne ein verbundenes Gerät oder eine Sicherung nicht wiederhergestellt werden.
+
+`npm test` prüft die Zusammenführung von Fortschritten, doppelte Belohnungen, konkurrierende Einkäufe, Zugriffsgrenzen und die Versionskontrolle. Der Build übernimmt die Dateien aus `src/`. Die Lizenzen der eingebetteten Schriftarten und Symbole stehen am Ende der HTML-Datei.

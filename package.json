@@ -1,0 +1,6 @@
+{
+  "name": "questlog",
+  "private": true,
+  "scripts": { "build": "node build.cjs", "start": "node server/local.mjs", "test": "node --test test/*.test.mjs" },
+  "engines": { "node": ">=22.13" }
+}

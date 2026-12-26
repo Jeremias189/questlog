@@ -1,0 +1,86 @@
+// Merge actions against the last acknowledged save, never by adding two balances.
+function mergeProgress(base,local,remote){
+ const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+ function pick(b,l,r){return eq(l,b)?r:eq(r,b)?l:r}
+ const keys=(...objects)=>[...new Set(objects.flatMap(o=>Object.keys(o||{})))]
+ const union=(l,r)=>[...new Set([...r,...l])]
+ const flags=(b=[],l=[],r=[])=>union(l,r).filter(id=>pick(b.includes(id),l.includes(id),r.includes(id)))
+ const mapping=(b,l,r)=>Object.fromEntries(keys(b,l,r).map(id=>[id,pick(b?.[id],l?.[id],r?.[id])]).filter(([,v])=>v!==undefined))
+ function dayMerge(b={},l={},r={}){
+   const d={...emptyDay(),done:{},gold:{},puzzles:{...l.puzzles,...r.puzzles},claimed:!!(l.claimed||r.claimed)}
+   if(d.claimed)d.chestGold=(r.claimed?r:l).chestGold??100
+   for(const id of keys(b.done,l.done,r.done)){
+     const source=eq(b.done?.[id],l.done?.[id])?r:eq(b.done?.[id],r.done?.[id])?l:r
+     if(source.done?.[id]){
+       d.done[id]=source.done[id]
+       d.gold[id]=source.gold?.[id]??source.done[id]/2
+     }
+   }
+   for(const id of ['am','pm']){
+     const v=flags(b.steps?.[id],l.steps?.[id],r.steps?.[id])
+     if(v.length)d.steps[id]=v
+   }
+   const notes=flags(b.notes,l.notes,r.notes)
+   if(notes.length)d.notes=notes
+   d.pages=d.done.read?20:Math.min(19,pick(b.pages||0,l.pages||0,r.pages||0))
+   const sport=pick(b.sport,l.sport,r.sport)
+   if(d.done.sport&&sport)d.sport=sport
+   return d
+ }
+ const result=JSON.parse(JSON.stringify(remote))
+ const raised=(l,r)=>l.map((n,i)=>Math.max(n,r[i]))
+ result.build=raised(local.build,remote.build)
+ result.skills=raised(local.skills,remote.skills)
+ result.forge=raised(local.forge,remote.forge)
+ result.owned=union(local.owned,remote.owned)
+ result.worn=remote.worn.map((k,i)=>pick(base.worn[i],local.worn[i],k))
+ result.name=pick(base.name,local.name,remote.name)
+ result.hide=flags(base.hide,local.hide,remote.hide)
+ result.edits=mapping(base.edits,local.edits,remote.edits)
+ result.extra=Array.from(new Map([...local.extra,...remote.extra].map(t=>[t[0],t])).values())
+ for(const id of keys(local.days,remote.days)){
+   result.days[id]=dayMerge(base.days[id],local.days[id],remote.days[id])
+ }
+ function ledger(v){
+   let xp=0,net=0
+   for(const d of Object.values(v.days)){
+     for(const [id,value] of Object.entries(d.done)){xp+=value;net+=d.gold?.[id]??value/2}
+     if(d.claimed){xp+=50;net+=d.chestGold??100}
+     net+=sum(Object.values(d.puzzles||{}))
+   }
+   for(const [levels,rows] of [[v.build,buildings],[v.skills,talents]]){
+     levels.forEach((count,i)=>{for(let n=0;n<count;n++)net-=Math.round(rows[i][2]*1.65**n)})
+   }
+   for(const k of v.owned){
+     net-=goods[k][1]
+     for(let tier=2;tier<=v.forge[k];tier++)net-=forgeCost(k,tier)
+   }
+   return {xp,net}
+ }
+ const rr=ledger(remote),ll=ledger(local)
+ const gains=ledger(result)
+ result.stamp=Math.max(local.stamp,remote.stamp)
+ // Idle income accrues once for overlapping real time.
+ const passive=Math.max(remote.money-rr.net,local.money-ll.net)
+ result.xp=remote.xp+gains.xp-rr.xp
+ result.money=passive+gains.net
+ let conflict=result.money<-.00001||result.xp<0
+ if(conflict){
+   // Two devices spent the same last coins. Keep server purchases and all earnings.
+   for(const k of ['build','skills','forge','owned','worn'])result[k]=remote[k]
+   for(const [id,d] of Object.entries(remote.days)){
+     const localDay=result.days[id]
+     for(const quest of Object.keys(d.done)){
+       if(localDay.done[quest])continue
+       localDay.done[quest]=d.done[quest]
+       localDay.gold[quest]=d.gold?.[quest]??d.done[quest]/2
+       if(quest==='read')localDay.pages=20
+     }
+   }
+   const adjusted=ledger(result)
+   result.money=passive+adjusted.net
+   result.xp=remote.xp+adjusted.xp-rr.xp
+ }
+ result.money=Math.max(0,result.money)
+ return {state:result,conflict}
+}
