@@ -105,7 +105,7 @@ async function syncNow(){
      rememberLink({...active,rev:reply.rev,base:snapshot})
    }else if(reply.rev!==active.rev)throw Error('revision')
    if(progressId(link.base)!==progressId(s))queueSync(60)
-   else displaySync('Synchronisiert · '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),true)
+   else { displaySync('Synchronisiert · '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),true); void syncNotion(keys,active.secret) }
  }catch(err){
    displaySync(err.message==='missing'?'Spielstand auf dem Server nicht gefunden. Lokale Kopie bleibt erhalten.':'Lokal gespeichert · Neuer Abgleich folgt automatisch.')
  }finally{syncBusy=false}
@@ -125,7 +125,7 @@ function setupSync(){
 function syncControls(){
  const status='<p id="syncStatus" role="status" class="'+(syncGood?'mint':'muted')+'">'+esc(syncState)+'</p>'
  if(!link)return status
- return status+'<div class="stack">'+btn('showDevices()',ic('Link',18)+'Geräte verbinden','primary')+btn('syncNow()',ic('RefreshCw',17)+'Jetzt synchronisieren')+'</div>'
+ return status+'<div class="stack">'+btn('showDevices()',ic('Link',18)+'Geräte verbinden','primary')+btn('syncNow()',ic('RefreshCw',17)+'Jetzt synchronisieren')+'</div>'+notionControls()
 }
 function showDevices(){
  show('Geräte verbinden','<p>Öffne Questlog auf dem zweiten Gerät und gib dort unter Einstellungen deinen Gerätecode ein. Danach läuft der Abgleich automatisch.</p>'+
@@ -161,4 +161,88 @@ async function joinDevice(){
    displaySync('Gerät verbunden',true);toast('Verbunden! Dein Fortschritt wird automatisch synchronisiert.')
  }catch(err){note.textContent=err.message==='missing'?'Kein Spielstand gefunden. Prüfe den Code und den Sync-Status am ersten Gerät.':'Verbindung fehlgeschlagen. Dein Spielstand bleibt erhalten.'}
  finally{linking=false;button.disabled=false;queueSync()}
+}
+
+// Notion integration is only offered on the official Questlog site, and sends
+// the private integration token directly to its official HTTPS backend.
+const notionHost='https://questlog-abendsee-7x4m.fuzzy-calf-8101.chatgpt.site'
+const notionAvailable=()=>location.origin==='https://jeremias189.github.io'&&new URL(syncEndpoint,location.href).origin===notionHost
+let notionState='Notion nicht verbunden',notionActive=false,notionChecked=0,notionAccount=null,notionSignature='',notionBusy=false,notionRetry=0
+function showNotionState(message,connected=notionActive){
+ notionState=message;notionActive=connected
+ const p=$('notionStatus');if(p){p.textContent=message;p.className=connected?'mint':'muted'}
+}
+async function notionCall(keys,action,body={}){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000)
+ try{
+  const res=await fetch(notionHost+'/api/notion/'+action,{method:'POST',redirect:'error',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal,headers:{'X-Questlog-Key':keys.token,'Content-Type':'application/json'},body:JSON.stringify(body)})
+  const out=await res.json().catch(()=>({error:'unavailable'}))
+  if(!res.ok)throw Error(out.error||(out.connected===false?'unlinked':'unavailable'))
+  return out
+ }finally{clearTimeout(timer)}
+}
+function notionControls(){
+ if(!notionAvailable()||!link)return ''
+ return '<div class="line"></div><h3>Notion-Tagescheckliste</h3><p id="notionStatus" role="status" class="'+(notionActive?'mint':'muted')+'">'+esc(notionState)+'</p>'+btn('showNotionSetup()',ic('Link',18)+'Notion verbinden / verwalten','soft wide')
+}
+function showNotionSetup(){
+ if(!notionAvailable()||!link)return
+ show('Notion verbinden','<p>Übertrage heute abgeschlossene Quests automatisch in deine private Tagescheckliste. Dein Spielstand bleibt unverändert. Verbinde zuerst deine Geräte über Questlog.</p><form id="notionPair"><label>Privater Notion-Integrationstoken<input id="notionToken" type="password" maxlength="512" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required></label><p id="notionNote" role="status">Der Token wird verschlüsselt auf dem offiziellen Server gespeichert, niemals im öffentlichen GitHub-Repository oder im Spielstand. Teile ihn nicht im Chat.</p><button class="primary wide">Sicher verbinden</button></form><div class="line"></div>'+btn('disconnectNotion()',ic('X',18)+'Notion-Verbindung trennen','soft wide'))
+ $('notionPair').onsubmit=e=>{e.preventDefault();connectNotion()}
+}
+async function connectNotion(){
+ if(!link||!notionAvailable())return
+ const form=$('notionPair'),field=$('notionToken'),note=$('notionNote'),button=form.querySelector('button')
+ const token=field.value.trim(),active=link.secret
+ field.value='';button.disabled=true;note.textContent='Verbindung wird geprüft …'
+ try{
+  const keys=await keysFor(active),result=await notionCall(keys,'connect',{token})
+  if(active!==link?.secret||result.connected!==true)return
+  notionAccount=active;notionChecked=Date.now();notionSignature='';notionRetry=0
+  showNotionState('Notion verbunden',true);modal.close();render();toast('Notion verbunden')
+  queueSync(80)
+ }catch(e){if(note.isConnected)note.textContent=e.message==='permission'?'Notion-Freigabe prüfen und Token erneut eingeben.':e.message==='already_linked'?'Diese Tagescheckliste ist bereits mit einem anderen Spielstand verbunden.':'Verbindung nicht bestätigt. Bitte später erneut versuchen.'}
+ finally{if(button.isConnected)button.disabled=false}
+}
+function disconnectNotion(){
+ if(!link||!notionAvailable())return
+ show('Notion trennen?','<p>Der Server entfernt den verschlüsselten Token. Deine Aufgaben, Haken und Spielstände bleiben erhalten.</p><div class="stack">'+btn('doDisconnectNotion()','Verbindung trennen','primary wide')+btn('showNotionSetup()','Abbrechen')+'</div>')
+}
+async function doDisconnectNotion(){
+ try{
+  const keys=await keysFor(link.secret);const r=await notionCall(keys,'disconnect')
+  if(r.connected!==false)throw Error('unavailable')
+  notionSignature='';notionChecked=Date.now();showNotionState('Notion nicht verbunden',false);modal.close();render();toast('Notion getrennt')
+ }catch{toast('Notion konnte nicht getrennt werden.')}
+}
+async function syncNotion(keys,secret){
+ if(!notionAvailable()||notionBusy||secret!==link?.secret||Date.now()<notionRetry)return
+ notionBusy=true
+ try{
+  if(notionAccount!==secret){notionAccount=secret;notionChecked=0;notionSignature='';showNotionState('Notion wird geprüft',false)}
+  if(Date.now()-notionChecked>60000){
+   const status=await notionCall(keys,'status')
+   if(secret!==link?.secret)return
+   notionChecked=Date.now()
+   if(!status.connected){notionSignature='';showNotionState('Notion nicht verbunden',false);return}
+   if(!notionActive)showNotionState('Notion verbunden',true)
+  }
+  if(!notionActive)return
+  const d=date(),entry=s.days[d]||emptyDay()
+  const completed=['am','pm','suppAM','suppPM','read'].filter(id=>!!entry.done[id])
+  if(!completed.length)return
+  const pages=Number.isSafeInteger(entry.pages)?entry.pages:0
+  const signature=JSON.stringify({date:d,completed,pages})
+  if(signature===notionSignature)return
+  const r=await notionCall(keys,'sync',{date:d,completed,pages})
+  if(secret!==link?.secret)return
+  notionSignature=signature
+  showNotionState(r.readingPending?'Notion synchronisiert · Leseabschnitt noch nicht vollständig':'Notion synchronisiert',true)
+ }catch(e){
+  notionRetry=Date.now()+30000
+  if(e.message==='unlinked'){notionChecked=0;showNotionState('Notion nicht verbunden',false)}
+  else if(e.message==='date')showNotionState('Notion wartet auf die heutige Checkliste',notionActive)
+  else if(e.message==='permission')showNotionState('Notion-Freigabe prüfen',notionActive)
+  else showNotionState('Notion vorübergehend nicht erreichbar',notionActive)
+ }finally{notionBusy=false}
 }
