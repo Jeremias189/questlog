@@ -52,3 +52,7 @@ node qa/preview.mjs
 Die Browser erhalten ihre Dateien aus dem lokalen Verzeichnis. HTTP-Anfragen an fremde Ziele werden abgewiesen. Browserinterne Bildadressen dürfen geladen werden. Die Geräteprüfung nutzt die Serverfunktion mit einem Speicher im Arbeitsspeicher. Notion wird nur mit nachgebildeten Antworten geprüft. Visuelle Ergebnisse verbleiben lokal. Die Tests erzeugen auch Bilder fortgeschrittener Spielzustände.
 
 Die optionale statische Vorschau liegt unter `test/output/demo/questlog-qa365.html`. Sie nutzt nur flüchtige Daten. Mit Neuladen beginnt das gewählte Profil neu. Für den Test dieser Seite ist kein echter Gerätecode nötig. Die Vorschau gehört nicht in das Verzeichnis für GitHub Pages.
+
+## Vergleich der Startansicht
+
+`node qa/load.cjs test/output/before/docs test/output/load.json` wechselt die Reihenfolge von Basis und Testzweig ab und öffnet für jede Messung ein neues Chromium-Profil mit 390 × 844 CSS-Pixeln. Nach je einem Aufwärmlauf folgen zehn Messungen. Die Zeit endet mit der ersten fertig gezeichneten Lagerszene. Die Bytezahl summiert lokale Dateien ohne Transportkompression. Eine Mobilfunkverbindung und die tatsächliche Renderzeit eines iPhones sind damit nicht gemessen.
