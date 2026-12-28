@@ -16,9 +16,22 @@ function mergeProgress(base,local,remote){
        d.gold[id]=source.gold?.[id]??source.done[id]/2
      }
    }
+   // Concurrent undos cannot invalidate a chest already paid on one device.
+   // Preserve only as many completed quests as that claim required.
+   if(d.claimed){
+     const owner=r.claimed?r:l, floor=Math.min(4,Object.keys(owner.done||{}).length)
+     for(const [id,xp] of Object.entries(owner.done||{})){
+       if(Object.keys(d.done).length>=floor)break
+       if(id in d.done)continue
+       d.done[id]=xp
+       d.gold[id]=owner.gold?.[id]??xp/2
+       if(id==='market'&&owner.tradingMinutes)d.tradingMinutes=20
+     }
+   }
    for(const id of ['am','pm']){
      const v=flags(b.steps?.[id],l.steps?.[id],r.steps?.[id])
-     if(v.length)d.steps[id]=v
+     if(d.done[id]&&!v.length)d.steps[id]=(r.done?.[id]?r:l).steps?.[id]||[]
+     else if(v.length)d.steps[id]=v
    }
    const notes=flags(b.notes,l.notes,r.notes)
    if(notes.length)d.notes=notes
@@ -27,7 +40,7 @@ function mergeProgress(base,local,remote){
    const minutes=pick(b.tradingMinutes||0,l.tradingMinutes||0,r.tradingMinutes||0)
    if(minutes)d.tradingMinutes=d.done.market?20:Math.min(19,minutes)
    const sport=pick(b.sport,l.sport,r.sport)
-   if(d.done.sport&&sport)d.sport=sport
+   if(d.done.sport&&(sport||r.sport||l.sport))d.sport=sport||r.sport||l.sport
    return d
  }
  const result=JSON.parse(JSON.stringify(remote))

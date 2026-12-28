@@ -23,7 +23,11 @@ function sprite(sheet,i,side){
  const [,,w,h]=plates[sheet][2][i]
  return '<span class="sprite" style="--side:'+side+'px;--ratio:'+w/h+';width:'+Math.min(1,w/h)+'em;height:'+Math.min(1,h/w)+'em">'+decal(sheet,i)+'</span>'
 }
+// These small, transparent sprites are also used inside Sturmwacht. The large
+// atlas is fetched only by views that need the remaining unique illustrations.
+const smallSprites={sword:'sword',coin:'i8',fire:'flamme',star:'star',book:'book',gym:'sport',drop:'care',learn:'i5',chart:'trade',chest:'chest'}
 function art(k,size=34){
+ if(smallSprites[k])return '<img class="sprite miniArt" style="--side:'+size+'px" width="'+size+'" height="'+size+'" src="sturm-'+smallSprites[k]+'.webp" alt="">'
  if(k==='sunPotion'||k==='moonPotion')return sprite('potions',k==='sunPotion'?0:1,size)
  return sprite('jewels',['sword','coin','fire','star','book','gym','drop','learn','chart','chest','opened','cabin','runes','compass','sky','cup'].indexOf(k),size)
 }

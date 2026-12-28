@@ -76,7 +76,10 @@ function act(f,action){
  if(check!==['right','wrong'].includes(action))return false
  let hit=0,lost=a.harm,gain=0,label=''
  switch(action){
-   case 'right':hit=s.counter;lost=0;gain=1;f.combo++;label='Rune gelöst';break
+   case 'right':
+     hit=s.counter;lost=0;gain=1;f.combo++;label='Rune gelöst'
+     if(f.d===2&&f.combo===3){hit+=7*s.score;label='Runenbrecher · +'+7*s.score}
+     break
    case 'wrong':f.scars++;label='Rune verfehlt';break
    case 'strike':gain=1;hit=a.hit;label='Angriff';break
    case 'guard':hit=4+2*s.def;lost=a.guard;label='Parade';break
@@ -111,4 +114,26 @@ function course(stage,d,rng=Math.random){
  }
  const mirror=v=>3*Math.floor(v/3)+2-v%3
  return {steps,answer:stage===1?pos:mirror(pos),stage}
+}
+
+// Compare owned kits using the same two attack orders and one fixed tactic.
+// It never grants equipment, changes the outfit or plays the player's real turn.
+function suggestKit(levels,perks,rank){
+ let best=null,high=-Infinity
+ const picks=[0,1,2].map(i=>[i*5,i*5+1,i*5+2,i*5+3,i*5+4,15+i].filter(k=>levels[k]))
+ for(const cloak of picks[0])for(const helm of picks[1])for(const arm of picks[2]){
+   const ids=[cloak,helm,arm],s=stats(ids,ids.map(k=>levels[k]),perks)
+   let weight=0
+   for(const r of [.1,.9]){
+     const f=newFight(s,rank,()=>r)
+     while(!f.end){
+       const a=intent(f)
+       if(f.life<=s.life-35&&f.pots)act(f,'potion')
+       act(f,a.k==='rune'?'right':a.k==='slam'?'guard':f.focus===3?'spell':'strike')
+     }
+     weight+=f.end==='won'?1000+(12-f.turn)*15+f.life+f.pots*15:-f.hp
+   }
+   if(weight>high){high=weight;best=ids}
+ }
+ return best
 }

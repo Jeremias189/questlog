@@ -244,7 +244,14 @@ function terrain(plates,levels,lv,c=ground){
  if(fire){
    const hearth=surface(W,H)
    hearth.drawImage(c.canvas,0,0)
-   paint(c,hearth.canvas,'M1396 430L1413 370L1497 355L1542 437L1535 509L1409 515Z',13,1+.065*fire,[1468,516])
+   // Extend the lit region above taller flames so their tips never hit the old mask.
+   const crown=366-fire*10
+   paint(c,hearth.canvas,'M1396 430L1426 '+crown+'L1494 '+(crown-14)+'L1542 437L1535 509L1409 515Z',11,1+.065*fire,[1468,516])
+   for(let i=0;i<fire;i++){
+     const [x,y]=[[1430,398],[1506,385],[1442,369],[1481,342],[1451,325],[1500,354]][i]
+     shine(c,x,y,10,'#ff912a',.6)
+     c.fillStyle=i%2?'#ffbf43':'#ffdf76';c.fillRect(x-1,y-2,3,5)
+   }
    hearth.canvas.width=1
    shine(c,1467,491,96+fire*16,'#ff8026',.06+fire*.036)
  }

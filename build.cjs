@@ -1,11 +1,11 @@
 const fs=require('node:fs')
 let html=fs.readFileSync('src/game.html','utf8')
-for(const part of ['style.css','night.css','adventure.css','realm.js','battle.js','lodge.js','armory.js','sprites.js','camp.js','scenery.js','attire.js','voyage.js','outfit.js','puzzle.js','coast.js','merge.js','sync.js','transfer.js']){
+for(const part of ['style.css','lake.js','lake.css','night.css','adventure.css','realm.js','battle.js','lodge.js','armory.js','sprites.js','camp.js','scenery.js','attire.js','voyage.js','outfit.js','puzzle.js','coast.js','merge.js','sync.js','transfer.js']){
   html=html.replace('@'+part,()=>fs.readFileSync('src/'+part,'utf8'))
 }
 // Ship the chapter with index.html so a cached script cannot target a newer save.
 const panel=name=>fs.readFileSync('src/sturm/'+name,'utf8')
-const fonts=html.split('\n').find(line=>line.startsWith('@font-face{'))
+const fonts='@embeddedFonts'
 const chapter=panel('shell.html')
   .replace('@welt.css',()=>fonts+'\n'+panel('welt.css'))
   .replace(/@(revanche|post|welt)\.js/g,(_,name)=>panel(name+'.js'))

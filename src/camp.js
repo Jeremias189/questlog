@@ -1,8 +1,8 @@
 const buildings=[
- ['Lagerfeuer','Flame',40,1,'Gold / Std.','Größere Flammen und mehr Funken'],
- ['Waldhütte','House',125,3,'Gold / Std.','Anbau am See und neue Laternen'],
- ['Aussichtsturm','Telescope',280,6,'Gold / Std.','Wachturm mit leuchtendem Signal'],
- ['Goldmine','Pickaxe',440,9,'Gold / Std.','Ein Mineneingang am Berghang'],
+ ['Lagerfeuer','Flame',40,1,'Gold / 8 Std.','Größere Flammen und mehr Funken'],
+ ['Waldhütte','House',125,3,'Gold / 8 Std.','Anbau am See und neue Laternen'],
+ ['Aussichtsturm','Telescope',280,6,'Gold / 8 Std.','Wachturm mit leuchtendem Signal'],
+ ['Goldmine','Pickaxe',440,9,'Gold / 8 Std.','Ein Mineneingang am Berghang'],
  ['Steg & Vorratshaus','Warehouse',95,6,'Std. offline','Holzkisten am Ufer'],
  ['Schatzkammer','KeyRound',145,20,'Gold je Tagestruhe','Eine wachsende Schatztruhe']
 ]
@@ -56,7 +56,7 @@ function shop(){
 function campSummary(){
  const n=campLevel()
  return '<div class="card bonus"><div class="flex between"><h3>Dein Lager</h3>'+ic('TentTree',24)+'</div><div class="campLv">Stufe '+n+'</div>'+bar(n===10?1:upgrades()-caps[n-1],n===10?1:caps[n]-caps[n-1])+'<p>'+(n===10?'Höchste Lagerstufe erreicht!':'Noch '+(caps[n]-upgrades())+(caps[n]-upgrades()===1?' Ausbau':' Ausbauten')+' bis Stufe '+(n+1)+'.')+'</p>'+btn('panorama()',ic('Eye',16)+'Lager ansehen','soft wide')+'</div><div class="card"><h3>Deine Boni</h3><div class="line"></div>'+
- [['Gold pro Stunde',rate()],['Offline-Zeit',offlineHours()+' Std.'],['Gold pro Truhe',chestGold()],['Gebäudestufen',sum(s.build)+' / 36'],['Fähigkeitsstufen',sum(s.skills)+' / 30']].map(([a,b])=>'<p class="flex between">'+a+'<b class="xp">'+b+'</b></p>').join('')+'</div>'
+ [['Gold pro Stunde',incomeText()],['Offline-Zeit',offlineHours()+' Std.'],['Gold pro Truhe',chestGold()],['Gebäudestufen',sum(s.build)+' / 36'],['Fähigkeitsstufen',sum(s.skills)+' / 30']].map(([a,b])=>'<p class="flex between">'+a+'<b class="xp">'+b+'</b></p>').join('')+'</div>'
 }
 function buy(i,g=0){
  let levels=g?s.skills:s.build,amount=costs(i,g),n=campLevel()
@@ -66,7 +66,7 @@ function buy(i,g=0){
  finish((g?talents:buildings)[i][0]+' auf Stufe '+levels[i]+(campLevel()>n?' · Lagerstufe '+campLevel()+'!':'!'))
  const focus=$('hero').querySelector('.u'+(g?i+6:i))
  if(focus&&!matchMedia('(prefers-reduced-motion: reduce)').matches)focus.animate([{opacity:.9},{opacity:0}],{duration:900})
- if($('hero').getBoundingClientRect().bottom<125||innerWidth<700||i===3&&!g)compareUpgrade(i,g,true)
+ if(tab===0||$('hero').getBoundingClientRect().bottom<125||innerWidth<700||i===3&&!g)compareUpgrade(i,g,true)
 }
 // The comparison is drawn on a separate canvas, without touching saves or income.
 const detailSizes=[330,740,550,630,360,234,298,310,340,270,238]
@@ -143,5 +143,5 @@ function drawHero(){
  $('hero').innerHTML='<div class="canvasFrame">'+landscape(cave)+'</div><div class="shade"></div><div class="profile">'+(cave?
  '<div class="level">'+ic('Gem',17)+' Tagesrätsel</div><h1>Rätselhöhle</h1><div class="flex between"><span>'+solved(today())+' / 9 gelöst</span>'+coin(puzzleGold(today())+' Gold')+'</div>'+bar(solved(today()),9):
  '<div class="level">'+art('star',18)+' Level '+level()+'</div><h1><span style="--chars:'+Math.max(1,Array.from(s.name).length)+'">'+esc(s.name)+'</span></h1><div class="flex between"><span><span class="xp">'+s.xp%200+'</span> / 200 XP</span><span>Lvl. '+(level()+1)+'</span></div>'+bar(s.xp%200,200))+'</div>'+
- (cave?'':'<button class="income" onclick="go(1)">'+art('coin',19)+'+'+rate()+' Gold / Std. '+ic('ChevronRight',15)+'</button><button onclick="panorama()" class="look" aria-label="Lager vergrößern">'+ic('Eye',18)+' Lager · '+campLevel()+'</button>')
+ (cave?'':'<button class="income" onclick="go(1)">'+art('coin',19)+'+'+incomeText()+' Gold / Std. '+ic('ChevronRight',15)+'</button><button onclick="panorama()" class="look" aria-label="Lager vergrößern">'+ic('Eye',18)+' Lager · '+campLevel()+'</button>')
 }

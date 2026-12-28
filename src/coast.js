@@ -14,7 +14,9 @@ function coastBalance(c){
  return sum(c.wins.map((n,i)=>n*tideGold[i]))-sum(c.built.map((n,i)=>n*islandPrices[i]))-
   sum(c.tower.map(n=>sum(towerPrices.slice(0,n+1))))
 }
-const scales=c=>c.wins[0]+c.stars.length-sum(c.tide)
+// The voyage track is a fallback for people with fewer than four active days.
+const voyageScales=c=>Math.min(8,Math.floor(c.runs/3))
+const scales=c=>c.wins[0]+Math.max(c.stars.length,voyageScales(c))-sum(c.tide)
 function validateCoast(v){
  const c=v.coast
  if(c===undefined)return
@@ -32,10 +34,11 @@ function mergeCoast(b=blankCoast(),l=blankCoast(),r=blankCoast(),pick,union,mapp
  const c=blankCoast()
  for(const k of ['wins','trials','built','tower','tide'])c[k]=l[k].map((n,i)=>Math.max(n,r[k][i]))
  c.stars=union(l.stars,r.stars).sort()
- if(scales(c)<0)c.tide=r.tide.slice()
+
  c.start=r.start??l.start
  c.bridge=r.bridge??l.bridge
  c.runs=Math.max(l.runs,r.runs)
+ if(scales(c)<0)c.tide=r.tide.slice()
  c.mail=mapping(b.mail,l.mail,r.mail)
  c.kit=pick(b.kit,l.kit,r.kit)
  for(const k of ['sets','room'])c[k]=l[k].map((n,i)=>pick(b[k][i],n,r[k][i]))
@@ -45,7 +48,7 @@ function repairCoast(v,server){
  const c=v.coast
  if(server){
    for(const k of ['built','tower','room','bridge'])c[k]=server[k]
-   if(sum(v.build)<36){c.start=null;c.runs=0}
+   if(sum(v.build)<36){c.start=null;c.runs=0;c.tide=server.tide.slice()}
  }
  const valid=set=>set&&set.every(k=>coastLevel(v,k))?set:null
  c.kit=valid(c.kit)
@@ -84,6 +87,7 @@ function coastRead(v,d){
  const levels=Array.from({length:18},(_,k)=>coastLevel(v,k))
  return {c,level,open,miles,counts,perks,levels,kit:coastKit(v),money:Math.floor(v.money),scales:scales(c),
   d,chosen:c.mail[d]??-1,done:types.map(i=>coastDone(v,d,i)),beaten:v.realm.wins.map(Boolean),
+  spare:open?Math.max(0,m.tasks-c.start-c.runs*6-miles):0,
   days:c.bridge?coastDays(v,coastWeek(d),d):[],earned:c.stars.includes(coastWeek(d)),
   goals:[[true,m.pm>=5,m.chests>=12],[true,m.paths>=5,c.runs>=3&&m.games[8]>0],[true,m.read>=5,!!c.wins[1]]],
   metrics:[['',m.pm+' / 5 Abende',m.chests+' / 12 Truhen'],['',m.paths+' / 5 Lichtpfade',c.runs+' / 3 Reisen · '+Math.min(m.games[8],1)+' / 1 Sternenecho'],['',m.read+' / 5 Lesetage',c.wins[1]?'Sturm gemeistert':'Sturm noch offen']]}

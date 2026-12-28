@@ -100,7 +100,7 @@ function world(){
 function setup(){
  const perks=activePerks()
  popup('Vorbereitung','<p>Diese vier Tagesquests stärken dich bis Mitternacht. Die Boni gelten ab dem nächsten Kampf oder Bosslauf.</p>'+
- bonuses.map(([title,note,pic],i)=>b('go(0)',art(pic,34)+'<span><strong>'+title+'</strong><small>'+note+'</small></span><i class="check">'+(perks.has(i)?icon('Check',17):'')+'</i>','tile full','aria-pressed="'+perks.has(i)+'"')).join('')+
+ bonuses.map(([title,note,pic],i)=>b('openJournal()',art(pic,34)+'<span><strong>'+title+'</strong><small>'+note+'</small></span><i class="check">'+(perks.has(i)?icon('Check',17):'')+'</i>','tile full','aria-pressed="'+perks.has(i)+'"')).join('')+
  b('closePop()',perks.size+' von 4 Boni aktiv · Fertig','primary full end'))
 }
 function journal(){
@@ -157,7 +157,7 @@ function arena(){
  <div class="actions">
  ${a.special?action('challenge()',art('runes',34),'Kontern','Prüfung starten','primary counter'):''}
  ${action(`resolveTurn('hit')`,art('sword',31),'Angriff',(f.damage+(a.strong?f.gearStats.open:0))+' Schaden','soft')}
- ${action(`resolveTurn('guard')`,icon('Heart',24),'Schutz',a.special?'Halber Schaden':'Block & Konter','soft')}
+ ${action(`resolveTurn('guard')`,icon('Heart',24),'Schutz',a.special?'Halber Schaden':f.blocked?'Block ohne Fokus':'Block & Konter','soft')}
  ${action(`resolveTurn('spell')`,art('star',29),'Sternhieb',(11+f.gearStats.burst+(f.relic===2?f.power:0))+' Schaden','soft spell',f.energy<3)}
  ${action(`resolveTurn('heal')`,art('drop',27),'Trank · '+f.pots,'+'+(f.gearStats.potion+5)+' LP','soft heal',!f.pots||f.life>=f.maxlife)}
  </div><div class="last" role="status">${last}</div></div></div>
@@ -166,7 +166,7 @@ function arena(){
 function battleHelp(){
  popup('So kämpfst du',`<div class="explainer">${[
  ['runes','Kontern','Bei einem Spezialangriff löst du eine Prüfung. Richtig gibt es mindestens 36 Schaden und 2 Fokus. Bei einem Fehler trifft dich der Angriff.'],
- ['sword','Angriff & Schutz','Dein Schwert gibt 1 Fokus. Schutz gibt ebenfalls 1 Fokus, blockt normale und schwere Treffer und wirft 8 Schaden plus Rüstung zurück. Bei schweren Angriffen wirkt der Flankenbonus der Axt. Bei Spezialangriffen halbiert er nur den Schaden.'],
+ ['sword','Angriff & Schutz','Dein Schwert gibt 1 Fokus. Der erste Schutz in Folge gibt bei normalen und schweren Angriffen 1 Fokus. Er blockt normale und schwere Treffer und wirft 8 Schaden plus Rüstung zurück. Bei schweren Angriffen wirkt der Flankenbonus der Axt. Bei Spezialangriffen halbiert er nur den Schaden.'],
  ['star','Sternhieb','Bei 3 Fokus landest du einen sicheren Treffer mit 11 Schaden zusätzlich zum Wert der Rüstkammer. Der Gegner setzt diesen Zug aus.'],
  ['drop','Heiltrank','Ein Trank heilt 40 Leben plus Kronenbonus, ohne deinen Zug zu verbrauchen. Alle Einzelkämpfe starten mit frischen Tränken.']
  ].map(([pic,title,note])=>`<div class="flex">${art(pic,32)}<div><strong>${title}</strong><p>${note}</p></div></div>`).join('')}</div>${b('closePop()','Weiterkämpfen','primary full')}`)
@@ -190,7 +190,7 @@ function resolveTurn(kind){
   if(f.energy!==3)return
   dealt=11+f.gearStats.burst+(f.relic===2?f.power:0);f.energy=0;lost=0;msg='Sternhieb'
  }else if(kind==='guard'){
-  lost=a.special?Math.ceil(a.hit/2):0;dealt=a.special?0:8+f.gearStats.def;msg='Geschützt';f.energy++
+  lost=a.special?Math.ceil(a.hit/2):0;dealt=a.special?0:8+f.gearStats.def;msg='Geschützt';if(!a.special&&!f.blocked)f.energy++
  }else if(kind==='hit'){dealt=f.damage+(a.strong?f.gearStats.open:0);msg='Angriff';f.energy++}
  else if(kind==='right'){
   f.counters++;f.combo++;dealt=10+f.gearStats.counter+Math.min(3,f.combo-1)*6;lost=0;msg='Konter gelungen';f.energy+=2
@@ -200,6 +200,7 @@ function resolveTurn(kind){
   if(f.relic===3&&!f.mirrored){f.mirrored=true;dealt=f.power;lost=0;msg='Spiegelmond aktiv'}
  }
  else return
+ f.blocked=kind==='guard'
  if(kind!=='right'&&a.special){f.combo=0;f.missed=true}
  f.energy=Math.min(3,f.energy);f.hp=Math.max(0,f.hp-dealt);if(!f.hp)lost=0
  f.life=Math.max(0,f.life-lost);if(lost)f.clean=false

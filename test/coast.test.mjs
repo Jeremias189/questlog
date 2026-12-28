@@ -164,3 +164,67 @@ test('54 gear levels, daily boosts and every Nerath difficulty are playable',()=
    assert.equal(act(f,'strike'),false)
  }
 })
+
+test('voyages provide a capped alternative for weeks with fewer than four active days',()=>{
+ const g=game(),{s,view,act}=g
+ const c=s.coast;c.built[1]=1;c.start=0
+ c.runs=2;assert.equal(view().scales,0)
+ c.runs=3;assert.equal(view().scales,1)
+ c.stars=['2026-12-28'];assert.equal(view().scales,1)
+ assert.equal(act('tide',0,1),true)
+ assert.equal(act('tide',0,2),false)
+ c.runs=100;assert.equal(view().scales,7)
+ c.wins[0]=1;assert.equal(view().scales,8)
+ for(let i=0;i<3;i++)for(let n=c.tide[i]+1;n<=3;n++)assert.equal(act('tide',i,n),true)
+ assert.equal(view().scales,0)
+ g.validateCoast(s)
+})
+test('loadout recommendations are deterministic, slot-safe and never grant gear',()=>{
+ const suggest=new Function(load('sturm/duell')+';return suggestKit')()
+ const levels=Array.from({length:18},(_,i)=>[0,2,5,7,10,12,16].includes(i)?i%3+1:0)
+ const original=levels.slice(),perks=[false,true,false,true]
+ for(let rank=0;rank<3;rank++){
+   const ids=suggest(levels,perks,rank)
+   assert.deepEqual(ids,suggest(levels,perks,rank))
+   assert.ok(ids.every((id,i)=>levels[id]&&(id===15+i||Math.floor(id/5)===i)))
+   assert.deepEqual(levels,original)
+ }
+})
+
+test('only the third successful Albtraum counter earns the strength bonus',()=>{
+ const {stats,newFight,act}=new Function(load('sturm/duell')+';return {stats,newFight,act}')()
+ for(const d of [0,1,2])for(const fail of [true,false]){
+   const sheet=stats([4,9,10],[3,3,3],[true,true,true,true])
+   const f=newFight(sheet,d,()=>0)
+   f.sequence=['rune','rune','rune']
+   act(f,fail?'wrong':'right');act(f,'right');act(f,'right')
+   assert.equal(f.log[1].hit,sheet.counter)
+   assert.equal(f.log[2].hit,sheet.counter+(d===2&&!fail?63:0))
+   assert.equal(act(f,'right'),false)
+ }
+})
+test('all four rematches have legal solutions with reproducible choices',()=>{
+ const {testRun,solveTrial}=new Function(`let seed=2027;const Math=Object.create(globalThis.Math)
+ Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+ `+load('sturm/revanche')+';return {testRun,solveTrial}')()
+ for(let n=0;n<365;n++)for(let id=0;id<4;id++){
+   const t=testRun(id)
+   if(id===0){
+     const path=(i=0,prev=2)=>{
+       if(i===5)return []
+       for(const k of t.lanes[i])if(Math.abs(k-prev)<=1){
+         const tail=path(i+1,k)
+         if(tail)return [k,...tail]
+       }
+     }
+     path().forEach(k=>solveTrial(t,k))
+   }
+   if(id===1){
+     for(let i=0;i<4;i++)for(let j=i+1;j<5;j++)for(let k=j+1;k<6;k++)
+       if(t.cards[i]+t.cards[j]+t.cards[k]===t.goal)[i,j,k].forEach(m=>solveTrial(t,m))
+   }
+   if(id===2){t.hide=true;t.path.filter(k=>!t.ice.includes(k)).forEach(k=>solveTrial(t,k))}
+   if(id===3)for(let k=0;k<4;k++)solveTrial(t,(t.echo+2+Number(t.illusion===k))%3)
+   assert(t.won&&!t.failed)
+ }
+})

@@ -68,7 +68,15 @@ function localChange(){
  }
 }
 function rememberLink(next){
- localStorage.setItem(syncKey,JSON.stringify(next));link=next
+ localStorage.setItem(syncKey,JSON.stringify(next));setLink(next)
+}
+function setLink(next){
+ if(link&&link.secret!==next.secret){
+   notionVersion++
+   notionAccount=null;notionSignature='';notionRetry=0
+   showNotionState('Notion wird geprüft',false)
+ }
+ link=next
 }
 function adopt(state){
  s=cloneSave(state);normalize();tick()
@@ -107,6 +115,7 @@ async function syncNow(){
    if(progressId(link.base)!==progressId(s))queueSync(60)
    else { displaySync('Synchronisiert · '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),true); void syncNotion(keys,active.secret) }
  }catch(err){
+   if(active!==link||linking)return
    displaySync(err.message==='missing'?'Spielstand auf dem Server nicht gefunden. Lokale Kopie bleibt erhalten.':'Lokal gespeichert · Neuer Abgleich folgt automatisch.')
  }finally{syncBusy=false}
 }
@@ -115,7 +124,7 @@ function setupSync(){
  try{
    link=JSON.parse(localStorage.getItem(syncKey))
    if(!link)rememberLink({secret:randomCode(),rev:0,base:null})
-   window.addEventListener('storage',e=>{if(e.key===syncKey&&e.newValue&&localStorage.getItem(syncKey)===e.newValue){link=JSON.parse(e.newValue);queueSync()}})
+   window.addEventListener('storage',e=>{if(e.key===syncKey&&e.newValue&&localStorage.getItem(syncKey)===e.newValue){setLink(JSON.parse(e.newValue));queueSync()}})
    window.addEventListener('online',()=>queueSync(50))
    document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueSync(80)})
    setInterval(()=>{if(!document.hidden)syncNow()},10000)
@@ -167,6 +176,7 @@ async function joinDevice(){
 // the private integration token directly to its official HTTPS backend.
 const notionHost='https://questlog-abendsee-7x4m.fuzzy-calf-8101.chatgpt.site'
 const notionAvailable=()=>location.origin==='https://jeremias189.github.io'&&new URL(syncEndpoint,location.href).origin===notionHost
+let notionVersion=0
 let notionState='Notion nicht verbunden',notionActive=false,notionChecked=0,notionAccount=null,notionSignature='',notionBusy=false,notionRetry=0
 function showNotionState(message,connected=notionActive){
  notionState=message;notionActive=connected
@@ -197,7 +207,9 @@ async function connectNotion(){
  field.value='';button.disabled=true;note.textContent='Verbindung wird geprüft …'
  try{
   const keys=await keysFor(active),result=await notionCall(keys,'connect',{token})
-  if(active!==link?.secret||result.connected!==true)return
+  if(active!==link?.secret)return
+  if(result.connected!==true)throw Error('unavailable')
+  notionVersion++
   notionAccount=active;notionChecked=Date.now();notionSignature='';notionRetry=0
   showNotionState('Notion verbunden',true);modal.close();render();toast('Notion verbunden')
   queueSync(80)
@@ -209,20 +221,27 @@ function disconnectNotion(){
  show('Notion trennen?','<p>Der Server entfernt den verschlüsselten Token. Deine Aufgaben, Haken und Spielstände bleiben erhalten.</p><div class="stack">'+btn('doDisconnectNotion()','Verbindung trennen','primary wide')+btn('showNotionSetup()','Abbrechen')+'</div>')
 }
 async function doDisconnectNotion(){
+ if(!link||!notionAvailable())return
+ const active=link.secret
  try{
-  const keys=await keysFor(link.secret);const r=await notionCall(keys,'disconnect')
+  const keys=await keysFor(active)
+  if(active!==link?.secret)return
+  const r=await notionCall(keys,'disconnect')
+  if(active!==link?.secret)return
   if(r.connected!==false)throw Error('unavailable')
-  notionSignature='';notionChecked=Date.now();showNotionState('Notion nicht verbunden',false);modal.close();render();toast('Notion getrennt')
- }catch{toast('Notion konnte nicht getrennt werden.')}
+  notionVersion++;notionSignature='';notionRetry=0;notionChecked=Date.now();showNotionState('Notion nicht verbunden',false);modal.close();render();toast('Notion getrennt')
+ }catch{if(active===link?.secret)toast('Notion konnte nicht getrennt werden.')}
 }
 async function syncNotion(keys,secret){
- if(!notionAvailable()||notionBusy||secret!==link?.secret||Date.now()<notionRetry)return
+ if(!notionAvailable()||notionBusy||secret!==link?.secret||notionAccount===secret&&Date.now()<notionRetry)return
+ const version=notionVersion
+ const stale=()=>secret!==link?.secret||version!==notionVersion
  notionBusy=true
  try{
-  if(notionAccount!==secret){notionAccount=secret;notionChecked=0;notionSignature='';showNotionState('Notion wird geprüft',false)}
+  if(notionAccount!==secret){notionAccount=secret;notionRetry=0;notionChecked=0;notionSignature='';showNotionState('Notion wird geprüft',false)}
   if(Date.now()-notionChecked>60000){
    const status=await notionCall(keys,'status')
-   if(secret!==link?.secret)return
+   if(stale())return
    notionChecked=Date.now()
    if(!status.connected){notionSignature='';showNotionState('Notion nicht verbunden',false);return}
    if(!notionActive)showNotionState('Notion verbunden',true)
@@ -235,10 +254,13 @@ async function syncNotion(keys,secret){
   const signature=JSON.stringify({date:d,completed,pages})
   if(signature===notionSignature)return
   const r=await notionCall(keys,'sync',{date:d,completed,pages})
-  if(secret!==link?.secret)return
-  notionSignature=signature
+  if(stale())return
+  // A missing reading section may be added later without a quest changing.
+  if(r.readingPending)notionRetry=Date.now()+60000
+  else notionSignature=signature
   showNotionState(r.readingPending?'Notion synchronisiert · Leseabschnitt noch nicht vollständig':'Notion synchronisiert',true)
  }catch(e){
+  if(stale())return
   notionRetry=Date.now()+30000
   if(e.message==='unlinked'){notionChecked=0;showNotionState('Notion nicht verbunden',false)}
   else if(e.message==='date')showNotionState('Notion wartet auf die heutige Checkliste',notionActive)

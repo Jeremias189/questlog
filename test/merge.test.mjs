@@ -65,3 +65,17 @@ test('previously completed journal entries do not add minutes',()=>{
  assert.equal(result.xp,30)
  assert.equal(result.money,115)
 })
+
+test('two simultaneous undos cannot drop an opened chest below its quest count',()=>{
+ const b=initial()
+ Object.assign(b.days.today,{claimed:true,done:{read:40,sport:60,market:30,am:20,pm:20},steps:{am:[0,1],pm:[0,1]},pages:20,tradingMinutes:20})
+ b.xp=220;b.money=285
+ const a=structuredClone(b),r=structuredClone(b)
+ delete a.days.today.done.read;a.days.today.pages=0;a.xp-=40;a.money-=20
+ delete r.days.today.done.market;r.days.today.tradingMinutes=0;r.xp-=30;r.money-=15
+ const {state:m}=fn(b,a,r)
+ assert.equal(m.days.today.pages,20)
+ assert.equal(Object.keys(m.days.today.done).length,4)
+ assert.equal(m.money,270)
+ assert.equal(m.xp,190)
+})

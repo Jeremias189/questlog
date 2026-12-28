@@ -1,10 +1,8 @@
 function campDoors(){
  return b("modal.close();travel('home')",'','campDoor','aria-label="Waldhütte betreten"')+
-  b("modal.close();travel('steg')",'','campDock','aria-label="Zum Steg"')
-}
-function destinations(){
- const link=(to,pic,label,sub)=>b("travel('"+to+"')",art(pic,42)+'<span>'+label+'<small>'+sub+'</small></span>'+ic('ChevronRight'),'gateway')
- return '<div class="roads">'+link('home','cabin','Waldhütte betreten','Zimmer & Begleiter')+link('steg','compass','Zum Steg','Boot & Weltkarte')+'</div>'+coastLinks()
+  b("modal.close();travel('steg')",'','campDock','aria-label="Zum Steg"')+
+ b("modal.close();compareUpgrade(0,0)",'','campFire','aria-label="Lagerfeuer ausbauen"')+
+ b("modal.close();go(4)",'','campMan','aria-label="Ausrüstung wechseln"')
 }
 function backCamp(){return b('go(0)',ic('TentTree')+'Zum Lager')}
 function heading(label,action=backCamp()){return '<div class="heading line"><h1>'+label+'</h1>'+action+'</div>'}
@@ -113,7 +111,7 @@ function room(){
  const design=parts.slice(0,5).every(v=>v===parts[0])?parts[0]:-1
  const mode=['Auto','Tag','Abend'].map((t,i)=>b('skyMode='+i+';render()',t,'','aria-pressed="'+(i===skyMode)+'"')).join('')
  const tabs=roomTabs.map((t,i)=>b('roomSlot='+i+';render()',t,'','aria-pressed="'+(i===j)+'"')).join('')
- const pieces=rooms[j].map((name,i)=>b('tryPiece('+j+','+i+')',styleArt(j,i)+'<span>'+name+'</span>'+(available(j,i)?'':ic('LockKeyhole',14)),'','aria-pressed="'+(k===i)+'"')).join('')
+ const pieces=rooms[j].map((name,i)=>b('tryPiece('+j+','+i+')',styleArt(j,i)+'<span>'+name.replace(/(Drachen|Sternen|Zauber|Schatten|Kristall|Handels|Bücher|Eichen|Wander|Wolfs|Mond)(?=[a-z])/g,'$1&shy;')+'</span>'+(available(j,i)?'':ic('LockKeyhole',14)),'','aria-pressed="'+(k===i)+'"')).join('')
  const sets=decor.map((r,i)=>b('trySet('+i+')','<i class="landscape pic-r'+i+'"></i>'+r[0],'','aria-pressed="'+(design===i)+'"')).join('')
  const note=parts[5]&&(j===2||j===5)?(j===2?'Tischvorschau · Unter „Schätze“ kannst du die Nische freigeben.':'Der Schatz nutzt die Tischnische. „Freier Platz“ zeigt wieder deinen Tisch.'):parts[4]===1?(shownSun?'Der kleine Drache erkundet dein Zimmer.':'Der kleine Drache schläft am Kamin.'):'Tippe auf einen Bereich und wähle ein Möbelstück.'
  return heading('Deine Waldhütte')+roomArt(parts,shownSun)+

@@ -443,3 +443,28 @@ dialog.mailbox{width:min(94vw,620px);max-width:96vw;max-height:92vh;max-height:9
 header{padding-top:env(safe-area-inset-top,0px)}
 footer.wrap{padding-bottom:max(30px,env(safe-area-inset-bottom))}
 @media(max-width:740px){.preset{grid-template-columns:1fr}.ann{flex-wrap:wrap}.ann .grow{min-width:140px}.lager .progress{gap:2px}}
+/* Same spacing and touch targets as the lakeside navigation. */
+body{background:#0d0e18;--dim:#adb2cc}
+body header{background:#121420;border-color:#26293a}
+body .wrap{max-width:1200px}
+.menu{height:74px}
+.menu a,.menu button,.strip button,.head button,button.minor,.media button.zoom,.sw button{min-height:44px}
+.media button.zoom{min-width:44px}
+.menu a,button{font-size:14px;touch-action:manipulation}
+button.primary{background:linear-gradient(120deg,#8159ed,#7144dd);border:1px solid #a48aff}
+.strip,.panel,.ann,.tile,.slot{border-radius:15px}
+.media>img.loadingLook{opacity:0}
+.media>img.wide{transition:opacity .15s ease-out}
+@media(max-width:920px){.menu a{font-size:12px}}
+@media(max-width:780px){
+ header .wrap.menu{width:92%;display:flex;justify-content:space-between;height:60px;padding:0!important}
+ .menu .logo{justify-content:start;gap:0;letter-spacing:-1.6px}
+ .menu #saved{padding:6px;border-color:transparent;background:none}
+ .menu nav{position:fixed;inset:auto 0 0;z-index:9;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:auto;background:#121420fa;border-top:1px solid #333346;padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);box-shadow:0 -4px 19px #0707154d;gap:0}
+ .menu nav a{min-height:63px;font-size:clamp(10px,2.8vw,12px);letter-spacing:-.25px}
+ .menu nav a[aria-current]:after{inset:0 31% auto;height:2px}
+ footer.wrap{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+ #toast{bottom:calc(77px + env(safe-area-inset-bottom))}
+ html{scroll-padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+}
+@media(max-width:480px){.strip{gap:12px;padding:15px}.strip p,p.nudge{font-size:14px}.head h1{font-size:clamp(22px,6.2vw,28px)}}

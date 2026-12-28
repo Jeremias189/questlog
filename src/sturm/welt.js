@@ -21,11 +21,19 @@ function outfitSrc(name){
  const img=new Image()
  img.src=asset(name)
  const current={look}
- current.pending=img.decode().then(()=>api.art(name,img)).then(blob=>{
+ current.pending=img.decode().then(()=>api.art(name,img)).then(async blob=>{
    if(!blob||dressed.get(name)!==current)return asset(name)
-   current.url=URL.createObjectURL(blob)
-   return current.url
- }).catch(()=>{dressed.delete(name);return asset(name)})
+   const url=URL.createObjectURL(blob)
+   const ready=new Image()
+   ready.src=url
+   try{await ready.decode()}catch{
+     URL.revokeObjectURL(url)
+     throw Error('Ausrüstung nicht lesbar')
+   }
+   if(dressed.get(name)!==current){URL.revokeObjectURL(url);return asset(name)}
+   current.url=url
+   return url
+ }).catch(()=>{if(dressed.get(name)===current)dressed.delete(name);return asset(name)})
  dressed.set(name,current)
  return current.pending
 }
@@ -35,10 +43,17 @@ function dress(){
    if(!/^(steg|camp|boss2?|realm-b[1-4])$/.test(name))continue
    const url=outfitSrc(name)
    if(typeof url==='string')img.src=url
-   else url.then(src=>{if(img.isConnected)img.src=src})
+   else{
+     img.classList.add('loadingLook')
+     url.then(async src=>{
+       if(!img.isConnected)return
+       img.src=src
+       try{await img.decode()}catch{}finally{img.classList.remove('loadingLook')}
+     })
+   }
  }
 }
-const {gear,tasks,tiers,ranks,stats,newFight,intent,act,course}=api.combat
+const {gear,tasks,tiers,ranks,stats,newFight,intent,act,course,suggestKit}=api.combat
 const asset=name=>{
  const aliases={lauf:'realm-walk',kamin:'realm-abend',steg:'realm-steg'}
  return (aliases[name]||(/^realm-(b|g([0-9]|1[0-4])-)/.test(name)?name:'sturm-'+name))+'.webp'
@@ -57,7 +72,7 @@ const toggle=(action,options,selected)=>'<div class="sw">'+options.map((x,j)=>bu
 const st=(k,l,cl='')=>'<div class="subhead '+cl+'"><h2>'+k+'</h2>'+l+'</div>'
 const coin=x=>'<span class="goldtxt">'+icon(8,21)+x+' Gold</span>'
 const area=(task,l,t,w,h,alt)=>button(task,'','spot','aria-label="'+alt+'" style="left:'+l+'%;top:'+t+'%;width:'+w+'%;height:'+h+'%"')
-const art=(img,css,show)=>'<img class="artlayer '+css+(show?' visible':'')+'" src="'+asset(img)+'" alt="">'
+const art=(img,css,show)=>!show?'':'<img class="artlayer '+css+' visible" src="'+asset(img)+'" alt="">'
 const steps=(n,max)=>'<div class="progress" aria-label="'+n+' von '+max+'">'+Array.from({length:max},(_,i)=>'<i class="'+(i<n?'lit':'')+'"></i>').join('')+'</div>'
 function dialog(title,content,big=false){
  modal.className=big?'big':''
@@ -70,11 +85,11 @@ function toast(msg){
 }
 const notice=(pic,label,detail,cmd,caption)=>'<div class="ann">'+icon(pic,55)+'<div class="grow"><h3>'+label+'</h3><small>'+detail+'</small></div>'+button(cmd,caption)+'</div>'
 let state=api.read(),c=state.c
-let siteIndex=0,roomIndex=1,furniture=c.room.slice(),route=Math.min(2,Math.floor(state.miles/2)),dragon=Math.max(0,state.chosen)
+let siteIndex=0,roomIndex=Number(window.frameElement.dataset.room??1),furniture=c.room.slice(),route=Math.min(2,Math.floor(state.miles/2)),dragon=Math.max(0,state.chosen)
 function update(){
  state=api.read();c=state.c
  ids=state.kit.slice();lv=ids.map(k=>state.levels[k])
- if(autoRank)rank=recommended(sheet().score)
+ if(autoRank)rank=c.runs&&c.wins.includes(0)?c.wins.indexOf(0):recommended(sheet().score)
  if(state.chosen!==-1)dragon=state.chosen
 }
 function change(action,i,n){
@@ -86,7 +101,7 @@ function change(action,i,n){
 const buildings=[
  ['Leuchtturm',1,'Öllaterne','Sternenlinse',340,'Der goldene Lichtkegel trifft das Tor im Meer. Vor einer Überfahrt siehst du, welches Andenken an der nächsten Küste wartet.'],
  ['Werft',2,'Ruderboot','Drachenboot',280,'Am Steg entsteht eine überdachte Werft. Das neue Segelboot erreicht die Wrackbucht.'],
- ['Brücke',10,'Seilbrücke','Laternenbrücke',220,'Erledige an vier Tagen einer Woche je eine Quest für ein Sternbild und eine Schuppe.'],
+ ['Brücke',10,'Seilbrücke','Laternenbrücke',220,'Vier aktive Tage ergeben ein Sternbild. Für Schuppen zählt der höhere Stand aus Sternbildern und Reisegruppen.'],
  ['Schmiede',9,'Küstenhütte','Gezeitenschmiede',390,'Aus der Hütte wird eine offene Schmiede. Hier wechselst du zwischen drei vorbereiteten Ausrüstungen und vergleichst ihre Kampfwerte.']
 ]
 const crossings=[
@@ -207,20 +222,20 @@ function voyage(){
  '<div class="strip"><div><div class="tagline">'+dest[1]+' · '+x+' / 2</div><h2>'+dest[0]+'</h2><p>'+dest[3]+' <b>'+(showLoot?dest[2]:'Baue den Leuchtturm aus, um die Beute vorab zu sehen.')+'</b></p></div>'+
  (route===2?button('goto boss',c.runs?'Nerath herausfordern':'Trainieren','primary'):button('route '+(route+1),'Nächstes Ziel'))+'</div>'+
  st('Seemeilen <span class="tag">'+n+' / 6</span>',button('collection','Andenken','minor'))+
- '<p>Ab der Überfahrt bringt jede erledigte Tagesquest eine Seemeile. Auch nachgetragene Quests zählen. Du kannst dir mehrere Tage Zeit lassen.</p>'+steps(n,6)+
+ '<p>Ab der Überfahrt bringt jede erledigte Tagesquest eine Seemeile. Auch nachgetragene Quests zählen. Du kannst dir mehrere Tage Zeit lassen.</p>'+ (state.spare?'<small class="mint">'+state.spare+' weitere Meilen vorgemerkt</small>':'')+''+steps(n,6)+
  (n===6?button('land '+c.runs,'Reise abschließen'+(c.runs?'':' und Nerath freischalten'),'primary full mt'):
  !c.built[1]&&n>=2?button('ship','Weiterfahrt · Werft ausbauen','primary full mt'):button('quests','Zu den Tagesquests','primary full mt'))+
- selectedMail()+notice('star','Dein Himmel der Woche',c.built[2]?'An vier Tagen aktiv sein und eine Schuppe sammeln.':'Baue die Brücke aus, um Sterne zu sammeln.','week','Sterne ansehen')
+ selectedMail()+notice('star','Dein Himmel der Woche',c.built[2]?'An vier Tagen aktiv sein und ein Sternbild sammeln.':'Baue die Brücke aus, um Sterne zu sammeln.','week','Sterne ansehen')
 }
 function week(){
- if(!c.built[2])return dialog('Der Himmel der Woche','<p>Ab der Laternenbrücke zählt jeder Tag mit einer erledigten Quest. Sammle an vier Tagen innerhalb einer Woche einen Stern für eine Gezeitenschuppe.</p>'+button('bridge','Zur Brücke','primary full'))
+ if(!c.built[2])return dialog('Der Himmel der Woche','<p>Ab der Laternenbrücke zählt jeder Tag mit einer erledigten Quest. Sammle an vier Tagen innerhalb einer Woche einen Stern. Vier Sterne ergeben ein Sternbild.</p>'+button('bridge','Zur Brücke','primary full'))
  const weeks=new Set(state.days)
  const n=state.earned?4:Math.min(4,weeks.size),positions=[[42,99],[158,38],[258,111],[101,125],[42,99],[158,38],[258,111]],dots=positions.slice(0,4)
  let draw='<svg class="sky" viewBox="0 0 310 164" role="img" aria-label="Die Schwalbe, ein Sternbild aus vier Sternen">'
  draw+='<polyline points="'+dots.concat([dots[0]]).map(a=>a.join(',')).join(' ')+'" fill="none" stroke="#847bd6" opacity=".34" stroke-dasharray="3 4"/>'
  if(n>1)draw+='<polyline points="'+dots.concat(n>=4?[dots[0]]:[]).slice(0,n+1>4?5:n).map(a=>a.join(',')).join(' ')+'" fill="none" stroke="#c1bdf7" stroke-width="1.6"/>'
  draw+=dots.map(([x,y],j)=>'<path transform="translate('+x+' '+y+')" d="M0 -12 3 -3 11 0 3 3 0 12 -3 3 -11 0 -3 -3Z" fill="'+(j<n?'#fff5b9':'#5f5e98')+'"/>').join('')+'</svg>'
- dialog('Der Himmel der Woche',draw+'<div class="line mt"><h2>Die Schwalbe</h2><span class="tag">'+n+' / 4 Sterne</span></div><p>Jeder Tag mit mindestens einer Quest seit dem Brückenbau bringt einen Stern.</p><div class="days">'+['Mo','Di','Mi','Do','Fr','Sa','So'].map((day,i)=>'<span class="'+(weeks.has(i)?'mint':'')+'">'+day+(weeks.has(i)?' ✓':'')+'</span>').join('')+'</div><p>'+(state.earned?'Schuppe erhalten! Nächste Woche kannst du wieder eine verdienen.':'Noch '+(4-n)+' aktive Tage bis zur nächsten Schuppe.')+'</p>'+button('loot','Gezeitenrüstung','primary full'))
+ dialog('Der Himmel der Woche',draw+'<div class="line mt"><h2>Die Schwalbe</h2><span class="tag">'+n+' / 4 Sterne</span></div><p>Jeder Tag mit mindestens einer Quest seit dem Brückenbau bringt einen Stern.</p><div class="days">'+['Mo','Di','Mi','Do','Fr','Sa','So'].map((day,i)=>'<span class="'+(weeks.has(i)?'mint':'')+'">'+day+(weeks.has(i)?' ✓':'')+'</span>').join('')+'</div><p>'+(state.earned?'Sternbild erhalten! Nächste Woche beginnt ein neues.':'Noch '+(4-n)+' aktive Tage bis zum Sternbild.')+'</p>'+button('loot','Gezeitenrüstung','primary full'))
 }
 function collection(){
  const list=[]
@@ -283,7 +298,7 @@ function compareTiers(){
  dialog(g[0],'<p>Nur dieses Teil wechselt die Stufe. Die anderen zwei Teile und deine Questboni bleiben gleich. Die Tabelle zeigt deine Gesamtwerte.</p><table class="comparison"><thead><tr><th>Wirkung</th>'+sets.map((s,i)=>'<th>'+portrait(item,i+1,60)+'St. '+(i+1)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([k,v])=>'<tr><th>'+k+'</th>'+sets.map((s,i)=>'<td class="'+(state.levels[item]===i+1?'picked':'')+'">'+v(s)+'</td>').join('')+'</tr>').join('')+'</tbody></table><small>Die hervorgehobene Spalte zeigt deine gekaufte Stufe, falls vorhanden. Die Angaben zur offenen Flanke gelten nach dem Strudel.</small><div class="row mt">'+button('close','Zurück','grow')+button('goto boss','Kampf testen','primary grow')+'</div>')
 }
 function loot(){
- dialog('Die Gezeitenrüstung','<p>Schuppen · '+state.scales+' verfügbar. Besiege Nerath auf Brandung und sammle danach wöchentlich vier Sterne an der Brücke. Pro Stufe brauchst du eine Schuppe.</p>'+
+ dialog('Die Gezeitenrüstung','<p>Schuppen · '+state.scales+' verfügbar. Brandung bringt eine Schuppe. Zusätzlich zählt der höhere Stand aus Sternbildern und Dreiergruppen abgeschlossener Reisen. Bis zu acht Schuppen gibt es über Reisen. Ein Teil braucht eine Schuppe je Stufe.</p><p>Sternbilder · '+c.stars.length+' &nbsp; Reisen · '+Math.min(8,Math.floor(c.runs/3))+' / 8</p>'+
  '<div class="lootTable">'+[0,1,2].map(j=>'<div class="lootCol"><b>Stufe '+(j+1)+'</b>'+[15,16,17].map(i=>button('tide '+i+' '+(j+1),portrait(i,j+1,110),'minor','aria-label="'+gear[i][0]+'"')).join('')+'</div>').join('')+'</div>'+
  '<p>Tippe auf ein Teil, um in der Rüstkammer die nächste Stufe zu schmieden oder es zum Kampf anzulegen.</p>')
 }
@@ -310,11 +325,12 @@ function intro(){
  media('boss','Nerath steigt vor dem Wellenbrecher aus dem Ozean')+
  '<div class="cols mt"><div class="panel"><div class="line"><h2>Wähle die Gefahr</h2><span class="tag">'+d.hp+' LP</span></div>'+
  '<div class="sw mt">'+tiers.map((t,i)=>button('rank '+i,'<span>'+t.name+'<small>Stärke '+t.score+'</small></span>','',press(rank===i))).join('')+'</div>'+
- '<p class="mt">Bei der Hälfte seiner Lebenspunkte ruft Nerath eine Mondfinsternis herbei. Besiege ihn in <b>12 Zügen</b>, bevor die Flut den Steg verschlingt.</p>'+
+ '<p class="mt">Bei der Hälfte seiner Lebenspunkte ruft Nerath eine Mondfinsternis herbei. Besiege ihn in <b>12 Zügen</b>, bevor die Flut den Steg verschlingt.'+(rank===2?' Drei gelöste Strudel bringen beim dritten Konter <b>+'+7*s.score+' Schaden</b>.':'')+'</p>'+
  '<div class="row mt">'+icon(11,54)+'<div><small>'+(c.wins[rank]?'Bereits erhalten':c.runs?'Erster Sieg':'Erstsieg nach deiner ersten Seereise')+'</small><b class="gold">'+d.prize+'</b></div></div></div>'+
  '<div class="panel"><div class="line"><h2>Stärke '+s.score+' / 9</h2>'+button('goto schmiede','Ausrüstung','minor')+'</div>'+
  '<div class="row equips">'+ids.map((k,j)=>'<div>'+portrait(k,lv[j],69)+'<small>'+gear[k][0]+' · '+lv[j]+'</small></div>').join('')+'</div>'+
  '<p class="nudge">Empfohlen wird <b>'+tiers[rec].name+'</b>. Die Werte des gewählten Bosses bleiben fest. Ein besseres Schwert macht dich spürbar stärker.</p>'+
+ button('suggest','Set für '+tiers[rank].name+' empfehlen','full mt')+
  button('start',svg('boss')+(c.runs?'Nerath herausfordern':'Training ohne Beute'),'primary full mt')+'</div></div>'+bossLibrary()
 }
 function rules(){
@@ -325,6 +341,7 @@ function rules(){
  ['Sternhieb','Verbraucht drei Fokus und halbiert den Gegentreffer. Besonders stark in einer offenen Flanke.'],
  ['Heiltrank','Heilt 35 LP vor deinem Zug, höchstens einmal pro Runde. Die Sonnenkrone erhöht die Heilung.'],
  ['Strudel','Folge den Richtungen im Kopf vom Stern aus. Tippe das Zielfeld an. Bei Erfolg nimmst du keinen Schaden, konterst und erhältst einen Fokuspunkt. Danach ist die Flanke offen.'],
+ ['Runenbrecher','Nur auf Albtraum. Löse alle drei Strudel. Beim dritten Konter triffst du zusätzlich für 7 Schaden pro Punkt Ausrüstungsstärke.'],
  ['Mondfinsternis','Ab halben Boss-LP gelten Ost und West vertauscht. Blitz trifft durch die Rüstung. Eine Parade wirkt weiterhin.']
  ].map(([k,t])=>'<div><h3>'+k+'</h3><small>'+t+'</small></div>').join('')+'</div>'+button('close','Verstanden','full primary mt'))
 }
@@ -342,12 +359,13 @@ function board(f,a){
  if(!puzzle)puzzle=course(f.stage,f.d)
  const dirs={'-3':'Nord','-1':'West','3':'Süd','1':'Ost'}
  return '<div class="puzzle"><div><div class="kicker">Strudel · '+a.harm+' Schaden</div><h2>Wohin führt die Strömung?</h2><p>Starte beim Stern. Gehe im Kopf ein Feld pro Richtung und tippe nur das Ziel an.</p><div class="path">'+puzzle.steps.map(s=>'<b>'+dirs[s]+'</b>').join('<span>·</span>')+'</div>'+
+ (f.d===2&&f.combo===2?'<strong class="gold">Runenbrecher · +'+7*f.s.score+' bei Erfolg</strong>':'')+
  (puzzle.stage===2?'<strong class="gold">Gespiegelt! Tausche Ost und West. Nord und Süd bleiben gleich.</strong>':'<small>Nord ist oben. Bei Erfolg konterst du für '+f.s.counter+' Schaden.</small>')+
  '</div><div class="runeboard">'+Array.from({length:9},(_,i)=>button('solve '+i,i===4?icon('star',36):'','water','aria-label="Reihe '+(1+Math.floor(i/3))+', Feld '+(1+i%3)+'"')).join('')+'</div></div>'
 }
 function finishFight(f){
  const won=f.end==='won',death=f.end==='flood',t=tiers[f.d]
- return '<div class="strip result"><div><div class="tagline">'+(won?'Sieg · ':'Versuch beendet · ')+f.turn+' Züge · '+f.combo+' Runenkonter</div><h2>'+(won?'Die Flut weicht':death?'Der Steg versinkt':'Nerath behält die Küste')+'</h2><p>'+(won?f.reward:death?'Nutze die offene Flanke für einen Sternhieb oder die Sonnenaxt. Nach zwölf Zügen endet der Kampf.':f.scars?'Achte im violetten Sturm auf vertauschtes Ost und West. Auch der Startpunkt kann das Zielfeld sein.':'Pariere Brecher und spare Tränke, bis sie möglichst viel heilen. Ein Eisenhelm erhöht den Schaden deiner Parade.')+'</p></div><div class="row wrapline">'+(won?button('loot','Beute ansehen'):'')+button('endfight','Zur Auswahl')+button('start','Noch einmal','primary')+'</div></div>'
+ return '<div class="strip result"><div><div class="tagline">'+(won?'Sieg · ':'Versuch beendet · ')+f.turn+' Züge · '+f.combo+' Runenkonter</div><h2>'+(won?'Die Flut weicht':death?'Der Steg versinkt':'Nerath behält die Küste')+'</h2><p>'+(won?f.reward:death?'Nutze die offene Flanke für einen Sternhieb oder die Sonnenaxt. Nach zwölf Zügen endet der Kampf.':f.scars?'Achte im violetten Sturm auf vertauschtes Ost und West. Auch der Startpunkt kann das Zielfeld sein.':'Pariere Brecher und spare Tränke, bis sie möglichst viel heilen. Ein Eisenhelm erhöht den Schaden deiner Parade.')+'</p></div><div class="row wrapline">'+(won?button('loot','Beute ansehen'):button('suggest','Set empfehlen'))+button('endfight','Zur Auswahl')+button('start','Noch einmal','primary')+'</div></div>'
 }
 function arena(){
  const f=duel,d=tiers[f.d],a=f.end?null:intent(f)
@@ -464,6 +482,23 @@ document.addEventListener('click',async e=>{
   case 'slot':slot=i;inspect=inspectLevel=null;break
   case 'pick':inspect=i;inspectLevel=null;break
   case 'level':inspectLevel=i+1;break
+  case 'suggest':{
+    if(duel?.end)rank=duel.d
+    autoRank=false
+    const options=suggestKit(state.levels,state.perks,rank)
+    if(!options)return
+    const values=stats(options,options.map(k=>state.levels[k]),state.perks)
+    const active=options.join()===ids.join()
+    dialog('Set für '+tiers[rank].name,'<p>Aus deinen eigenen Teilen. Der Vergleich setzt gelöste Runen und Paraden gegen Brecher voraus.</p><div class="lines">'+options.map(k=>'<div class="row">'+portrait(k,state.levels[k],54)+gear[k][0]+' · Stufe '+state.levels[k]+'</div>').join('')+'</div>'+statsRow(values)+button('close',active?'Bereits angelegt':'Zurück','full mt'))
+    if(!active){
+     const apply=document.createElement('button')
+     apply.textContent='Als Kampfset anlegen'
+     apply.className='primary full mt'
+     apply.onclick=()=>{if(change('kit',options)){modal.close();render();toast('Kampfset angelegt')}}
+     modal.append(apply)
+    }
+    return
+  }
   case 'equip':{
    const set=ids.slice();set[slot]=i
    if(change('kit',set)){inspect=inspectLevel=null;toast(gear[i][0]+' angelegt')}
@@ -506,3 +541,4 @@ update()
 const initial=window.frameElement.dataset.start
 go(initial==='drachenpost'?(state.open?'reise':'lager'):initial)
 if(initial==='drachenpost')mail()
+if(initial==='werft'){siteIndex=1;go('lager')}
