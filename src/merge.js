@@ -32,6 +32,7 @@ function mergeProgress(base,local,remote){
  }
  const result=JSON.parse(JSON.stringify(remote))
  if(local.realm||remote.realm)result.realm=mergeRealm(base.realm,local.realm,remote.realm,pick,union)
+ if(local.coast||remote.coast)result.coast=mergeCoast(base.coast,local.coast,remote.coast,pick,union,mapping)
  const raised=(l,r)=>l.map((n,i)=>Math.max(n,r[i]))
  result.build=raised(local.build,remote.build)
  result.skills=raised(local.skills,remote.skills)
@@ -60,6 +61,7 @@ function mergeProgress(base,local,remote){
      for(let tier=2;tier<=v.forge[k];tier++)net-=forgeCost(k,tier)
    }
    if(v.realm)net+=realmBalance(v.realm)
+   if(v.coast)net+=coastBalance(v.coast)
    return {xp,net}
  }
  const rr=ledger(remote),ll=ledger(local)
@@ -84,10 +86,12 @@ function mergeProgress(base,local,remote){
        if(quest==='market'&&d.tradingMinutes)localDay.tradingMinutes=20
      }
    }
+   if(result.coast)repairCoast(result,remote.coast||blankCoast())
    const adjusted=ledger(result)
    result.money=passive+adjusted.net
    result.xp=remote.xp+adjusted.xp-rr.xp
  }
+ if(result.coast)repairCoast(result)
  result.money=Math.max(0,result.money)
  return {state:result,conflict}
 }

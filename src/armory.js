@@ -81,6 +81,7 @@ function gearAction(k,n){
 function wardrobe(){
  const k=outfit()[gearTab],t=outfits[k],has=ownedGrade(k),ready=gearTargets(k)
  return heading('Rüstkammer',b('go(6)',ic('LockKeyhole',16)+'Geheime Schätze','soft'))+
+ b("openCoast('schmiede')",ic('Swords')+'Kampfausrüstung · Stärke '+coastalStats().score+' / 9','soft full end')+
  '<div class="seg category">'+outfitNames.map((name,i)=>b('gearTab='+i+';previewItem=null;tryGrade=null;render()',name,'','aria-pressed="'+(gearTab===i)+'"')).join('')+'</div>'+
  '<div class="itemlist">'+many(5,j=>{
    const i=j+gearTab*5,n=ownedGrade(i)

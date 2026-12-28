@@ -202,3 +202,13 @@ main.journey{display:block;min-width:0;line-height:1.45}
 .volumes>span.lit{opacity:1;color:var(--mint);filter:none}
 .night .travelerScene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:-1;background:#141732}
 .night .battle .travelerScene{object-position:30% 50%}
+
+body.atSea{overflow:hidden}
+#coast{position:fixed;inset:0;display:block;width:100%;height:100%;border:0;background:#0d0e18;z-index:9999}
+#paths>.roads:first-child{margin-bottom:13px}
+#paths .coastways{margin-top:0}
+.journey .coastways{margin:16px 0}
+.coastways .gateway:first-child{background:linear-gradient(112deg,#183648,#191a29)}
+.coastways .gateway:nth-child(2){background:linear-gradient(112deg,#372246,#191a29)}
+.coastways img{object-fit:contain}
+@media(max-width:740px){#paths>.roads:first-child{margin-bottom:8px}}

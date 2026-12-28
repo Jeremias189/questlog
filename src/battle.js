@@ -87,6 +87,7 @@ function world(){
  <div class="scene pic-map" role="group" aria-label="Wähle ein Gebiet">${sparks(0,32)}
  ${mons.map((m,i)=>b(`intro(${i})`,`<span>${beatBoss(i)?icon('Check',14):icon('Swords',14)}${m.arena}</span>`,'pin',`style="--tone:${m.tint};left:${m.x}%;top:${m.y}%" aria-label="${m.arena} · ${m.name}"`)).join('')}
  ${b(`go(0)`,`<span>${icon('House',14)}Dein Lager</span>`,'pin cabin','style="--tone:#ffd074;left:52%;top:58%" aria-label="Dein Lager"')}</div>
+ ${coastLinks()}
  <section class="quick">${[
  ['setup()', 'book','Vorbereitung',activePerks().size+' / 4 Questboni'],
  ['intro(0,true)','fire','Bosslauf',badgeTotal('rush')?'Meistertitel errungen':'Vier Kämpfe am Stück'],
@@ -120,23 +121,24 @@ function intro(i,rush=false){
  <div class="line"><strong>${rush?'Vier Bosse · ein Leben':m.kind+' · '+m.arena}</strong>${coins(rush?(hasBadge('rush'+Number(hard))?0:350):beatBoss(i)?0:m.gold)}</div>
  <p>${rush?'Besiege alle vier Bosse nacheinander. Leben und Tränke bleiben zwischen den Kämpfen erhalten. Wähle nach jedem Sieg einen Segen. Der erste Lauf pro Stufe bringt 350 Bonusgold.':m.hint+' '+(beatBoss(i)?'Bereits besiegt. Einmalige Boni für Albtraum und makellose Siege sind möglich.':'Beim ersten Sieg erhältst du '+(i===0?'den Drachenteppich, ein Drachenei':'Möbel aus dem Set „'+decor[i+1][0]+'“')+' und ein Relikt.')}</p>
  <div class="seg mode">${['Normal','Albtraum'].map((name,k)=>b(`hard=${!!k};intro(${i},${rush})`,name,'',`aria-pressed="${hard===!!k}"`)).join('')}</div>
- <p>${hard?'Mehr Leben und Schaden für alle Bosse. Die Konter werden kniffliger.':'Der Boss wechselt bei halbem Leben in die zweite Phase.'} ${activePerks().size} von 4 Questboni aktiv.</p>
+ <p>${hard?'Mehr Leben und Schaden für alle Bosse. Die Konter werden kniffliger.':'Der Boss wechselt bei halbem Leben in die zweite Phase.'} ${activePerks().size} von 4 Questboni aktiv. Stärke ${coastalStats().score} / 9 · ${coastalStats().atk} Angriff · ${coastalStats().life} LP.</p>
  ${s.realm.relic>=0?'<div class="notice">'+relicImg(s.realm.relic,26)+relicNote(s.realm.relic)+'</div>':''}
  ${resume}${b(`startFight(${i},${rush})`,icon('Swords')+(rush?'Bosslauf starten':ongoing?'Neu beginnen':'Kämpfen'),'primary full end')}
  ${ongoing?'<small>Ein Neustart beendet den laufenden Kampf.</small>':''}`)
 }
 function startFight(i,rush=false,prior=null){
  quiz=null
- const m=mons[i],max=Math.ceil(m.hp*(hard?1.32:1)),perks=prior?.perks||[...activePerks()]
- const maxlife=prior?.maxlife||fullHP()
+ const gearStats=prior?.gearStats||coastalStats()
+ const m=mons[i],max=Math.ceil(m.hp*(hard?1.95:1.28)),perks=prior?.perks||[...activePerks()]
+ const maxlife=prior?.maxlife||gearStats.life
  const relic=prior?.relic??s.realm.relic,power=prior?.power??relics[relic]?.[4][s.realm.ranks[relic]]??0
- fight={i,relic,power,mirrored:false,max,hp:max,life:prior?.life??maxlife,maxlife,hard,rush,perks,turn:1,energy:perks.includes(0)?1:0,combo:0,clean:true,
-  damage:prior?.damage??(22+(perks.includes(2)?3:0)),pots:prior?.pots??(perks.includes(3)?2:1),over:false,note:'',locked:false,drinks:0,counters:0,missed:false}
+ fight={i,gearStats,relic,power,mirrored:false,max,hp:max,life:prior?.life??maxlife,maxlife,hard,rush,perks,turn:1,energy:gearStats.focus,combo:0,clean:true,
+  damage:prior?.damage??gearStats.atk,pots:prior?.pots??gearStats.pots,over:false,note:'',locked:false,drinks:0,counters:0,missed:false}
  travel('battle')
 }
 function intent(){
  const f=fight,m=mOf(),p=phase(),strong=f.turn%3===0,special=f.turn%3===1
- const hit=Math.round((special?m.heavy+4:strong?m.heavy:m.dmg)*(p===2?1.18:1)*(f.hard?1.24:1))-(f.relic===1?f.power:0)
+ const hit=Math.max(1,Math.round((special?m.heavy+4:strong?m.heavy:m.dmg)*(p===2?1.18:1)*(f.hard?1.48:1.08))-(f.relic===1?f.power:0)-f.gearStats.def)
  return {special,strong,hit,name:special?m.test:strong?m.move2:m.move}
 }
 function gauge(name,value,max,clr){
@@ -154,19 +156,19 @@ function arena(){
  <div class="line resources"><span>Fokus ${many(3,k=>`<i class="${k<f.energy?'charged':''}"></i>`)}</span><span>${f.combo>1?f.combo+' Konter in Folge':f.hard?'Albtraum':'Normal'}</span></div>
  <div class="actions">
  ${a.special?action('challenge()',art('runes',34),'Kontern','Prüfung starten','primary counter'):''}
- ${action(`resolveTurn('hit')`,art('sword',31),'Angriff',f.damage+' Schaden','soft')}
+ ${action(`resolveTurn('hit')`,art('sword',31),'Angriff',(f.damage+(a.strong?f.gearStats.open:0))+' Schaden','soft')}
  ${action(`resolveTurn('guard')`,icon('Heart',24),'Schutz',a.special?'Halber Schaden':'Block & Konter','soft')}
- ${action(`resolveTurn('spell')`,art('star',29),'Sternhieb',(58+(f.relic===2?f.power:0))+' Schaden','soft spell',f.energy<3)}
- ${action(`resolveTurn('heal')`,art('drop',27),'Trank · '+f.pots,'+40 LP','soft heal',!f.pots||f.life>=f.maxlife)}
+ ${action(`resolveTurn('spell')`,art('star',29),'Sternhieb',(11+f.gearStats.burst+(f.relic===2?f.power:0))+' Schaden','soft spell',f.energy<3)}
+ ${action(`resolveTurn('heal')`,art('drop',27),'Trank · '+f.pots,'+'+(f.gearStats.potion+5)+' LP','soft heal',!f.pots||f.life>=f.maxlife)}
  </div><div class="last" role="status">${last}</div></div></div>
  <div class="under">${b('battleHelp()',icon('Info',16)+'Kampfregeln','textbtn')} ${b('retreat()',icon('RotateCcw',15)+'Neu starten','textbtn')}</div>`
 }
 function battleHelp(){
  popup('So kämpfst du',`<div class="explainer">${[
  ['runes','Kontern','Bei einem Spezialangriff löst du eine Prüfung. Richtig gibt es mindestens 36 Schaden und 2 Fokus. Bei einem Fehler trifft dich der Angriff.'],
- ['sword','Angriff & Schutz','Dein Schwert gibt 1 Fokus. Schutz gibt ebenfalls 1 Fokus, blockt normale und schwere Treffer und wirft 8 Schaden zurück. Bei Spezialangriffen halbiert er nur den Schaden.'],
- ['star','Sternhieb','Bei 3 Fokus landest du einen sicheren Treffer für 58 Grundschaden. Der Gegner setzt diesen Zug aus.'],
- ['drop','Heiltrank','Ein Trank heilt 40 Leben, ohne deinen Zug zu verbrauchen. Alle Einzelkämpfe starten mit frischen Tränken.']
+ ['sword','Angriff & Schutz','Dein Schwert gibt 1 Fokus. Schutz gibt ebenfalls 1 Fokus, blockt normale und schwere Treffer und wirft 8 Schaden plus Rüstung zurück. Bei schweren Angriffen wirkt der Flankenbonus der Axt. Bei Spezialangriffen halbiert er nur den Schaden.'],
+ ['star','Sternhieb','Bei 3 Fokus landest du einen sicheren Treffer mit 11 Schaden zusätzlich zum Wert der Rüstkammer. Der Gegner setzt diesen Zug aus.'],
+ ['drop','Heiltrank','Ein Trank heilt 40 Leben plus Kronenbonus, ohne deinen Zug zu verbrauchen. Alle Einzelkämpfe starten mit frischen Tränken.']
  ].map(([pic,title,note])=>`<div class="flex">${art(pic,32)}<div><strong>${title}</strong><p>${note}</p></div></div>`).join('')}</div>${b('closePop()','Weiterkämpfen','primary full')}`)
 }
 function retreat(){popup('Neu starten?',`<p>${fight.rush?'Der Bosslauf beginnt wieder am Glutpass.':'Der aktuelle Kampf beginnt von vorn.'} Bereits verdientes Gold bleibt erhalten.</p><div class="pair">${b('closePop()','Zurück')}${b(`hard=fight.hard;startFight(${fight.rush?0:fight.i},${fight.rush})`,'Neu starten','primary')}</div>`)}
@@ -181,18 +183,18 @@ function resolveTurn(kind){
  let dealt=0,lost=a.hit,msg=''
  if(kind==='heal'){
   if(!f.pots||f.life===f.maxlife)return
-  f.drinks++;f.pots--;const healed=Math.min(f.maxlife-f.life,40);f.life+=healed
+  f.drinks++;f.pots--;const healed=Math.min(f.maxlife-f.life,f.gearStats.potion+5);f.life+=healed
   f.note=`Trank getrunken · +${healed} LP. Du bist weiter am Zug.`;render();return
  }
  if(kind==='spell'){
   if(f.energy!==3)return
-  dealt=58+(f.relic===2?f.power:0);f.energy=0;lost=0;msg='Sternhieb'
+  dealt=11+f.gearStats.burst+(f.relic===2?f.power:0);f.energy=0;lost=0;msg='Sternhieb'
  }else if(kind==='guard'){
-  lost=a.special?Math.ceil(a.hit/2):0;dealt=a.special?0:8;msg='Geschützt';f.energy++
- }else if(kind==='hit'){dealt=f.damage;msg='Angriff';f.energy++}
+  lost=a.special?Math.ceil(a.hit/2):0;dealt=a.special?0:8+f.gearStats.def;msg='Geschützt';f.energy++
+ }else if(kind==='hit'){dealt=f.damage+(a.strong?f.gearStats.open:0);msg='Angriff';f.energy++}
  else if(kind==='right'){
-  f.counters++;f.combo++;dealt=36+Math.min(3,f.combo-1)*6;lost=0;msg='Konter gelungen';f.energy+=2
-  if(f.relic===0&&f.life<f.maxlife){let heal=Math.min(f.power,f.maxlife-f.life);f.life+=heal;msg+=' · +'+heal+' LP'}
+  f.counters++;f.combo++;dealt=10+f.gearStats.counter+Math.min(3,f.combo-1)*6;lost=0;msg='Konter gelungen';f.energy+=2
+  if((f.gearStats.regen||f.relic===0)&&f.life<f.maxlife){let heal=Math.min(f.gearStats.regen+(f.relic===0?f.power:0),f.maxlife-f.life);f.life+=heal;msg+=' · +'+heal+' LP'}
  }else if(kind==='wrong'){
   msg='Konter verfehlt';f.combo=0
   if(f.relic===3&&!f.mirrored){f.mirrored=true;dealt=f.power;lost=0;msg='Spiegelmond aktiv'}

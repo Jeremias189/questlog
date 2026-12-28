@@ -101,6 +101,7 @@ function save(changed=true){
        if(!selected())view=day
      }
    }
+   coastAdvance(s,day)
    collectRewards(s)
    const payload=JSON.stringify(s)
    localStorage.setItem(key,payload);lastSave=payload;if(changed)localChange()
@@ -142,6 +143,8 @@ const groups=['Alle','Morgens','Tagsüber','Abends']
 @voyage.js
 @outfit.js
 @puzzle.js
+@coast.js
+@entry.js
 @merge.js
 @sync.js
 @transfer.js
@@ -159,6 +162,7 @@ $('main').className=tab>=4?'night journey':tab===3?'cavern':''
 $('main').innerHTML=tab===5?journey():tab===6?secrets():tab===4?wardrobe():tab===3?puzzleHub():'<section style="min-width:0">'+[quests,shop,stats][tab]()+'</section><aside>'+(tab===1?campSummary():(tab===0?wishCard():'')+bonus()+week())+(tab===0?notes():'')+'</aside>'
 paintCamps()
 paintTravel()
+refreshCoast()
 if(warning)toast('Speicher blockiert. Sichere deinen Spielstand in den Einstellungen.')
 }
 function go(i){
@@ -265,7 +269,7 @@ function removeTask(id){show('Quest entfernen?','<p>'+esc(task(id).title)+' vers
 
 function stats(){
 let ds=Object.values(s.days)
-return '<h2 class="section">Deine Statistik</h2><div class="card">'+[['Gesammelte XP',s.xp],['Bosssiege',sum(s.realm.wins)],['Trophäen',bossTotal()+' / 4'],['Makellose Siege',badgeTotal('clean')+' / 4'],['Lagerstufe',campLevel()+' / 10'],['Gelöste Tagesrätsel',ds.reduce((n,d)=>n+solved(d),0)],['Gold aus Rätseln',ds.reduce((n,d)=>n+puzzleGold(d),0)],['Erledigte Quests',ds.reduce((n,d)=>n+Object.keys(d.done).length,0)],['Gelesene Seiten',ds.reduce((n,d)=>n+d.pages,0)],['Trading-Minuten',ds.reduce((n,d)=>n+(d.tradingMinutes||0),0)],['Sporttage',ds.filter(d=>d.done.sport).length],['Geöffnete Truhen',ds.filter(d=>d.claimed).length]].map(([k,v])=>'<div class="flex between">'+k+'<b class="xp big">'+v+'</b></div>').join('')+'</div><h3 class="section">Letzte 7 Tage</h3>'+Array.from({length:7},(_,i)=>{let d=s.days[date(-i)],n=Object.keys(d?.done||{}).length;return '<div class="flex between section"><span>'+date(-i).split('-').reverse().join('.')+'</span><span class="muted">'+(d?.pages||0)+' Seiten · '+n+' Quests</span></div>'}).join('')
+return '<h2 class="section">Deine Statistik</h2><div class="card">'+[['Gesammelte XP',s.xp],['Siege in den Nachtlanden',sum(s.realm.wins)],['Revanchen',sum(s.coast.trials)+' / 4'],['Nerath · Siege nach Schwierigkeit',sum(s.coast.wins)+' / 3'],['Abgeschlossene Seereisen',s.coast.runs],['Sturmwacht',sum(s.coast.built)+' / 4'],['Trophäen',bossTotal()+' / 4'],['Makellose Siege',badgeTotal('clean')+' / 4'],['Lagerstufe',campLevel()+' / 10'],['Gelöste Tagesrätsel',ds.reduce((n,d)=>n+solved(d),0)],['Gold aus Rätseln',ds.reduce((n,d)=>n+puzzleGold(d),0)],['Erledigte Quests',ds.reduce((n,d)=>n+Object.keys(d.done).length,0)],['Gelesene Seiten',ds.reduce((n,d)=>n+d.pages,0)],['Trading-Minuten',ds.reduce((n,d)=>n+(d.tradingMinutes||0),0)],['Sporttage',ds.filter(d=>d.done.sport).length],['Geöffnete Truhen',ds.filter(d=>d.claimed).length]].map(([k,v])=>'<div class="flex between">'+k+'<b class="xp big">'+v+'</b></div>').join('')+'</div><h3 class="section">Letzte 7 Tage</h3>'+Array.from({length:7},(_,i)=>{let d=s.days[date(-i)],n=Object.keys(d?.done||{}).length;return '<div class="flex between section"><span>'+date(-i).split('-').reverse().join('.')+'</span><span class="muted">'+(d?.pages||0)+' Seiten · '+n+' Quests</span></div>'}).join('')
 }
 function settings(){
 show('Einstellungen','<label>Spielername<input id="player" maxlength="14" value="'+esc(s.name)+'"></label>'+btn("s.name=$('player').value.trim()||s.name;finish('Gespeichert')",'Speichern','primary wide')+'<div class="line"></div><h3>Spielstand</h3>'+syncControls()+'<div class="line"></div><h3>Sicherung</h3><p>Eine Sicherung enthält deinen Spielstand ohne Gerätecode. Beim Laden wird der verbundene Spielstand aktualisiert.</p><div class="stack">'+btn('backup()',ic('Download')+'Spielstand sichern')+btn("$('file').click()",ic('Upload')+'Spielstand laden')+'<input type="file" id="file" hidden accept=".json" onchange="restore(this)">'+(s.hide.length?btn("s.hide=[];finish('Wiederhergestellt')",'Entfernte Quests wiederherstellen'):'')+'</div><p>Eine Quest pro Tag hält deine Serie. Um Mitternacht beginnt ein neuer Tag. Du kannst die letzten drei Tage nachtragen. Tippe auf einen Questnamen für Details oder auf das Kästchen zum direkten Abschließen.</p>')
@@ -279,6 +283,7 @@ for(let d of Object.values(x.days)){if(d.notes&&!Array.isArray(d.notes)||!d.done
 }
 validateGame(x)
 validateRealm(x.realm)
+validateCoast(x)
 if(x.plan){
  if(!Array.isArray(x.plan.tasks)||x.plan.tasks.length!==starterPlan.tasks.length||typeof x.plan.checklist!=='string')throw Error()
  for(let key of ['morning','evening','special','daily','alternating','sports'])if(!Array.isArray(x.plan[key])||!x.plan[key].every(n=>typeof n==='string'))throw Error()
@@ -300,13 +305,14 @@ document.addEventListener('click',e=>{if(date()!==day){e.preventDefault();e.stop
 function refresh(){
 if(date()!==day){modal.close();closePop();tick();newDay();render();return}
 if(tab===5&&page==='home'&&skyMode===0&&shownSun!==sunUp())render()
-let old=Math.floor(s.money);tick();if(old!==Math.floor(s.money)){save();if(tab===1||tab===4)render();else $('cash').textContent=Math.floor(s.money)}
+let old=Math.floor(s.money);tick();if(old!==Math.floor(s.money)){save();if(tab===1||tab===4)render();else {$('cash').textContent=Math.floor(s.money);coastFrame?.contentWindow.refreshGold?.()}}
 }
 window.addEventListener('pagehide',()=>{tick();save()})
 document.addEventListener('visibilitychange',refresh)
 normalize();let before=Math.floor(s.money);tick();let earned=Math.floor(s.money)-before;newDay();render();if(earned>0)toast('Willkommen zurück! +'+earned+' Gold aus deinem Lager')
 setInterval(refresh,2000)
 setupSync();render();receiveTransfer()
+if(location.hash==='#sturmwacht')openCoast()
 </script></body></html>
 
 

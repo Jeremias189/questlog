@@ -52,3 +52,11 @@ Vom Lager öffnen die Waldhütte und der Steg zwei Wege. Am Steg führt die Kart
 Die Hütte erlaubt freie Kombinationen aus sechs Bereichen. Ein Zimmerstil ist eine Vorschau. Erst das Speichern übernimmt die verfügbaren Stücke. Die automatische Beleuchtung richtet sich nach der Ortszeit des Geräts. Ab 6 Uhr ist Tag, ab 19 Uhr Abend. Unter Freischaltungen lässt sich ein Wunsch an die Questliste heften. Die Rüstkammer prüft bei jedem Kauf den Besitz der vorigen Stufe, die Aufgabe und das verfügbare Gold. Bereits gekaufte Stufen bleiben erhalten.
 
 Die Daten der Erweiterung stehen im optionalen Feld `realm` der vorhandenen Sicherung. Ein fehlendes Feld erzeugt beim Laden die Grundausstattung. Die Queststatistik wertet auch frühere Tagesdaten aus. Belohnungen, Käufe und Einrichtung werden mit dem bestehenden Gerätecode abgeglichen. Der laufende Kampf bleibt beim Wechsel zwischen Spielansichten erhalten und endet beim Neuladen. Für ein Update die Seite auf allen verbundenen Geräten neu laden.
+
+## Die Sturmwacht
+
+Der Einstieg ist im Lager und am Steg verfügbar. Der Direktlink im bestehenden Spiel endet auf `#sturmwacht`. Ab 18 Gebäudestufen erscheint die Flaschenpost, ab 27 die Drachenpost und mit allen 36 Gebäudestufen öffnet sich die Insel. Die Fähigkeiten zählen separat. Die Waldhütte bleibt unabhängig vom Turmzimmer eingerichtet.
+
+Ab der Überfahrt zählen neu abgeschlossene Quests für den Seeweg. Die Werft wird ab der zweiten Meile benötigt. Zusätzliche Meilen bleiben erhalten. Am Fluttor schließt man nach sechs Meilen eine Reise ab. Ab der ersten abgeschlossenen Reise gibt es für den ersten Sieg je Schwierigkeitsgrad gegen Nerath Beute. Vorher ist Training möglich. Die Brücke zählt ab dem Bautag pro Kalenderwoche vier aktive Tage. Jede vollständige Woche liefert eine Gezeitenschuppe. Gezeitenteile brauchen eine Schuppe je Stufe und gehören zur Kampfausrüstung. Die Rüstkammer im Shop bestimmt weiterhin das Aussehen.
+
+`src/coast.js` verwaltet Kosten, Käufe, Aufgaben und das optionale Feld `coast` im bisherigen verschlüsselten Spielstand. `src/sturm/` enthält Darstellung, Kampf und Drachenpost. Der Build bündelt alles in der vorhandenen Spielseite. Nur die Bilder werden separat geladen. Das Kapitel verwendet die vorhandenen Geräteverbindungen und sendet keine eigenen Netzwerkabfragen für Spielstände.

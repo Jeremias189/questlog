@@ -24,6 +24,7 @@ const offlineHours=()=>24+6*s.build[4]
 function normalize(){
  updateQuestPlan()
  s.realm??=blankRealm()
+ if(typeof blankCoast==="function")s.coast??=blankCoast()
  while(s.build.length<6)s.build.push(0)
  s.skills??=[0,0,0,0,0]
  s.forge??=Array(15).fill(1)
