@@ -1,5 +1,9 @@
 // Merge actions against the last acknowledged save, never by adding two balances.
 function mergeProgress(base,local,remote){
+ // Fill only missing fields, keeping the three input snapshots untouched.
+ base=completeInventory({...base})
+ local=completeInventory({...local})
+ remote=completeInventory({...remote})
  const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
  function pick(b,l,r){return eq(l,b)?r:eq(r,b)?l:r}
  const keys=(...objects)=>[...new Set(objects.flatMap(o=>Object.keys(o||{})))]

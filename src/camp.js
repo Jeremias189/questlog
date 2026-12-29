@@ -25,11 +25,16 @@ function normalize(){
  updateQuestPlan()
  s.realm??=blankRealm()
  if(typeof blankCoast==="function")s.coast??=blankCoast()
- while(s.build.length<6)s.build.push(0)
- s.skills??=[0,0,0,0,0]
- s.forge??=Array(15).fill(1)
- s.owned??=[0,5,10]
- s.worn??=[0,5,10]
+ completeInventory(s)
+}
+// Backup imports, older tabs and the sync baseline may predate the shop.
+function completeInventory(v){
+ if(v.build.length===3)v.build=[...v.build,0,0,0]
+ v.skills??=[0,0,0,0,0]
+ v.forge??=Array(15).fill(1)
+ v.owned??=[0,5,10]
+ v.worn??=[0,5,10]
+ return v
 }
 function validateGame(x){
  const ints=a=>Array.isArray(a)&&a.every(n=>Number.isSafeInteger(n)&&n>=0)

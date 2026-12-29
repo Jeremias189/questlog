@@ -6,6 +6,10 @@ Tagesquests, drei Rätselspiele, ein ausbaubares Lager und ein Shop. Die neutral
 
 ## Spielen
 
+Das Lager am See ist der Startbildschirm. Tippe auf **Ausbau**, **Waldhütte** oder **Steg**, auf das Feuer für den Stufenvergleich oder auf die Figur für den Shop. Unter dem Lager stehen die ersten drei offenen Tagesquests, die Truhe und dein nächstes Ziel. **Quests** öffnet die vollständige Liste mit dem heutigen Tag und den drei Nachtragstagen.
+
+Nach dem Update Questlog auf allen verbundenen Geräten einmal neu laden. Die bisherige Adresse, der Geräteschlüssel und der Speicherort bleiben gleich. Alte Versionen können den Abgleich bei einem Kauf mit Reiseschuppen pausieren. Die neue Fassung führt die zwischenzeitlichen Änderungen beim nächsten Abgleich zusammen.
+
 Das Spiel merkt sich den Fortschritt im Browser. Bei eingerichteter Synchronisation erscheint unter **Einstellungen** der Status **Synchronisiert**. Auf dem ersten Gerät unter **Geräte verbinden** den Code anzeigen und auf dem zweiten Gerät dort eingeben. Die Eingabe ersetzt den dort aktiven Spielstand nach Bestätigung. Wer den Code kennt, kann das Spiel lesen und verändern. Den Code privat aufbewahren. Geräte mit voneinander getrennten Browserprofilen werden einzeln verbunden.
 
 Für den Umzug aus der alten Vorschau dort **Einstellungen → Zum neuen Spiel wechseln** wählen und die Übernahme im neuen Tab bestätigen. Dabei wird der Spielstand direkt zwischen den Tabs übertragen. Der alte Gerätecode bleibt in der Vorschau. Die GitHub-Version hat ihren eigenen Code.
@@ -47,7 +51,7 @@ Die Anwendung prüft im Vordergrund alle zehn Sekunden und beim Zurückkehren au
 
 ## Die Nachtlande
 
-Vom Lager öffnen die Waldhütte und der Steg zwei Wege. Am Steg führt die Karte neben dem Boot zu den vier Bossen und in die Reliktschmiede. In der Mitte der Weltkarte führt „Dein Lager“ wieder zu den Tagesquests. Der bisherige Ausbau des Vorratshauses gilt für den Steg mit. Alle Gebäude sind weiterhin für Gold ausbaubar.
+Vom Lager öffnen die Waldhütte und der Steg zwei Wege. Am Steg führt die Karte neben dem Boot zu den vier Bossen und in die Reliktschmiede. In der Mitte der Weltkarte führt „Dein Lager“ zurück zum See. Der bisherige Ausbau des Vorratshauses gilt für den Steg mit. Alle Gebäude sind weiterhin für Gold ausbaubar.
 
 Die Hütte erlaubt freie Kombinationen aus sechs Bereichen. Ein Zimmerstil ist eine Vorschau. Erst das Speichern übernimmt die verfügbaren Stücke. Die automatische Beleuchtung richtet sich nach der Ortszeit des Geräts. Ab 6 Uhr ist Tag, ab 19 Uhr Abend. Unter Freischaltungen lässt sich ein Wunsch an die Questliste heften. Die Rüstkammer prüft bei jedem Kauf den Besitz der vorigen Stufe, die Aufgabe und das verfügbare Gold. Bereits gekaufte Stufen bleiben erhalten.
 
@@ -57,6 +61,14 @@ Die Daten der Erweiterung stehen im optionalen Feld `realm` der vorhandenen Sich
 
 Der Einstieg ist im Lager und am Steg verfügbar. Der Direktlink im bestehenden Spiel endet auf `#sturmwacht`. Ab 18 Gebäudestufen erscheint die Flaschenpost, ab 27 die Drachenpost und mit allen 36 Gebäudestufen öffnet sich die Insel. Die Fähigkeiten zählen separat. Die Waldhütte bleibt unabhängig vom Turmzimmer eingerichtet.
 
-Ab der Überfahrt zählen neu abgeschlossene Quests für den Seeweg. Die Werft wird ab der zweiten Meile benötigt. Zusätzliche Meilen bleiben erhalten. Am Fluttor schließt man nach sechs Meilen eine Reise ab. Ab der ersten abgeschlossenen Reise gibt es für den ersten Sieg je Schwierigkeitsgrad gegen Nerath Beute. Vorher ist Training möglich. Die Brücke zählt ab dem Bautag pro Kalenderwoche vier aktive Tage. Jede vollständige Woche liefert eine Gezeitenschuppe. Gezeitenteile brauchen eine Schuppe je Stufe und gehören zur Kampfausrüstung. Die Rüstkammer im Shop bestimmt weiterhin das Aussehen.
+Ab der Überfahrt zählen neu abgeschlossene Quests für den Seeweg. Die Werft wird ab der zweiten Meile benötigt. Zusätzliche Meilen bleiben erhalten. Am Fluttor schließt man nach sechs Meilen eine Reise ab. Ab der ersten abgeschlossenen Reise gibt es für den ersten Sieg je Schwierigkeitsgrad gegen Nerath Beute. Vorher ist Training möglich. Die Brücke zählt ab dem Bautag Wochen mit mindestens vier aktiven Tagen. Für die Schuppen zählt der höhere der beiden Werte aus vollständigen Wochen und Dreiergruppen abgeschlossener Reisen. Der Reiseweg liefert höchstens acht Schuppen. Der erste Sieg auf Brandung bringt eine weitere. Gezeitenteile brauchen eine Schuppe je Stufe und gehören zur Kampfausrüstung. Die Rüstkammer im Shop bestimmt weiterhin das Aussehen.
 
 `src/coast.js` verwaltet Kosten, Käufe, Aufgaben und das optionale Feld `coast` im bisherigen verschlüsselten Spielstand. `src/sturm/` enthält Darstellung, Kampf und Drachenpost. Der Build bündelt alles in der vorhandenen Spielseite. Nur die Bilder werden separat geladen. Das Kapitel verwendet die vorhandenen Geräteverbindungen und sendet keine eigenen Netzwerkabfragen für Spielstände.
+
+## Gold und Kämpfe
+
+Das Lager bringt zwei Gold pro Stunde. Die ersten 16 Levelaufstiege bringen je ein weiteres Gold in acht Stunden. In derselben Zeit steuern Feuer, Hütte, Turm und Mine je Ausbaustufe 1, 3, 6 und 9 Gold bei. Der neue Satz gilt ab dem ersten Start auch für die noch nicht gutgeschriebene Zeit. Bereits gespeichertes Gold bleibt erhalten.
+
+In den Nachtlanden bringt wiederholtes Blocken keinen weiteren Fokus. Gegen Nerath auf Albtraum gibt es beim dritten gelungenen Strudelkonter sieben zusätzliche Schadenspunkte pro Stärkepunkt. Der freiwillige Set-Tipp vergleicht ausschließlich bereits vorhandene Ausrüstung und ändert die Kleidung im Lager nicht.
+
+Die [Testanleitung](qa/README.md) beschreibt den Jahrestest, die isolierten Browserprüfungen und den Wechsel von der vorherigen Version.

@@ -1439,11 +1439,16 @@ function normalize(){
  updateQuestPlan()
  s.realm??=blankRealm()
  if(typeof blankCoast==="function")s.coast??=blankCoast()
- while(s.build.length<6)s.build.push(0)
- s.skills??=[0,0,0,0,0]
- s.forge??=Array(15).fill(1)
- s.owned??=[0,5,10]
- s.worn??=[0,5,10]
+ completeInventory(s)
+}
+// Backup imports, older tabs and the sync baseline may predate the shop.
+function completeInventory(v){
+ if(v.build.length===3)v.build=[...v.build,0,0,0]
+ v.skills??=[0,0,0,0,0]
+ v.forge??=Array(15).fill(1)
+ v.owned??=[0,5,10]
+ v.worn??=[0,5,10]
+ return v
 }
 function validateGame(x){
  const ints=a=>Array.isArray(a)&&a.every(n=>Number.isSafeInteger(n)&&n>=0)
@@ -2938,6 +2943,10 @@ window.addEventListener('hashchange',()=>{
 
 // Merge actions against the last acknowledged save, never by adding two balances.
 function mergeProgress(base,local,remote){
+ // Fill only missing fields, keeping the three input snapshots untouched.
+ base=completeInventory({...base})
+ local=completeInventory({...local})
+ remote=completeInventory({...remote})
  const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
  function pick(b,l,r){return eq(l,b)?r:eq(r,b)?l:r}
  const keys=(...objects)=>[...new Set(objects.flatMap(o=>Object.keys(o||{})))]

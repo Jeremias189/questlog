@@ -1,6 +1,6 @@
 # Questlog im Jahrestest
 
-Die Testfassung liegt auf dem Zweig `qa/lagerwelt-365`. Vergleichsstand ist `b069a167ba825b934028050e5d030df86965f343`. Alle folgenden Befehle laufen vom Projektverzeichnis aus. Die Skripte laden ausschließlich synthetische Spielstände. Der Server mit einer produktiven Datenbank wird dafür nie benötigt.
+Die ursprüngliche Testfassung liegt auf dem Zweig `qa/lagerwelt-365`. Vergleichsstand ist `b069a167ba825b934028050e5d030df86965f343`. Alle folgenden Befehle laufen vom Projektverzeichnis aus. Die Skripte laden ausschließlich synthetische Spielstände. Der Server mit einer produktiven Datenbank wird dafür nie benötigt.
 
 ## Simulation
 
@@ -46,6 +46,8 @@ WEBKIT=1 node qa/screens.cjs docs test/output/webkit all
 node qa/art.cjs test/output
 node qa/journeys.cjs test/output/before/docs
 WEBKIT=1 node qa/journeys.cjs test/output/before/docs
+node qa/upgrade.cjs
+WEBKIT=1 node qa/upgrade.cjs
 node qa/preview.mjs
 ```
 
@@ -67,3 +69,6 @@ Im Profil Gelegentlich steigt die Zahl der Figuren mit Albtraum-Sieg bei angenom
 ## Wechsel zwischen Spielversionen
 
 Mit dem optionalen Pfad zur Basisversion in `qa/journeys.cjs` startet ein Testgerät mit dem bisherigen Spiel. Ein zweites lädt dasselbe künstliche Konto im Testzweig und gibt eine Schuppe aus drei Reisen aus. Das erste Gerät erledigt eine weitere Quest. Die alte Prüfung erkennt diese Quelle für Schuppen noch nicht an und pausiert den Abgleich. Nach Neuladen mit der aktuellen Version müssen auf beiden Geräten der Kauf und beide Quests erhalten bleiben. Das gelang in Chromium und Linux-WebKit. Für einen späteren Versionswechsel beide Geräte aktualisieren. Eine dauerhaft geöffnete Altversion kann neue Käufe nicht verarbeiten.
+
+
+Der zusätzliche Test `qa/upgrade.cjs` benötigt den Git-Stand b069a16. Er lädt die alte und neue Spielseite nacheinander unter demselben lokalen Testpfad. Je ein künstlicher Spielstand vor der 18., 27. und 36. Gebäudestufe wird vollständig verglichen. Anschließend prüft das Skript Ausbaukosten, Zugang zur Sturmwacht, Nachträge, bereits geöffnete Truhen und den nächsten Neustart. Alle HTTP-Anfragen bleiben abgefangen.

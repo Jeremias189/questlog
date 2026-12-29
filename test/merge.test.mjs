@@ -79,3 +79,27 @@ test('two simultaneous undos cannot drop an opened chest below its quest count',
  assert.equal(m.money,270)
  assert.equal(m.xp,190)
 })
+
+test('older three-building devices keep quests and newer equipment in either merge order',()=>{
+ const legacy=initial()
+ legacy.build=[1,0,1]
+ for(const key of ['owned','worn','forge','skills'])delete legacy[key]
+ const old=structuredClone(legacy),upgraded=initial()
+ Object.assign(old.days.today,{done:{read:40},pages:20})
+ old.money+=20;old.xp+=40
+ upgraded.build=[1,0,1,0,0,0]
+ upgraded.owned.push(1);upgraded.worn[0]=1;upgraded.money-=65
+ const originals=structuredClone([legacy,old,upgraded])
+ for(const [a,b] of [[upgraded,old],[old,upgraded]]){
+   const {state:m,conflict}=fn(legacy,a,b)
+   assert.equal(conflict,false)
+   assert.deepEqual(m.build,upgraded.build)
+   assert.deepEqual(m.skills,[0,0,0,0,0])
+   assert.deepEqual(m.worn,[1,5,10])
+   assert.equal(m.forge.length,15)
+   assert.equal(m.days.today.pages,20)
+   assert.equal(m.xp,40)
+   assert.equal(m.money,55)
+ }
+ assert.deepEqual([legacy,old,upgraded],originals)
+})
