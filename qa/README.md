@@ -44,8 +44,8 @@ node qa/screens.cjs test/output/before/docs test/output/vorher all
 node qa/screens.cjs docs test/output/nachher all
 WEBKIT=1 node qa/screens.cjs docs test/output/webkit all
 node qa/art.cjs test/output
-node qa/journeys.cjs
-WEBKIT=1 node qa/journeys.cjs
+node qa/journeys.cjs test/output/before/docs
+WEBKIT=1 node qa/journeys.cjs test/output/before/docs
 node qa/preview.mjs
 ```
 
@@ -62,3 +62,8 @@ Die optionale statische Vorschau liegt unter `test/output/demo/questlog-qa365.ht
 Der erste Vorschlag bewertete fehlerfreie Runenfolgen. Der aktualisierte Vergleich prüft bei beiden Angriffsreihenfolgen auch jeweils einen Fehler beim ersten, zweiten oder dritten Strudel. Ein perfekter Verlauf zählt vierfach, die drei Fehlerfälle zählen je einfach. Die echte Ausrüstung wechselt ausschließlich nach Bestätigung. Der Tipp ist eine Entscheidungshilfe für eine feste Taktik.
 
 Im Profil Gelegentlich steigt die Zahl der Figuren mit Albtraum-Sieg bei angenommenem Vorschlag von 155 in der [ersten Testfassung](https://github.com/Jeremias189/questlog/blob/328a6437c336350ff046a9cfc429bfc57fc82d8e/qa/empfehlung.json) auf 185 von 800. Ohne Tipp sind es 163, auf dem schnelleren Hauptzweig 318. Hintergrund sind unter anderem 995 statt 4.228 Versuche ohne Tipp im simulierten Jahr. Alle anderen Profile erreichen mit Tipp weiterhin 800 von 800 Jahressiegen. Persönliche Ergebnisse können abweichen. Die Wirksamkeit bei seltenem Spiel und die hohe Erfolgsquote bei häufigen Besuchen bleiben vor der Freigabe zu prüfen.
+
+
+## Wechsel zwischen Spielversionen
+
+Mit dem optionalen Pfad zur Basisversion in `qa/journeys.cjs` startet ein Testgerät mit dem bisherigen Spiel. Ein zweites lädt dasselbe künstliche Konto im Testzweig und gibt eine Schuppe aus drei Reisen aus. Das erste Gerät erledigt eine weitere Quest. Die alte Prüfung erkennt diese Quelle für Schuppen noch nicht an und pausiert den Abgleich. Nach Neuladen mit der aktuellen Version müssen auf beiden Geräten der Kauf und beide Quests erhalten bleiben. Das gelang in Chromium und Linux-WebKit. Für einen späteren Versionswechsel beide Geräte aktualisieren. Eine dauerhaft geöffnete Altversion kann neue Käufe nicht verarbeiten.

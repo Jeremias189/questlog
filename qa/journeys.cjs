@@ -16,7 +16,7 @@ const path=require('node:path')
  const errors=[]
  const start='2027-03-27T22:59:55Z'
  let paused=false,merges=0
- async function device(width,sync=true){
+ async function device(width,sync=true,files={dir:"docs"}){
    const context=await b.newContext({viewport:{width,height:900},timezoneId:'Europe/Berlin',isMobile:true,hasTouch:true,locale:'de-DE',serviceWorkers:'block'})
    const p=await context.newPage()
    p.setDefaultTimeout(7500)
@@ -33,7 +33,7 @@ const path=require('node:path')
        return r.fulfill({status:response.status,contentType:'application/json',body:await response.text()})
      }
      if(!/^\/[\w.-]*$/.test(u.pathname))return r.abort()
-     return r.fulfill({path:path.resolve('docs',u.pathname.slice(1)||'index.html')})
+     return r.fulfill({path:path.resolve(files.dir,u.pathname.slice(1)||'index.html')})
    })
    await p.clock.setFixedTime(new Date(start))
    await p.goto(origin)
@@ -89,6 +89,34 @@ const path=require('node:path')
   await sync(a)
   await a.context().close();await z.context().close()
   console.log('midnight and DST OK')
+  if(process.argv[2]){
+    // A cached pre-voyage client cannot validate a purchase made from
+    // voyage credit alone. Neither local edits nor the new purchase may be lost.
+    const files={dir:process.argv[2]}
+    const older=await device(390,true,files),next=await device(820)
+    await older.evaluate(()=>{s.build.fill(6);s.money=1000;s.coast.built[1]=1;s.coast.runs=3;toggle('read')})
+    await sync(older)
+    await next.evaluate(async code=>{showDevices();$('joinCode').value=code;await joinDevice()},await older.evaluate(()=>link.secret))
+    assert(await next.evaluate(()=>done('read')&&s.coast.runs===3&&scales(s.coast)===1))
+    assert(await next.evaluate(()=>{
+      if(!coastAction(s,day,'tide',0,1))return false
+      save();return true
+    }))
+    await sync(next)
+    const revision=await next.evaluate(()=>link.rev)
+    await older.evaluate(async()=>{toggle('study');await syncNow()})
+    assert(await older.evaluate(rev=>!syncGood&&!warning&&link.rev<rev&&done('study')&&s.coast.tide[0]===0,revision))
+    assert(await next.evaluate(()=>s.coast.tide[0]===1&&!done('study')))
+    files.dir='docs'
+    await older.reload()
+    await older.waitForFunction(()=>syncGood&&!syncBusy&&s.coast.tide[0]===1)
+    await sync(next)
+    for(const device of [older,next]){
+      assert(await device.evaluate(()=>done('read')&&done('study')&&s.coast.tide[0]===1&&scales(s.coast)===0&&!warning))
+      await device.context().close()
+    }
+    console.log('legacy sync pauses safely, upgrade reconciles local quest and voyage purchase OK')
+  }
   const g=await device(390,false)
   await g.evaluate(()=>{s.money=1000;save();go(1);buy(0,0)})
   assert(await g.evaluate(()=>s.money===960&&s.build[0]===1))
