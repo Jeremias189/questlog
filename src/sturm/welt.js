@@ -489,7 +489,7 @@ document.addEventListener('click',async e=>{
     if(!options)return
     const values=stats(options,options.map(k=>state.levels[k]),state.perks)
     const active=options.join()===ids.join()
-    dialog('Set für '+tiers[rank].name,'<p>Aus deinen eigenen Teilen. Der Vergleich setzt gelöste Runen und Paraden gegen Brecher voraus.</p><div class="lines">'+options.map(k=>'<div class="row">'+portrait(k,state.levels[k],54)+gear[k][0]+' · Stufe '+state.levels[k]+'</div>').join('')+'</div>'+statsRow(values)+button('close',active?'Bereits angelegt':'Zurück','full mt'))
+    dialog('Set für '+tiers[rank].name,'<p>Nur Teile aus deinem Besitz. Der Vergleich berücksichtigt fehlerfreie Kämpfe und je einen verpassten Strudel. Bei Brechern rechnet er mit einer Parade.</p><div class="lines">'+options.map(k=>'<div class="row">'+portrait(k,state.levels[k],54)+gear[k][0]+' · Stufe '+state.levels[k]+'</div>').join('')+'</div>'+statsRow(values)+button('close',active?'Bereits angelegt':'Zurück','full mt'))
     if(!active){
      const apply=document.createElement('button')
      apply.textContent='Als Kampfset anlegen'

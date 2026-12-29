@@ -228,3 +228,20 @@ test('all four rematches have legal solutions with reproducible choices',()=>{
    assert(t.won&&!t.failed)
  }
 })
+
+test('Sturm recommendation handles a missed whirlpool with tier-two gear and daily bonuses',()=>{
+ const {suggestKit,stats,act,intent,newFight}=new Function(load('sturm/duell')+';return {suggestKit,stats,act,intent,newFight}')()
+ const levels=Array(15).fill(2),perks=[true,true,true,true]
+ const ids=suggestKit(levels,perks,1)
+ for(const skip of [0,1,2,3]){
+   const f=newFight(stats(ids,ids.map(k=>levels[k]),perks),1,()=>.1)
+   let n=0
+   while(!f.end){
+     const a=intent(f)
+     if(f.life<=f.s.life-35&&f.pots)act(f,'potion')
+     if(a.k==='rune')assert(act(f,++n===skip?'wrong':'right'))
+     else assert(act(f,a.k==='slam'?'guard':f.focus===3?'spell':'strike'))
+   }
+   assert.equal(f.end,'won')
+ }
+})

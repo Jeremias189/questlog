@@ -124,14 +124,18 @@ function suggestKit(levels,perks,rank){
  for(const cloak of picks[0])for(const helm of picks[1])for(const arm of picks[2]){
    const ids=[cloak,helm,arm],s=stats(ids,ids.map(k=>levels[k]),perks)
    let weight=0
-   for(const r of [.1,.9]){
+   // Compare a perfect run and a miss at each of the three whirlpools.
+   // The perfect case outweighs the three individual misses together.
+   for(const r of [.1,.9])for(const miss of [0,1,2,3]){
+     let whirlpool=0
      const f=newFight(s,rank,()=>r)
      while(!f.end){
        const a=intent(f)
        if(f.life<=s.life-35&&f.pots)act(f,'potion')
-       act(f,a.k==='rune'?'right':a.k==='slam'?'guard':f.focus===3?'spell':'strike')
+       if(a.k==='rune')act(f,++whirlpool===miss?'wrong':'right')
+       else act(f,a.k==='slam'?'guard':f.focus===3?'spell':'strike')
      }
-     weight+=f.end==='won'?1000+(12-f.turn)*15+f.life+f.pots*15:-f.hp
+     weight+=(miss===0?4:1)*(f.end==='won'?1000+(12-f.turn)*15+f.life+f.pots*15:-f.hp)
    }
    if(weight>high){high=weight;best=ids}
  }

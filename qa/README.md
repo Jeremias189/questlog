@@ -56,3 +56,9 @@ Die optionale statische Vorschau liegt unter `test/output/demo/questlog-qa365.ht
 ## Vergleich der Startansicht
 
 `node qa/load.cjs test/output/before/docs test/output/load.json` wechselt die Reihenfolge von Basis und Testzweig ab und öffnet für jede Messung ein neues Chromium-Profil mit 390 × 844 CSS-Pixeln. Nach je einem Aufwärmlauf folgen zehn Messungen. Die Zeit endet mit der ersten fertig gezeichneten Lagerszene. Die Bytezahl summiert lokale Dateien ohne Transportkompression. Eine Mobilfunkverbindung und die tatsächliche Renderzeit eines iPhones sind damit nicht gemessen.
+
+## Gegenprüfung der Set-Empfehlung am 29.12.2026
+
+Der erste Vorschlag bewertete fehlerfreie Runenfolgen. Der aktualisierte Vergleich prüft bei beiden Angriffsreihenfolgen auch jeweils einen Fehler beim ersten, zweiten oder dritten Strudel. Ein perfekter Verlauf zählt vierfach, die drei Fehlerfälle zählen je einfach. Die echte Ausrüstung wechselt ausschließlich nach Bestätigung. Der Tipp ist eine Entscheidungshilfe für eine feste Taktik.
+
+Im Profil Gelegentlich steigt die Zahl der Figuren mit Albtraum-Sieg bei angenommenem Vorschlag von 155 in der [ersten Testfassung](https://github.com/Jeremias189/questlog/blob/328a6437c336350ff046a9cfc429bfc57fc82d8e/qa/empfehlung.json) auf 185 von 800. Ohne Tipp sind es 163, auf dem schnelleren Hauptzweig 318. Hintergrund sind unter anderem 995 statt 4.228 Versuche ohne Tipp im simulierten Jahr. Alle anderen Profile erreichen mit Tipp weiterhin 800 von 800 Jahressiegen. Persönliche Ergebnisse können abweichen. Die Wirksamkeit bei seltenem Spiel und die hohe Erfolgsquote bei häufigen Besuchen bleiben vor der Freigabe zu prüfen.
