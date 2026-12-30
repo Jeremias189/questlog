@@ -6,8 +6,15 @@ for(const part of ['style.css','lake.js','lake.css','night.css','adventure.css',
 // Ship the chapter with index.html so a cached script cannot target a newer save.
 const panel=name=>fs.readFileSync('src/sturm/'+name,'utf8')
 const fonts='@embeddedFonts'
+const shared=txt=>txt.replace(/@panorama\.(css|js)/g,(_,ext)=>panel('panorama.'+ext))
+// Keep the comparison page independent of the save, game engine and network API.
+const gallery=shared(panel('gallery.html')
+  .replace(fonts,()=>html.split('\n').find(line=>line.startsWith('@font-face{')))
+  .replace('@theme',()=>panel('welt.css').split('@panorama.css')[0]))
+new Function(gallery.split('<script>')[1].split('</script>')[0])
 const chapter=panel('shell.html')
-  .replace('@welt.css',()=>fonts+'\n'+panel('welt.css'))
+  .replace('@welt.css',()=>fonts+'\n'+shared(panel('welt.css')))
+  .replace('@panorama.js',()=>panel('panorama.js'))
   .replace(/@(revanche|post|welt)\.js/g,(_,name)=>panel(name+'.js'))
 new Function(chapter.split('<script>')[1].split('</script>')[0])
 const entry=panel('entry.js').replace('@duell.js',()=>panel('duell.js'))
@@ -22,3 +29,4 @@ const endpoint=base?JSON.stringify(base+'/api/save'):`(location.origin===${JSON.
 html=html.replace("'@syncEndpoint'",()=>endpoint)
 new Function(html.split('<script>')[1].split('</script>')[0])
 fs.writeFileSync('docs/index.html',html)
+fs.writeFileSync('docs/sturmwacht.html',gallery)

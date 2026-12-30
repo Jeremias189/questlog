@@ -88,6 +88,8 @@ function offshorePatch(photo,set,ranks,plates,battle){
 }
 async function chapterArt(name,photo){
  const set=s.worn.slice(),ranks=set.map(grade),battle=name!=='camp',id=backdrops.indexOf(name.replace('realm-',''))
+ // The unmodified traveller is already painted into the coastal backdrop.
+ if(name==='camp'&&set[0]===0&&set[1]===5&&set[2]===10&&ranks.every(n=>n===1))return null
  const ids=id>=0?travelingGear(set,ranks,!!id):heroSources(set,ranks)
  if(id<0){
    if(ranks[0]>1)ids.add('wind')

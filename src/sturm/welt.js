@@ -17,12 +17,13 @@ function outfitSrc(name){
  const look=api.look()
  const before=dressed.get(name)
  if(before?.look===look)return before.url||before.pending
- if(before?.url)URL.revokeObjectURL(before.url)
+ if(before?.url?.startsWith('blob:'))URL.revokeObjectURL(before.url)
  const img=new Image()
  img.src=asset(name)
  const current={look}
  current.pending=img.decode().then(()=>api.art(name,img)).then(async blob=>{
-   if(!blob||dressed.get(name)!==current)return asset(name)
+   if(dressed.get(name)!==current)return asset(name)
+   if(!blob){current.url=img.src;return current.url}
    const url=URL.createObjectURL(blob)
    const ready=new Image()
    ready.src=url
@@ -42,7 +43,7 @@ function dress(){
    const name=img.dataset.scene
    if(!/^(steg|camp|boss2?|realm-b[1-4])$/.test(name))continue
    const url=outfitSrc(name)
-   if(typeof url==='string')img.src=url
+   if(typeof url==='string'){if(img.src!==url)img.src=url}
    else{
      img.classList.add('loadingLook')
      url.then(async src=>{
@@ -54,25 +55,18 @@ function dress(){
  }
 }
 const {gear,tasks,tiers,ranks,stats,newFight,intent,act,course,suggestKit}=api.combat
-const asset=name=>{
- const aliases={lauf:'realm-walk',kamin:'realm-abend',steg:'realm-steg'}
- return (aliases[name]||(/^realm-(b|g([0-9]|1[0-4])-)/.test(name)?name:'sturm-'+name))+'.webp'
-}
-const icon=(name,size=42)=>'<img src="'+asset(typeof name==='number'?'i'+name:name)+'" class="ic" style="--i:'+size+'px" alt="">'
 const button=(task,label,css='',attr='')=>'<button class="'+css+'" data-do="'+task+'" '+attr+'>'+label+'</button>'
 const press=v=>'aria-pressed="'+!!v+'"'
 const places={lager:'Lager',zimmer:'Zimmer',reise:'Seereise',schmiede:'Rüstkammer',boss:'Bosskampf'}
 const main=$('#main'),modal=$('#modal')
 let page='lager',timer
 const heading=(label,name,id,extra='')=>'<div class="head"><div><p>'+label+'</p><h1>'+name+'</h1></div><div class="row">'+extra+'</div></div>'
-const im=(k,alt)=>'<img data-scene="'+k+'" class="wide" src="'+asset(k)+'" alt="'+alt+'">'
-const media=(k,alt,extras='')=>'<div class="media">'+im(k,alt)+extras+button('zoom',svg('zoom'),'zoom','aria-label="Bild vergrößern"')+'</div>'
+const media=(k,alt,extras='',zoom=true)=>'<div class="media">'+im(k,alt)+extras+(zoom?button('zoom',svg('zoom'),'zoom','aria-label="Bild vergrößern"'):'')+'</div>'
 const tile=(action,pic,label,sub,on)=>button(action,icon(pic)+'<span><b>'+label+'</b><small>'+sub+'</small></span>','tile',press(on))
 const toggle=(action,options,selected)=>'<div class="sw">'+options.map((x,j)=>button(action+' '+j,x,'',press(j===selected))).join('')+'</div>'
 const st=(k,l,cl='')=>'<div class="subhead '+cl+'"><h2>'+k+'</h2>'+l+'</div>'
 const coin=x=>'<span class="goldtxt">'+icon(8,21)+x+' Gold</span>'
 const area=(task,l,t,w,h,alt)=>button(task,'','spot','aria-label="'+alt+'" style="left:'+l+'%;top:'+t+'%;width:'+w+'%;height:'+h+'%"')
-const art=(img,css,show)=>!show?'':'<img class="artlayer '+css+' visible" src="'+asset(img)+'" alt="">'
 const steps=(n,max)=>'<div class="progress" aria-label="'+n+' von '+max+'">'+Array.from({length:max},(_,i)=>'<i class="'+(i<n?'lit':'')+'"></i>').join('')+'</div>'
 function dialog(title,content,big=false){
  modal.className=big?'big':''
@@ -98,12 +92,6 @@ function change(action,i,n){
  if(!success)toast('Diese Aktion ist gerade nicht möglich. Prüfe deinen Fortschritt.')
  return success
 }
-const buildings=[
- ['Leuchtturm',1,'Öllaterne','Sternenlinse',340,'Der goldene Lichtkegel trifft das Tor im Meer. Vor einer Überfahrt siehst du, welches Andenken an der nächsten Küste wartet.'],
- ['Werft',2,'Ruderboot','Drachenboot',280,'Am Steg entsteht eine überdachte Werft. Das neue Segelboot erreicht die Wrackbucht.'],
- ['Brücke',10,'Seilbrücke','Laternenbrücke',220,'Vier aktive Tage ergeben ein Sternbild. Für Schuppen zählt der höhere Stand aus Sternbildern und Reisegruppen.'],
- ['Schmiede',9,'Küstenhütte','Gezeitenschmiede',390,'Aus der Hütte wird eine offene Schmiede. Hier wechselst du zwischen drei vorbereiteten Ausrüstungen und vergleichst ihre Kampfwerte.']
-]
 const crossings=[
  ['Flaschenpost','letter','Eine Flasche mit einer versiegelten Karte am alten Steg','„Falls du das liest, brennt am See noch ein Feuer. Unser Licht ist erloschen.“ In der Flasche findest du eine Karte der zweiten Küste.'],
  ['Der Kompass erwacht','kartenweg','Der kleine Drache erkundet die Karte','Dein Drache bringt einen zweiten Brief. Am Steg schlägt die Kompassnadel aus. Das Boot legt bei 36 Gebäudestufen ab.'],
@@ -133,12 +121,13 @@ function waiting(){
  notice('i11','Nerath erwartet dich','Trainiere ohne Einsatz oder fordere besiegte Bosse zur Revanche.','goto boss','Kämpfen')+
  notice('sword','Kampfausrüstung','Nutze die Werte deiner gekauften Ausrüstung.','goto schmiede','Zur Rüstkammer')
 }
+const compareView=()=>button('atlas',svg('zoom')+'<span>Vergleichen</span>','bottle','aria-label="Bild vergrößern und Ausbaustufen vergleichen"')
 function island(){
  const built=c.built
  let b=buildings[siteIndex],n=built.filter(Boolean).length
- const hit=[area('build 0',70,0,11,45,'Leuchtturm auswählen'),area('build 1',1,41,26,47,'Werft auswählen'),area('build 2',54,56,17,14,'Brücke auswählen'),area('build 3',82,24,16,30,'Schmiede auswählen')].join('')
- return heading('Zweites Lager · Sturmklippen','Die Sturmwacht',0,button('letter',icon(0,27)+'<span>Flaschenpost</span>','bottle','aria-label="Flaschenpost öffnen"'))+
- media('camp','Die Sturmwacht an der felsigen Küste unter einem Polarlicht',art('camp2','light',built[0])+art('isle','ship',built[1])+art('isle','road',built[2])+art('isle','forge',built[3])+hit)+
+ const hit=hotspots(false,(i,...rect)=>area('build '+i,...rect,buildings[i][0]+' auswählen'))
+ return heading('Zweites Lager · Sturmklippen','Die Sturmwacht',0,compareView()+button('letter',icon(0,27)+'<span>Flaschenpost</span>','bottle','aria-label="Flaschenpost öffnen"'))+
+ media('camp','Die Sturmwacht an der felsigen Küste unter einem Polarlicht',islandLayers(built)+hit,false)+
  st('Inselausbau <span class="tag">'+n+' / 4</span>',button('collection','Andenken','minor'))+
  '<div class="tabs campTabs">'+buildings.map(([label,i,old,after],j)=>tile('build '+j,i,label,built[j]?'<span class="mint">Ausgebaut</span>':old,j===siteIndex)).join('')+'</div>'+
  '<div class="strip"><div><div class="tagline">'+b[0]+(built[siteIndex]?' · Ausgebaut':' · '+b[2])+'</div><h2>'+b[3]+'</h2><p>'+b[5]+'</p></div><div class="take">'+
@@ -147,21 +136,16 @@ function island(){
  notice(2,'Auf zum Fluttor','Seemeilen · '+state.miles+' / 6 · '+c.runs+' Reisen abgeschlossen','goto reise','Zur Seekarte')+
  notice(5,'Ein Zimmer über dem Meer','Richte dein Turmzimmer unabhängig von der Waldhütte ein.','goto zimmer','Eintreten')+selectedMail()
 }
-const furnitureInfo=[
- ['Bett',7,['Seefahrerkoje','Mondbett','Sternenbett'],['Eine warme Koje gehört zum Einzug. Das Bett bleibt jederzeit auswählbar.','Erledige an fünf Tagen die Abendpflege. Das Mondbett zeigt dir beim Aufwachen die nächste Etappe deiner Reise.','Öffne zwölf Tagestruhen. Mit der Laternenbrücke kannst du hier deine Wochensterne ansehen.']],
- ['Kartentisch',5,['Reisetisch','Kapitänstisch','Sternwarte'],['Die erste Seekarte liegt schon bereit. Hier planst du deine Route.','Löse fünf Lichtpfade. Das Fernrohr zeigt die mögliche Beute der Wrackbucht.','Schließe drei Seereisen ab und löse ein schweres Sternenecho. Das Planetenmodell zeigt deine gesammelten Sternbilder.']],
- ['Kamin',6,['Steinkamin','Kachelofen','Drachenfeuer'],['Der Kamin wärmt das Zimmer über dem Meer. Auch die Grundstufe darf dauerhaft bleiben.','Lies an fünf Tagen jeweils 20 Seiten. ','Besiege Nerath auf Sturm. Die Flamme leuchtet blau.']]
-]
 function chamber(){
  const i=roomIndex,n=furniture[i],item=furnitureInfo[i],id=item[2]
- const layers=['bed','desk','hearth'].map((cls,j)=>furniture[j]?art('room'+(furniture[j]+1),cls,true):'').join('')
- const owned=c.tower[i]>=n,active=c.room[i]===n,price=[0,120,280][n]
+ const layers=roomLayers(furniture)
+ const owned=c.tower[i]>=n,active=c.room[i]===n,price=roomPrices[n]
  const can=owned||n===c.tower[i]+1&&state.goals[i][n]&&state.money>=price
  const label=active?'Eingerichtet':owned?'Einrichten':n>c.tower[i]+1?'Erst Stufe 2':!state.goals[i][n]?'Aufgabe offen':price+' Gold · Kaufen'
- return heading('Sturmwacht · '+(active?'Einrichtung':'Vorschau'),'Das Turmzimmer',2,button('home',svg('zimmer')+'<span>Waldhütte</span>','bottle','aria-label="Waldhütte"'))+
- media('room1','Turmzimmer mit Bogenfenster, Bett, Schreibtisch und Kamin',layers+area('cycle 0',3,35,27,56,'Bett wechseln')+area('cycle 1',31,37,32,41,'Tisch wechseln')+area('cycle 2',68,30,17,45,'Kamin wechseln'))+
+ return heading('Sturmwacht · '+(active?'Einrichtung':'Vorschau'),'Das Turmzimmer',2,compareView()+button('home',svg('zimmer')+'<span>Waldhütte</span>','bottle','aria-label="Waldhütte"'))+
+ media('room1','Turmzimmer mit Bogenfenster, Bett, Schreibtisch und Kamin',layers+hotspots(true,(j,...rect)=>area('cycle '+j,...rect,furnitureInfo[j][0]+' wechseln')),false)+
  '<div class="tabs mt roomTabs">'+furnitureInfo.map(([name,pic,labels],j)=>tile('focusroom '+j,pic,name,'Stufe '+(furniture[j]+1),j===i)).join('')+'</div>'+
- '<div class="strip"><div><div class="tagline">'+item[0]+' · Stufe '+(n+1)+(n?' · '+[0,120,280][n]+' Gold':' · beim Einzug')+'</div><h2>'+id[n]+'</h2><p>'+item[3][n]+'</p></div>'+toggle('furn',['Stufe 1','Stufe 2','Stufe 3'],n)+'</div>'+
+ '<div class="strip"><div><div class="tagline">'+item[0]+' · Stufe '+(n+1)+(n?' · '+roomPrices[n]+' Gold':' · beim Einzug')+'</div><h2>'+id[n]+'</h2><p>'+item[3][n]+'</p></div>'+toggle('furn',['Stufe 1','Stufe 2','Stufe 3'],n)+'</div>'+
  '<div class="line mt"><small>'+(owned?'In deinem Besitz':state.metrics[i][n])+'</small>'+button('furnish '+i+' '+n,label,'primary',active||!can?'disabled':'')+'</div>'+
  '<p class="nudge mt">Tippe ein Möbelstück an, um seine Stufen zu vergleichen. Jeder Kauf gilt für ein einzelnes Stück. Gekaufte Stufen kannst du jederzeit wieder einrichten.</p>'+
  (c.room[0]>=1?notice(2,'Deine nächste Etappe',destinations[Math.min(2,Math.floor(state.miles/2))][0]+' · '+state.miles+' / 6 Meilen','goto reise','Reisen'):'')+
@@ -463,6 +447,12 @@ document.addEventListener('click',async e=>{
   case 'goto':go(value);return
   case 'collection':collection();return
   case 'close':modal.close();return
+  case 'atlas':{
+   const room=page==='zimmer'
+   dialog($('h1').textContent+' · Vorschau','<div class="atlas"></div>',true)
+   showAtlas(modal.querySelector('.atlas'),room,room?furniture:c.built,room?roomIndex:siteIndex,dress)
+   return
+  }
   case 'zoom':{
    const copy=el.closest('.media').cloneNode(true)
    for(const node of copy.querySelectorAll('button'))node.remove()

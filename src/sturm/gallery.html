@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d0e18">
+<meta name="robots" content="noindex">
+<title>Die Sturmwacht · Ausbaustufen in Questlog</title>
+<link rel="icon" href="sturm-i1.webp">
+<style>
+@embeddedFonts
+@theme
+@panorama.css
+body{padding-bottom:24px}
+.wrap{width:min(94%,1060px)}
+.menu{justify-content:space-between;height:74px}
+.switch{display:flex;gap:4px}
+.switch a{display:grid;place-items:center;min-height:44px;border:1px solid transparent;border-radius:12px;padding:4px 16px;font-weight:720;color:var(--dim)}
+.switch a[aria-current]{background:#33284c;border-color:#8e72cd;color:#dfcfff}
+.head{margin-bottom:16px}
+.head small{display:flex;align-items:center;gap:6px;white-space:nowrap;font-weight:760;color:var(--gold)}
+.head h1{font-size:clamp(1.45rem,5.1vw,2.5rem)}
+@media(max-width:620px){
+ .menu{height:60px}
+ .logo{font-size:1.4rem}
+ .logo img{width:26px;height:26px;margin-right:6px}
+ .switch a{padding:3px 10px;font-size:.85rem}
+ main{padding-top:18px}
+ .head{margin-bottom:10px;gap:6px}
+ .head p{font-size:.66rem;letter-spacing:.07em}
+ .head small{font-size:.78rem;gap:4px}
+}
+@media(max-width:365px){
+ .logo img{display:none}
+ .switch a{font-size:.8rem;padding-inline:8px}
+ .head h1{font-size:1.24rem}
+ .head small{font-size:.7rem}
+}
+@media(min-width:950px) and (max-height:1050px){
+ .wrap{width:min(94%,max(820px,117dvh))}
+ .menu{height:56px}
+ .logo{font-size:1.55rem}
+ main{padding-top:10px}
+ .head{margin-bottom:10px}
+ .head>div{display:flex;align-items:center;gap:18px;flex-direction:row-reverse}
+ .head h1{font-size:2rem}
+ .head p{margin:0}
+ body{padding-bottom:8px}
+}
+@media(orientation:landscape) and (max-height:520px) and (min-width:560px){
+ .menu{height:52px;justify-content:end}
+ .menu .logo{display:none}
+ main{padding-top:10px}
+ .head{position:absolute;top:0;height:52px}
+ .head p{display:none}
+ .head h1{font-size:clamp(1.15rem,3vw,1.55rem)}
+ .head small{font-size:.75rem}
+ .switch a{font-size:.8rem;padding-inline:9px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap menu">
+ <div class="logo"><img src="sturm-sword.webp" alt="">Quest<span>log</span></div>
+ <div class="switch" role="navigation" aria-label="Ansicht"><a href="#insel">Insel</a><a href="#zimmer">Turmzimmer</a></div>
+</div></header>
+<main class="wrap">
+ <div class="head"><div><p></p><h1></h1></div><small title="Kosten für alle Ausbaustufen"></small></div>
+ <div class="atlas"></div>
+</main>
+<script>
+'use strict'
+@panorama.js
+function display(){
+ const room=location.hash==='#zimmer'
+ document.querySelectorAll('.switch a').forEach(a=>{
+   if(a.hash===(room?'#zimmer':'#insel'))a.setAttribute('aria-current','page')
+   else a.removeAttribute('aria-current')
+ })
+ const prices=room?roomPrices.slice(1).map(n=>n*furnitureInfo.length):buildings.map(b=>b[4])
+ const cost=prices.reduce((sum,n)=>sum+n,0).toLocaleString('de-DE')
+ document.querySelector('.head p').textContent='Vorschau · '+(room?'6 Ausbauten':'4 Ausbauten')
+ document.querySelector('h1').textContent=room?'Das Turmzimmer':'Die Sturmwacht'
+ document.querySelector('.head small').innerHTML=icon(8,21)+cost+' Gold gesamt'
+ showAtlas(document.querySelector('.atlas'),room,room?[2,2,2]:[1,1,1,1])
+}
+window.addEventListener('hashchange',display)
+display()
+</script>
+</body>
+</html>

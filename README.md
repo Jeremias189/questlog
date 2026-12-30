@@ -65,6 +65,10 @@ Die Daten der Erweiterung stehen im optionalen Feld `realm` der vorhandenen Sich
 
 Der Einstieg ist im Lager und am Steg verfügbar. Der Direktlink im bestehenden Spiel endet auf `#sturmwacht`. Ab 18 Gebäudestufen erscheint die Flaschenpost, ab 27 die Drachenpost und mit allen 36 Gebäudestufen öffnet sich die Insel. Die Fähigkeiten zählen separat. Die Waldhütte bleibt unabhängig vom Turmzimmer eingerichtet.
 
+Über **Vergleichen** (auf dem Handy das Symbol mit den vier Ecken) kannst du die vier Inselbauten und die drei Möbelstücke in jeder Stufe ausprobieren. Ein Tipp auf ein Detailbild ändert nur den ausgewählten Bereich. Die Vorschau gibt kein Gold aus und ändert den Spielstand nicht.
+
+Die [Vorschau ohne Spielstand](https://jeremias189.github.io/questlog/sturmwacht.html) nutzt dieselben Bilder und Bildausschnitte. Zum Speichern gibt es je eine Bildübersicht für [die Insel](docs/sturmwacht-insel.jpg) und [das Turmzimmer](docs/sturmwacht-zimmer.jpg).
+
 Ab der Überfahrt zählen neu abgeschlossene Quests für den Seeweg. Die Werft wird ab der zweiten Meile benötigt. Zusätzliche Meilen bleiben erhalten. Am Fluttor schließt man nach sechs Meilen eine Reise ab. Ab der ersten abgeschlossenen Reise gibt es für den ersten Sieg je Schwierigkeitsgrad gegen Nerath Beute. Vorher ist Training möglich. Die Brücke zählt ab dem Bautag Wochen mit mindestens vier aktiven Tagen. Für die Schuppen zählt der höhere der beiden Werte aus vollständigen Wochen und Dreiergruppen abgeschlossener Reisen. Der Reiseweg liefert höchstens acht Schuppen. Der erste Sieg auf Brandung bringt eine weitere. Gezeitenteile brauchen eine Schuppe je Stufe und gehören zur Kampfausrüstung. Die Rüstkammer im Shop bestimmt weiterhin das Aussehen.
 
 `src/coast.js` verwaltet Kosten, Käufe, Aufgaben und das optionale Feld `coast` im bisherigen verschlüsselten Spielstand. `src/sturm/` enthält Darstellung, Kampf und Drachenpost. Der Build bündelt alles in der vorhandenen Spielseite. Nur die Bilder werden separat geladen. Das Kapitel verwendet die vorhandenen Geräteverbindungen und sendet keine eigenen Netzwerkabfragen für Spielstände.

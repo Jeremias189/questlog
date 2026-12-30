@@ -42,17 +42,7 @@ img{display:block;max-width:100%;user-select:none;-webkit-user-drag:none}
 .vio{color:var(--hi)}.mint{color:var(--green)}.gold{color:var(--gold)}.red{color:#ffa399}
 .tag{display:inline-flex;gap:7px;align-items:center;font-size:.85rem;font-weight:730;border-radius:8px;border:1px solid #554179;background:#2c2244;color:#cfbaff;padding:5px 10px;white-space:nowrap}
 .ic{width:var(--i,42px);height:var(--i,42px);object-fit:contain;flex:none;filter:drop-shadow(0 3px 4px #08071875)}
-.media{position:relative;isolation:isolate;border-radius:20px;aspect-ratio:1962/802;width:100%;background:#15172c;box-shadow:0 0 0 1px #948ce035;overflow:hidden}
-.media>img,.artlayer{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:fill;max-width:none;pointer-events:none}
-.artlayer{opacity:0;transition:opacity .28s}
-.visible{opacity:1}
-.light{clip-path:polygon(25% 0,85% 0,82% 28%,79.7% 29%,79.6% 45%,76% 50%,68% 46%,61% 40%,24% 43%);mask-image:linear-gradient(to right,transparent 25%,black 42%)}
-.ship{clip-path:polygon(0 16%,19% 23%,27% 50%,30% 100%,0 100%)}
-.road{clip-path:polygon(49% 45%,68% 39%,72.7% 45%,76% 51%,70% 91%,63% 86%,56% 77%,54% 70%,48% 71%)}
-.forge{clip-path:polygon(82.7% 12%,100% 11%,100% 60%,79% 59%,78.8% 41%,77.9% 41%,80% 34%,82.8% 31%)}
-.bed{clip-path:inset(0 69.5% 0 0)}.desk{clip-path:inset(0 35.6% 0 30.5%)}.hearth{clip-path:inset(0 0 0 64.4%)}
-.spot{position:absolute;background:transparent!important;border:none!important;min-height:0;padding:0;box-shadow:none!important;border-radius:50%}
-.spot:hover{box-shadow:inset 0 0 44px #ffcf7838!important}
+@panorama.css
 .zoom{position:absolute;right:15px;bottom:14px;border:1px solid #d5ccff50;backdrop-filter:blur(8px);background:#121127b8;padding:8px;width:44px;border-radius:12px}
 .subhead{margin:26px 0 14px}
 .subhead h2{display:flex;gap:10px;align-items:center}
@@ -320,7 +310,7 @@ details p{font-size:.91rem;margin:6px 0}
  .days{gap:4px}.days button{font-size:.83rem}
  dialog{padding:16px}
  dialog.big{width:99vw;padding:9px}
- dialog.big .media{width:180vw}
+ dialog.big>.media{width:180vw}
  footer.wrap{flex-direction:column;text-align:center;padding-block:22px}
 }
 @media(min-width:741px){
@@ -471,3 +461,19 @@ button.primary{background:linear-gradient(120deg,#8159ed,#7144dd);border:1px sol
  html{scroll-padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 }
 @media(max-width:480px){.strip{gap:12px;padding:15px}.strip p,p.nudge{font-size:14px}.head h1{font-size:clamp(22px,6.2vw,28px)}}
+dialog.big .atlas .panorama .spot{display:block}
+dialog.big:has(.atlas){overflow-y:auto;scrollbar-width:thin}
+dialog.big:has(.atlas) .titleRow{position:sticky;z-index:2;top:-1px;background:var(--card);box-shadow:0 -16px var(--card),0 4px var(--card)}
+@media(max-width:740px){dialog.big .atlas .presets{padding-top:2px}}
+@media(min-width:950px) and (max-height:1050px){
+ dialog.big:has(.atlas){width:min(96vw,max(846px,120dvh))}
+}
+@media(orientation:landscape) and (max-height:520px) and (min-width:560px){
+ main:is(.lager,.zimmer){padding-top:8px}
+ main:is(.lager,.zimmer) .head{margin-bottom:8px}
+ main:is(.lager,.zimmer) .head p{display:none}
+ main:is(.lager,.zimmer) .head h1{font-size:1.5rem}
+ main:is(.lager,.zimmer)>.media{width:min(100%,max(400px,calc(243dvh - 348px)));margin:auto}
+ dialog.big:has(.atlas){max-height:97dvh;padding:6px 12px}
+ dialog.big:has(.atlas) .titleRow{margin-bottom:5px}
+}
