@@ -75,7 +75,7 @@ Ab der Überfahrt zählen neu abgeschlossene Quests für den Seeweg. Die Werft w
 
 ## Gold und Kämpfe
 
-Das Lager bringt zwei Gold pro Stunde. Die ersten 16 Levelaufstiege bringen je ein weiteres Gold in acht Stunden. In derselben Zeit steuern Feuer, Hütte, Turm und Mine je Ausbaustufe 1, 3, 6 und 9 Gold bei. Der neue Satz gilt ab dem ersten Start auch für die noch nicht gutgeschriebene Zeit. Bereits gespeichertes Gold bleibt erhalten.
+Das Lager bringt zwei Gold pro Stunde. Jeder der ersten 16 Levelaufstiege erhöht den Stundenertrag um 0,125 Gold. Je Ausbaustufe bringt das Lagerfeuer 0,125, die Waldhütte 0,375, der Aussichtsturm 0,75 und die Goldmine 1,125 Gold pro Stunde. Ausbau und Vorschau zeigen den Beitrag des jeweiligen Gebäudes. Die Lagerübersicht zeigt den gesamten Stundenertrag.
 
 In den Nachtlanden bringt wiederholtes Blocken keinen weiteren Fokus. Gegen Nerath auf Albtraum gibt es beim dritten gelungenen Strudelkonter sieben zusätzliche Schadenspunkte pro Stärkepunkt. Der freiwillige Set-Tipp vergleicht ausschließlich bereits vorhandene Ausrüstung und ändert die Kleidung im Lager nicht.
 

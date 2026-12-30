@@ -1,8 +1,9 @@
+const hourlyGold=[1/8,3/8,6/8,9/8]
 const buildings=[
- ['Lagerfeuer','Flame',40,1,'Gold / 8 Std.','Vom Reisigfeuer zur Drachenschale'],
- ['Waldhütte','House',125,3,'Gold / 8 Std.','Anbau am See und neue Laternen'],
- ['Aussichtsturm','Telescope',280,6,'Gold / 8 Std.','Wachturm mit leuchtendem Signal'],
- ['Goldmine','Pickaxe',440,9,'Gold / 8 Std.','Ein Mineneingang am Berghang'],
+ ['Lagerfeuer','Flame',40,hourlyGold[0],'Gold / Std.','Vom Reisigfeuer zur Drachenschale'],
+ ['Waldhütte','House',125,hourlyGold[1],'Gold / Std.','Anbau am See und neue Laternen'],
+ ['Aussichtsturm','Telescope',280,hourlyGold[2],'Gold / Std.','Wachturm mit leuchtendem Signal'],
+ ['Goldmine','Pickaxe',440,hourlyGold[3],'Gold / Std.','Ein Mineneingang am Berghang'],
  ['Steg & Vorratshaus','Warehouse',95,6,'Std. offline','Holzkisten am Ufer'],
  ['Schatzkammer','KeyRound',145,20,'Gold je Tagestruhe','Eine wachsende Schatztruhe']
 ]
@@ -47,6 +48,10 @@ function validateGame(x){
  }
 }
 let skillTab=0
+function upgradeText(step,unit,from,to){
+ const current=incomeText(step*from)
+ return (to===undefined?'+'+current:current+' → '+incomeText(step*to))+' '+unit
+}
 function costs(i,g=0){return Math.round((g?talents:buildings)[i][2]*1.65**(g?s.skills:s.build)[i])}
 function shop(){
  let g=skillTab,items=g?talents:buildings
@@ -54,7 +59,7 @@ function shop(){
  '<div class="tabs">'+['Gebäude','Fähigkeiten'].map((t,i)=>btn('skillTab='+i+';render()',ic(i?'Sparkles':'House',17)+t,g===i?'on':'')).join('')+'</div><div class="shop">'+
  items.map(([name,icon,price,step,unit,info],i)=>{
    let n=(g?s.skills:s.build)[i],amount=costs(i,g),max=n>=6
-   return '<div class="row"><span class="tile up'+i+'">'+upgradeIcon(g,i)+'</span><div class="info"><h3>'+name+' <span class="mini xp">St. '+n+'</span></h3><div class="upgrade">'+(max?'+'+step*n:(step*n)+' → '+step*(n+1))+' '+unit+'</div><button class="previewBuild" onclick="compareUpgrade('+i+','+g+')" aria-label="'+name+' vergleichen">'+ic('Eye',15)+(max?'Vergleichen':'Vorschau')+'</button></div>'+
+   return '<div class="row"><span class="tile up'+i+'">'+upgradeIcon(g,i)+'</span><div class="info"><h3>'+name+' <span class="mini xp">St. '+n+'</span></h3><div class="upgrade">'+upgradeText(step,unit,n,max?undefined:n+1)+'</div><button class="previewBuild" onclick="compareUpgrade('+i+','+g+')" aria-label="'+name+' vergleichen">'+ic('Eye',15)+(max?'Vergleichen':'Vorschau')+'</button></div>'+
    btn('buy('+i+','+g+')',max?ic('Check',15)+'Max.':ic('ArrowUp',15)+coin(amount),s.money>=amount&&!max?'primary':'soft',max||s.money<amount)+'</div>'
  }).join('')+'</div>'
 }
@@ -99,7 +104,7 @@ async function compareUpgrade(i,g,after=false){
  const action=before?btn('modal.close();panorama()',ic('Eye',16)+'Ganzes Lager','soft wide'):
  btn('buy('+i+','+g+')',s.money<price?'Noch '+(price-Math.floor(s.money))+' Gold nötig':'Ausbauen · '+price+' Gold','primary wide',s.money<price)
  modal.classList.remove('panorama')
- show(name,'<div class="detailCrop">'+[lower,upper].map(level=>'<canvas aria-label="'+name+' · Stufe '+level+'" data-caption="'+lakeStages[index][level+1]+'" width="'+w+'" height="'+h+'" '+(n===level?'':'hidden')+'></canvas>').join('')+'</div><div class="gradeBar compare">'+toggle+'</div><p class="stageName" aria-live="polite">'+lakeStages[index][n+1]+'</p><p class="xp">'+step*lower+' → '+step*upper+' '+unit+'</p>'+action)
+ show(name,'<div class="detailCrop">'+[lower,upper].map(level=>'<canvas aria-label="'+name+' · Stufe '+level+'" data-caption="'+lakeStages[index][level+1]+'" width="'+w+'" height="'+h+'" '+(n===level?'':'hidden')+'></canvas>').join('')+'</div><div class="gradeBar compare">'+toggle+'</div><p class="stageName" aria-live="polite">'+lakeStages[index][n+1]+'</p><p class="xp">'+upgradeText(step,unit,lower,upper)+'</p>'+action)
  const holder=modal.querySelector('.detailCrop')
  const {set,ranks}=heroLook()
  try{
