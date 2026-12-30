@@ -208,3 +208,54 @@ body[data-view=stats] .card:not(.bonus)>.between{gap:16px;border-bottom:1px soli
 body[data-view=stats] .card:not(.bonus)>.between:last-child{border:0}
 body[data-view=stats] .between b.big{white-space:nowrap;line-height:1.35;font-size:19px}
 .sprite.miniArt{width:1em;height:1em;object-fit:contain;display:inline-block;flex:none;vertical-align:middle}
+
+/* Item bonuses and a side-by-side comparison against the active battle slot. */
+.night .battleGear{margin:0 0 12px}
+body .night .itemTitle{margin-block:14px 4px;flex-wrap:wrap;gap:6px}
+.night .gearMode{flex:none}
+body .night .gearMode button{flex:none;font-size:13px;padding:7px 12px}
+.night .gearReference{font-size:13px;color:var(--quiet)}
+.night .evolve{margin-top:10px}
+.night .tierBonuses{display:grid;align-content:center;gap:4px;width:100%;padding:8px 0;border-block:1px solid #ffffff16;font-size:14px;line-height:1.35;font-weight:650;font-variant-numeric:tabular-nums}
+.night .bonusValue{color:#e4ddff;overflow-wrap:anywhere;hyphens:auto;text-wrap:balance}
+.night .bonusValue b{font-weight:850}
+.night .gain{color:#7feac7}
+.night .loss{color:#ff9e99}
+.night .same{color:#b4b6ce}
+.night dialog:has(.gearCompare){width:min(94vw,490px);max-height:94dvh}
+.night .tryGear{grid-template-columns:repeat(2,minmax(0,1fr));max-width:min(100%,42dvh);margin:8px auto 12px}
+.night .tryGear .piece{height:100%;min-height:0}
+.night .tryGear+.mode button{flex:1}
+.night p.gearDescription{text-align:center;margin:8px 0;color:var(--quiet);font-size:13px}
+.night .gearCompare{padding:10px 12px;margin:10px 0;background:#10121e;border:1px solid #37394f;border-radius:12px}
+.night .gearCompare table{width:100%;border-collapse:collapse;line-height:1.35;font-variant-numeric:tabular-nums}
+.night .gearCompare caption{padding-bottom:8px;text-align:left;color:#c5b2ff;font-size:13px}
+.night .gearCompare th,.night .gearCompare td{text-align:right;font-size:14px;padding-block:5px;font-weight:720}
+.night .gearCompare th:first-child{width:41%;text-align:left;overflow-wrap:anywhere;hyphens:auto}
+.night .gearCompare tbody tr{border-top:1px solid #ffffff14}
+.night .gearCompare thead th{color:var(--quiet);font-size:12px;font-weight:550}
+.night .gearCompare td:first-of-type{color:#c0c3d9}
+.night .gearCompare small{margin-top:6px;color:#ebce9d}
+.night .gearGoal{padding:9px 11px}
+.night .gearPrice{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:13px;font-weight:650}
+.night .gearGoal+button.end,.night .gearPrice+button.end{margin-top:10px}
+.night .gearCompare~button:disabled{opacity:1;color:#c1bfdb;background:#2c2d44;border-color:#40415b}
+@media(max-width:600px){
+ body .night .gearMode button{padding-inline:9px;font-size:12px}
+ .night .tierBonuses{font-size:12px;gap:5px;padding-block:6px}
+ .night .tier .display{height:22vw}
+ .night .gearReference{font-size:12px}
+ .night .gearCompare th,.night .gearCompare td{font-size:13px}
+ .night .gearCompare{padding:9px}
+ .night .gearCompare thead th{font-size:11px}
+ .night .gearCompare th:first-child{width:38%}
+ .night dialog:has(.gearCompare){padding:13px}
+ .night dialog:has(.gearCompare)>.line:first-child{margin-bottom:5px}
+ .night dialog:has(.gearCompare) h2{font-size:18px}
+}
+@media(max-height:760px){
+ .night .tryGear{max-width:31dvh;margin:4px auto 8px}
+ .night .gearCompare{margin:6px 0;padding-block:6px}
+ .night .gearCompare th,.night .gearCompare td{padding-block:3px}
+ .night p.gearDescription{margin-block:5px}
+}

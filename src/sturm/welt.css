@@ -135,6 +135,9 @@ textarea{resize:vertical;width:100%;min-height:125px;font:inherit;background:#10
 .picks .item img{max-width:90%;height:auto;aspect-ratio:1}
 .itemFocus{padding:19px 0;display:flex;align-items:center;gap:18px}
 .itemFocus h2{margin-bottom:5px}
+.kitDifference{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:.9rem;line-height:1.55;font-weight:700;font-variant-numeric:tabular-nums}
+.kitDifference small{display:block;color:var(--dim);margin-bottom:4px}
+.kitDifference span{display:inline-block}
 .stats{gap:9px;margin:17px 0}
 .stats div{text-align:center;background:#111320;border:1px solid #2d2e42;border-radius:12px;padding:11px 2px}
 .stats b{font:680 1.65rem/1.1 Pixel;color:#d0baff}

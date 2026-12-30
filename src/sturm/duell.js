@@ -32,6 +32,22 @@ const tiers=[
  {name:'Albtraum',score:9,hp:520,mult:1.54,prize:'420 Gold und das violette Sturmfeuer'}
 ]
 const ranks=['Basis','Veredelt','Legendär']
+const bonusNames={atk:'Angriff',def:'Rüstung',life:'Leben',regen:'Heilung nach Konter',
+ counter:'Runenkonter',burst:'Sternhieb',focus:'Startfokus',potion:'Heilung pro Trank',open:'Offene Flanke'}
+// Only the item's own bonuses. Include effects lost by replacing the active
+// piece, without adding quest bonuses or derived damage a second time.
+function compareGear(active,level,item,n){
+ const bonuses=(k,rank)=>{
+   const g=gear[k],v={[g[3]]:g[2][rank-1]}
+   if(g[6])v[g[6]]=g[5][rank-1]
+   return v
+ }
+ const current=bonuses(active,level),preview=bonuses(item,n)
+ return Object.keys({...preview,...current}).map(key=>{
+   const before=current[key]||0,after=preview[key]||0
+   return {key,label:bonusNames[key],before,after,delta:after-before}
+ })
+}
 function stats(ids,lv,done){
  const s={atk:22,life:100,def:0,regen:0,counter:26,burst:25,open:0,potion:35,focus:0,pots:1,score:0}
  for(let i=0;i<3;i++){

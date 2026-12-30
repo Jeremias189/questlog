@@ -2,7 +2,7 @@
 // The chapter shares the running game and its save. A srcdoc frame isolates its layout.
 const tideCombat=(()=>{
 @duell.js
-return {gear,tasks,tiers,ranks,stats,newFight,intent,act,course,suggestKit}
+return {gear,tasks,tiers,ranks,stats,newFight,intent,act,course,suggestKit,compareGear}
 })()
 // The main document already contains both fonts (including offline file builds).
 const chapterDocument=(@sturmDoc).replace('@embeddedFonts',()=>document.querySelector('style').textContent.split('\n').find(line=>line.startsWith('@font-face{'))||'')

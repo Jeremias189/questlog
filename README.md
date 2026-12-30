@@ -10,6 +10,8 @@ Das Lager am See ist der Startbildschirm. Tippe auf **Ausbau**, **Waldhütte** o
 
 Im **Ausbau** kannst du alle sechs Gebäude und fünf Fähigkeiten direkt im Bild oder in der Liste auswählen. Jede der 66 Verbesserungen verändert ihren eigenen Ort. Das Fernrohr gehört zu **Fähigkeiten → Lernkunst** und steht links oben auf dem Felsen. In der Vorschau wechselst du kostenlos zwischen zwei benachbarten Stufen. Erst **Ausbauen** gibt Gold aus. Die Sturmwacht öffnet nach 36 Gebäudestufen.
 
+Im **Shop** zeigt **Boni** die eigenen Attribute jeder Stufe. **Vergleich** zeigt, was du beim Wechsel gegenüber dem aktiven Teil im Kampf gewinnst oder verlierst. Tippe auf eine Stufe für die Anprobe. Falls dir Zwischenstufen fehlen, siehst du dort den Gesamtpreis ab deiner aktuellen Stufe. Ein separat gewähltes Kampfset behältst du beim Kauf. Du kannst es unter **Kampfausrüstung** wechseln.
+
 Nach dem Update Questlog auf allen verbundenen Geräten einmal neu laden. Die bisherige Adresse, der Geräteschlüssel und der Speicherort bleiben gleich. Alte Versionen können den Abgleich bei einem Kauf mit Reiseschuppen pausieren. Die neue Fassung führt die zwischenzeitlichen Änderungen beim nächsten Abgleich zusammen.
 
 Das Spiel merkt sich den Fortschritt im Browser. Bei eingerichteter Synchronisation erscheint unter **Einstellungen** der Status **Synchronisiert**. Auf dem ersten Gerät unter **Geräte verbinden** den Code anzeigen und auf dem zweiten Gerät dort eingeben. Die Eingabe ersetzt den dort aktiven Spielstand nach Bestätigung. Wer den Code kennt, kann das Spiel lesen und verändern. Den Code privat aufbewahren. Geräte mit voneinander getrennten Browserprofilen werden einzeln verbunden.

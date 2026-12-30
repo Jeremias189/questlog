@@ -259,6 +259,13 @@ function portrait(item,tier=lv[item>=15?item-15:Math.floor(item/5)],size=60){ret
 function attr(g,n){
  return '<span class="mint">+'+g[2][n-1]+'</span> '+g[1]+(g[5]?' · <span class="mint">+'+g[5][n-1]+'</span> '+g[4]:'')
 }
+function kitDifference(item,n){
+ const current=ids[slot],rank=lv[slot]
+ const changes=api.combat.compareGear(current,rank,item,n).filter(row=>row.delta)
+ const values=changes.map(({label,delta})=>'<span class="'+(delta>0?'mint':'red')+'">'+(delta>0?'+':'−')+Math.abs(delta)+' '+label+'</span>')
+ return '<div class="kitDifference" aria-live="polite"><small>Verglichen mit '+gear[current][0]+' · St. '+rank+'</small>'+
+   (values.join(' · ')||'Unverändert')+'</div>'
+}
 function statsRow(s){
  return '<div class="stats">'+[['Angriff',s.atk],['Leben',s.life],['Rüstung',s.def],['Sternhieb',s.burst],['Konter',s.counter],['Startfokus',s.focus]].map(([label,n])=>'<div><b>'+n+'</b><small>'+label+'</small></div>').join('')+'</div>'
 }
@@ -275,7 +282,7 @@ function kit(){
  '<div class="slots mt">'+ids.map((k,i)=>button('slot '+i,portrait(k,lv[i],66)+'<span><small>'+gname[i]+'</small><b>'+gear[k][0]+'</b><small>Stufe '+lv[i]+'</small></span>','slot',press(slot===i))).join('')+'</div>'+
  '<div class="picks">'+[0,1,2,3,4,5].map(j=>{const k=j===5?slot+15:slot*5+j;return button('pick '+k,portrait(k,state.levels[k]||1,72)+'<b>'+gear[k][0].replace('rucksack','<wbr>rucksack').replace('schwert','<wbr>schwert')+'</b><small>'+(ids[slot]===k?'Aktiv':state.levels[k]?'Stufe '+state.levels[k]:'Gesperrt')+'</small>','item'+(j===5?' extra':''),press(k===item))}).join('')+'</div>'+
  '<div class="itemFocus">'+portrait(item,n,112)+'<div class="grow"><div class="tagline">'+ranks[n-1]+'</div><h2>'+g[0]+'</h2><p>'+attr(g,n)+'</p></div></div>'+
- toggle('level',[1,2,3].map(i=>'Stufe '+i),n-1)+
+ toggle('level',[1,2,3].map(i=>'Stufe '+i),n-1)+kitDifference(item,n)+
  (owned&&item!==ids[slot]?button('equip '+item,'Für Kämpfe anlegen · Stufe '+owned,'primary full mt'):'')+extra+
  button('compare','Wirkung im Kampf vergleichen','full mt')+
  '<p class="nudge mt">Die Stufentasten zeigen die Vorschau. Im Kampf zählt immer die höchste gekaufte Stufe des aktiven Teils. Dein Aussehen bestimmst du im Shop.</p>'+

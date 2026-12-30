@@ -58,6 +58,11 @@ function gearTargets(k){
 }
 const ownedGrade=k=>s.owned.includes(k)?grade(k):0
 const gearCost=(k,n)=>n===1?goods[k][1]:forgeCost(k,n)
+function remainingGearCost(k,n){
+ let total=0
+ for(let i=ownedGrade(k)+1;i<=n;i++)total+=gearCost(k,i)
+ return total
+}
 function purchase(k,n){
  // Recheck all gates here as a dialog may predate a sync from another device.
  if(!Number.isInteger(k)||!goods[k]||n<1||n>3||ownedGrade(k)+1!==n||!gearTargets(k)[n-1])return false
@@ -76,23 +81,60 @@ function gearAction(k,n){
  else if(!purchase(k,n))return inspectGear(k,n)
  closePop()
  previewItem=null;tryGrade=null
- finish(goods[k][0]+' · Stufe '+n+' angelegt!')
+ finish(goods[k][0]+' · Stufe '+n+(coastKit(s)[gearTab]===k?' angelegt!':' im Lager angelegt!'))
+}
+// An outfit preview never replaces the comparison baseline. An independent
+// battle loadout may contain tide items that are not in the regular shop.
+let compareTiersInShop=false
+function showTiers(k,compare=compareTiersInShop){
+ compareTiersInShop=compare
+ previewItem=k;tryGrade=null;render()
+ const cards=document.querySelector('.evolve')
+ if(cards.getBoundingClientRect().bottom>innerHeight-80)cards.scrollIntoView({block:'nearest'})
+}
+function shopPreview(k,n){
+ const current=coastKit(s)[slot(k)],rank=coastLevel(s,current)
+ return {current,rank,name:tideCombat.gear[current][0],rows:tideCombat.compareGear(current,rank,k,n)}
+}
+const signedBonus=v=>v<0?'−'+Math.abs(v):v>0?'+'+v:'±0'
+const bonusColor=v=>v>0?'gain':v<0?'loss':'same'
+function tierBonuses(k,n){
+ const {rows}=shopPreview(k,n)
+ const visible=rows.filter(r=>compareTiersInShop?r.delta:r.after)
+ return '<span class="tierBonuses">'+(visible.length?visible.map(r=>{
+   const value=compareTiersInShop?r.delta:r.after
+   return '<span class="bonusValue '+(compareTiersInShop?bonusColor(value):'')+'"><b>'+signedBonus(value)+'</b> '+r.label+'</span>'
+ }).join(''):'<span class="same">Unverändert</span>')+'</span>'
+}
+function gearTable(k,n){
+ const {current,rank,name,rows}=shopPreview(k,n)
+ const separate=s.coast.kit&&current!==k
+ const hint=separate?'Für den Kampf musst du das Teil unter „Kampfausrüstung“ anlegen.':
+   n<ownedGrade(k)?'Im Kampf zählt immer die höchste gekaufte Stufe.':''
+ return '<div class="gearCompare" aria-live="polite">'+
+   '<table><caption>Im Kampf aktiv · <b>'+name+' · St. '+rank+'</b></caption>'+
+   '<thead><tr><th>Bonus</th><th>Aktiv</th><th>St. '+n+'</th><th>Differenz</th></tr></thead><tbody>'+
+   rows.map(r=>'<tr><th scope="row">'+r.label+'</th><td>'+r.before+'</td><td>'+r.after+'</td><td class="'+bonusColor(r.delta)+'">'+signedBonus(r.delta)+'</td></tr>').join('')+
+   '</tbody></table>'+(hint?'<small>'+hint+'</small>':'')+'</div>'
 }
 function wardrobe(){
  const k=outfit()[gearTab],t=outfits[k],has=ownedGrade(k),ready=gearTargets(k)
+ const {current,name,rank}=shopPreview(k,1)
  return heading('Rüstkammer',b('go(6)',ic('LockKeyhole',16)+'Geheime Schätze','soft'))+
- b("openCoast('schmiede')",ic('Swords')+'Kampfausrüstung · Stärke '+coastalStats().score+' / 9','soft full end')+
+ b("openCoast('schmiede')",ic('Swords')+'Kampfausrüstung · Stärke '+coastalStats().score+' / 9','soft full battleGear')+
  '<div class="seg category">'+outfitNames.map((name,i)=>b('gearTab='+i+';previewItem=null;tryGrade=null;render()',name,'','aria-pressed="'+(gearTab===i)+'"')).join('')+'</div>'+
  '<div class="itemlist">'+many(5,j=>{
    const i=j+gearTab*5,n=ownedGrade(i)
-   const status=s.worn[gearTab]===i?'Angelegt':n?'Im Besitz':''
-   return b('previewItem='+i+';tryGrade=null;render()',cloth(i,grade(i)-1)+'<span>'+goods[i][0]+'</span>'+(n?'<small class="mint">'+status+' · '+n+'/3</small>':coin(goods[i][1])),'choice','aria-pressed="'+(i===k)+'"')
+   const status=s.worn[gearTab]===i?(current===i?'Angelegt':'Im Lager'):current===i?'Im Kampf':n?'Im Besitz':''
+   return b('showTiers('+i+')',cloth(i,grade(i)-1)+'<span>'+goods[i][0]+'</span>'+(n?'<small class="mint">'+status+' · '+n+'/3</small>':coin(goods[i][1])),'choice','aria-pressed="'+(i===k)+'"')
  })+'</div>'+
- '<div class="line itemTitle"><h2>'+t[0]+'</h2><small>Zum Anprobieren antippen</small></div>'+
+ '<div class="line itemTitle"><h2>'+t[0]+'</h2><div class="seg gearMode" role="group" aria-label="Werte der drei Stufen">'+
+ ['Boni','Vergleich'].map((label,i)=>b('showTiers('+k+','+!!i+')',label,'','aria-pressed="'+(!!i===compareTiersInShop)+'"')).join('')+'</div></div>'+
+ '<small class="gearReference" aria-live="polite">'+(compareTiersInShop?'Im Kampf aktiv · '+name+' · St. '+rank:'Tippe auf eine Stufe für den direkten Vergleich.')+'</small>'+
  '<div class="evolve" style="--shine:'+t[5]+'">'+many(3,i=>{
   const n=i+1
-  const flag=has>=n?'Im Besitz':n>has+1?'Erst Stufe '+(n-1):ready[i]?'Kaufbereit':n===3?'Meisterprüfung':'Aufgabe offen'
-  return b('inspectGear('+k+','+n+')','<span class="tierTag">Stufe '+n+'</span><div class="display">'+cloth(k,i)+'</div><strong>'+quality[i]+'</strong><small>'+goals[k][i]+'</small><span class="gate">'+flag+'</span>'+(has>=n?'<span class="free">'+ic('Check')+'</span>':coin(gearCost(k,n))),'tier tier'+i,'aria-pressed="'+(n===visibleGrade(k,gearTab))+'"')
+  const flag=has>=n?'Im Besitz':n>has+1?'Erst Stufe '+(n-1):!ready[i]?(n===3?'Meisterprüfung':'Aufgabe offen'):s.money>=gearCost(k,n)?'Kaufbereit':'Gold fehlt'
+  return b('inspectGear('+k+','+n+')','<span class="tierTag">Stufe '+n+'</span><div class="display">'+cloth(k,i)+'</div><strong>'+quality[i]+'</strong>'+tierBonuses(k,n)+'<small>'+goals[k][i]+'</small><span class="gate">'+flag+'</span>'+(has>=n?'<span class="free">'+ic('Check')+'</span>':coin(gearCost(k,n))),'tier tier'+i,'aria-pressed="'+(n===visibleGrade(k,gearTab))+'"')
  })+'</div><div class="under">Kaufe die Stufen der Reihe nach. Für die legendäre Stufe brauchst du eine Meisterprüfung.</div>'
 }
 function inspectGear(k,n){
@@ -100,12 +142,19 @@ function inspectGear(k,n){
  const t=outfits[k],has=ownedGrade(k),ready=gearTargets(k)[n-1],cost=gearCost(k,n)
  const wear=has===n&&s.worn[gearTab]!==k
  const allowed=wear||has===n-1&&ready&&s.money>=cost
- const label=wear?'Anlegen':n<has?'Schon verbessert':n===has?'Angelegt':n>has+1?'Kaufe zuerst Stufe '+(n-1):!ready?'Aufgabe noch offen':s.money<cost?'Noch '+(cost-Math.floor(s.money))+' Gold nötig':(n===1?'Kaufen':'Aufwerten')+' & anlegen · '+cost+' Gold'
+ const separate=s.coast.kit&&coastKit(s)[gearTab]!==k
+ const label=wear?(separate?'Im Lager anlegen':'Anlegen'):
+   n<has?'Schon verbessert':n===has?(separate?'Im Lager angelegt':'Angelegt'):
+   n>has+1?'Kaufe zuerst Stufe '+(has+1):!ready?'Aufgabe noch offen':
+   s.money<cost?'Noch '+(cost-Math.floor(s.money))+' Gold nötig':
+   (n===1?'Kaufen':'Aufwerten')+(separate?' & im Lager anlegen':' & anlegen')+' · '+cost+' Gold'
+ const price=n>has&&!allowed?'<div class="gearPrice"><span>'+(n>has+1?'Gesamt bis Stufe '+n:'Preis')+'</span>'+coin(remainingGearCost(k,n))+'</div>':''
  render()
  popup(t[0]+' · '+quality[n-1],
  '<div class="tryGear"><div class="zoomFrame"><canvas data-camp="portrait" aria-label="Anprobe am Lagerfeuer"></canvas></div>'+cloth(k,n-1)+'</div>'+
  '<div class="seg mode">'+many(3,i=>b('inspectGear('+k+','+(i+1)+')','Stufe '+(i+1),'','aria-pressed="'+(n===i+1)+'"'))+'</div>'+
- '<p>'+t[n+1]+'</p><div class="notice">'+ic(ready||n<=has?'Check':'LockKeyhole')+'<span><strong>'+(n===3?'Meisterprüfung':'Aufgabe')+'</strong><small>'+goals[k][n-1]+'</small></span></div>'+
+ '<p class="gearDescription">'+t[n+1]+'</p>'+gearTable(k,n)+
+ '<div class="notice gearGoal">'+ic(ready||n<=has?'Check':'LockKeyhole')+'<span><strong>'+(n===3?'Meisterprüfung':'Aufgabe')+'</strong><small>'+goals[k][n-1]+'</small></span></div>'+price+
  b('gearAction('+k+','+n+')',label,'primary full end',allowed?'':'disabled'),'inspect')
  paintCamps()
 }
