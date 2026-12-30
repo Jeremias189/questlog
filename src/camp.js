@@ -1,5 +1,5 @@
 const buildings=[
- ['Lagerfeuer','Flame',40,1,'Gold / 8 Std.','Größere Flammen und mehr Funken'],
+ ['Lagerfeuer','Flame',40,1,'Gold / 8 Std.','Vom Reisigfeuer zur Drachenschale'],
  ['Waldhütte','House',125,3,'Gold / 8 Std.','Anbau am See und neue Laternen'],
  ['Aussichtsturm','Telescope',280,6,'Gold / 8 Std.','Wachturm mit leuchtendem Signal'],
  ['Goldmine','Pickaxe',440,9,'Gold / 8 Std.','Ein Mineneingang am Berghang'],
@@ -7,11 +7,11 @@ const buildings=[
  ['Schatzkammer','KeyRound',145,20,'Gold je Tagestruhe','Eine wachsende Schatztruhe']
 ]
 const talents=[
- ['Lesefokus','BookOpen',55,5,'Gold fürs Lesen','Ein aufgeschlagenes Buch am Feuer'],
+ ['Lesefokus','BookOpen',55,5,'Gold fürs Lesen','Eine Leseecke unter der Tanne'],
  ['Ausdauer','Dumbbell',75,8,'Gold für Sport','Eine Zielscheibe zum Trainieren'],
  ['Pflegeroutine','Flower2',65,3,'Gold je Pflegequest','Ein blühender Kräutergarten'],
- ['Lernkunst','GraduationCap',90,10,'XP für Lernen & Trading','Ein Teleskop am See'],
- ['Scharfsinn','Gem',120,2,'Gold je Tagesrätsel','Leuchtende Kristalle am Ufer']
+ ['Lernkunst','GraduationCap',90,10,'XP für Lernen & Trading','Ein Fernrohr auf dem Felsvorsprung'],
+ ['Scharfsinn','Gem',120,2,'Gold je Tagesrätsel','Kristalle in der Felswand']
 ]
 const caps=[0,1,2,4,6,9,12,16,21,27]
 const sum=a=>a.reduce((n,x)=>n+x,0)
@@ -74,30 +74,42 @@ function buy(i,g=0){
  if(tab===0||$('hero').getBoundingClientRect().bottom<125||innerWidth<700||i===3&&!g)compareUpgrade(i,g,true)
 }
 // The comparison is drawn on a separate canvas, without touching saves or income.
-const detailSizes=[330,740,550,630,360,234,298,310,340,270,238]
+const lakeStages = [
+  ['Lagerfeuer','Kleines Reisigfeuer','Holzscheite auf der Wiese','Feuerring aus Feldsteinen','Grillrost über der Glut','Kessel am Dreibein','Feuerschale auf Bronzefüßen','Feuerschale mit zwei Drachenköpfen'],
+  ['Waldhütte','Unterstand aus Holz','Blockhütte mit Strohdach','Blaue Schindeln und Blumengiebel','Dachgaube und gestreifte Markise','Blumenbalkon über dem Eingang','Obergeschoss mit Geweih und zwei Gauben','Buntglasrosette im goldverzierten Giebel'],
+  ['Aussichtsturm','Freie Anhöhe','Aussichtsplattform mit Leiter','Überdachter Hochsitz mit Fahne','Gemauerter Sockel','Runder Steinturm mit offener Galerie','Blaues Spitzdach und rote Banner','Geflügelte Wetterfahne und Wappen'],
+  ['Goldmine','Unerschlossener Felshang','Höhle mit Spitzhacke','Holzportal mit Schienen und Lore','Verstärkte Balken und Bergwerkszeichen','Steinbogen mit goldenen Spitzhacken','Seilzug mit Förderkübel','Förderrad und goldverzierte Lore'],
+  ['Steg & Vorratshaus','Anlegepfosten','Ruderboot und Holzplanken','Anlegepfosten und Laterne','Seilgeländer und Fass','Überdachter Lagerplatz','Mast, Winde und Frachtkisten','Segelboot und Ladekran'],
+  ['Schatzkammer','Leere Veranda','Holzkiste unter dem Vordach','Gebogener Deckel mit Messingbändern','Silberne Eisenbeschläge','Truhe mit rotem Deckel und Goldschloss','Goldbänder mit blauem Juwel','Goldverzierung mit Smaragdverschluss'],
+  ['Lesefokus','Baumstumpf','Ein Buch auf dem Baumstumpf','Offenes Buch bei Laternenlicht','Lesepult mit Bücherstapel','Bücherfach mit Kerze','Schreibpult mit Tinte und Feder','Bibliothek im Baum mit Kerzen und Goldverzierungen'],
+  ['Ausdauer','Freie Lichtung','Strohziel am Waldrand','Zielscheibe mit zwei Pfeilen','Pfeilständer neben der Scheibe','Schutzwand mit Bogen und Köcher','Überdachter Schießstand mit Schild','Wimpel, Ziergiebel und goldener Bogen'],
+  ['Pflegeroutine','Gras neben der Hütte','Zwei Kräutertöpfe','Kräuterbeet mit Gießkanne','Flechtzaun und Wiesenblumen','Lattenzaun mit Blumenampel','Bewachsenes Rankgitter','Rosenbogen über dem Lavendel'],
+  ['Lernkunst','Aussichtspunkt','Handfernrohr auf dem Fels','Messingfernrohr auf einem Stativ','Nachtblaues Fernrohr mit goldenem Stern','Silbernes Fernrohr mit Sternenkarte','Verziertes Fernrohr mit Stellrad','Sternwarte mit Himmelsringen'],
+  ['Scharfsinn','Felswand','Ein Kristall in der Felswand','Gruppe aus Bergkristallen','Gravierter Steinsockel','Bronzearme und kleines Zahnrad','Geschliffener Diamant in Goldfassung','Schwebender Kristall im Zahnradbogen']
+]
+const detailSizes=[285,550,300,342,424,150,380,301,325,246,216]
 async function compareUpgrade(i,g,after=false){
  const index=g?i+6:i
- const [name,, ,step,unit]=(g?talents:buildings)[i]
+ const [name,,,step,unit]=(g?talents:buildings)[i]
  const levels=[...s.build,...s.skills],n=levels[index],before=after||n===6
  const lower=before?n-1:n,upper=lower+1,price=costs(i,g)
- const [cx,cy]=focuses[index],w=detailSizes[index],h=Math.round(w*.78)
+ const [cx,cy]=focuses[index],w=detailSizes[index],h=Math.round(w*(index===9?.65:.78))
  const left=Math.round(Math.min(W-w,Math.max(0,cx-w/2))),top=Math.round(Math.min(H-h,Math.max(0,cy-h/2)))
  const toggle=[lower,upper].map((level,j)=>'<button aria-pressed="'+(level===n)+'" onclick="switchView('+j+')">'+(level===n?'Aktuell':before?'Vorher':'Vorschau')+' · St. '+level+'</button>').join('')
  const action=before?btn('modal.close();panorama()',ic('Eye',16)+'Ganzes Lager','soft wide'):
  btn('buy('+i+','+g+')',s.money<price?'Noch '+(price-Math.floor(s.money))+' Gold nötig':'Ausbauen · '+price+' Gold','primary wide',s.money<price)
- show(name,'<div class="detailCrop">'+[lower,upper].map(level=>'<canvas aria-label="'+name+' · Stufe '+level+'" width="'+w+'" height="'+h+'" '+(n===level?'':'hidden')+'></canvas>').join('')+'</div><div class="gradeBar compare">'+toggle+'</div><p class="xp">'+step*lower+' → '+step*upper+' '+unit+'</p>'+action)
+ modal.classList.remove('panorama')
+ show(name,'<div class="detailCrop">'+[lower,upper].map(level=>'<canvas aria-label="'+name+' · Stufe '+level+'" data-caption="'+lakeStages[index][level+1]+'" width="'+w+'" height="'+h+'" '+(n===level?'':'hidden')+'></canvas>').join('')+'</div><div class="gradeBar compare">'+toggle+'</div><p class="stageName" aria-live="polite">'+lakeStages[index][n+1]+'</p><p class="xp">'+step*lower+' → '+step*upper+' '+unit+'</p>'+action)
  const holder=modal.querySelector('.detailCrop')
  const {set,ranks}=heroLook()
  try{
-   const ids=heroSources(set,ranks).add(1).add(2)
-   const plates={}
-   await Promise.all([...ids].map(async id=>{plates[id]=await loadPlate(id)}))
+   const pair=[lower,upper].map(level=>levels.map((value,k)=>k===index?level:value))
+   const [images,gear]=await Promise.all([lakeImages(...pair),index===0?outfitImages(set,ranks):null])
    if(!holder.isConnected||!modal.open)return
    const frame=surface(W,H)
    for(const [j,canvas] of Array.from(holder.children).entries()){
-     levels[index]=lower+j
-     terrain(plates,levels,caps.filter(t=>t<=sum(levels)).length,frame)
-     paintHero(frame,plates,set,ranks)
+     terrain(images,pair[j],frame)
+     if(gear)paintSitter(frame,gear,set,ranks)
      canvas.getContext('2d').drawImage(frame.canvas,left,top,w,h,0,0,w,h)
      canvas.dataset.painted='yes'
    }
@@ -108,24 +120,26 @@ async function compareUpgrade(i,g,after=false){
  }
 }
 function switchView(k){
- modal.querySelectorAll('.detailCrop canvas').forEach((el,j)=>el.hidden=j!==k)
+ modal.querySelectorAll('.detailCrop canvas').forEach((el,j)=>{
+   el.hidden=j!==k
+   if(j===k)modal.querySelector('.stageName').textContent=el.dataset.caption
+ })
  modal.querySelectorAll('.compare button').forEach((el,j)=>el.setAttribute('aria-pressed',j===k))
 }
 const seq=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
-const position=(x,y,w,h)=>'left:'+x/21.72+'%;top:'+y/7.24+'%;width:'+w/21.72+'%;height:'+h/7.24+'%;'
+const position=(x,y,w,h,W0=W,H0=H)=>'left:'+100*x/W0+'%;top:'+100*y/H0+'%;width:'+100*w/W0+'%;height:'+100*h/H0+'%;'
 function glint(x,y,d,i,cls='glint'){
- return '<i class="'+cls+'" style="'+position(x,y,d,d)+'animation-delay:-'+i*.73+'s"></i>'
+ return '<i class="'+cls+'" style="'+position(x,y,d,d,...(tab===3?[2172,724]:[]))+'animation-delay:-'+i*.73+'s"></i>'
 }
 function decorations(){
  const n=campLevel()
- let v=seq(n-1,i=>glint(695+i*159%439,92+i*47%120,2+i%4,i))
- if(n>=3)v+=seq(Math.floor(n/3),i=>'<i class="comet" style="'+position(738+i*224,68+i*11,116,2)+'animation-delay:-'+(3+i*5.2)+'s"></i>')
- v+=seq(6+3*s.build[0],i=>glint(1427+(i*53)%84,470-(i*29%56)-s.build[0]*5,2+i%4,i,'cinder'))
+ let v=seq(n-1,i=>glint(538+i*109%550,27+i*37%102,2+i%3,i))
+ if(n>=3)v+=seq(Math.floor(n/3),i=>'<i class="comet" style="'+position(621+i*174,52+i*12,98,2)+'animation-delay:-'+(3+i*5.2)+'s"></i>')
+ const fire=s.build[0]
+ v+=seq(3+fire*2,i=>glint(963+(i*19)%35-16,(fire?660:698)-(i*29%36),2+i%3,i,'cinder'))
  return v+[...s.build,...s.skills].map((level,i)=>{
    if(!level)return ''
-   const [x,y]=focuses[i]
-   const size=i<4?264:126
-   return '<i class="upgradeLight u'+i+'" data-tier="'+level+'" style="'+position(x-size/2,y-size/2,size,size)+'"></i>'
+   return '<i class="upgradeLight u'+i+'" data-tier="'+level+'" style="'+position(...lakeFocus[i])+'"></i>'
  }).join('')
 }
 function landscape(cave=false){
@@ -133,20 +147,14 @@ function landscape(cave=false){
  '<div class="world campView">'+(tab<2?campDoors():'')+'<canvas data-camp="panorama" aria-label="Dein Lager am See"></canvas>'+decorations()+'</div>'
 }
 function panorama(i,g){
- $('modal').classList.add('panorama')
+ modal.classList.add('panorama')
  show(i===undefined?'Dein Lager · Stufe '+campLevel():(g?talents:buildings)[i][0]+' · Stufe '+(g?s.skills:s.build)[i],'<div class="viewAll">'+landscape()+'</div>')
  paintCamps()
- let frame=modal.querySelector('.viewAll')
- let x=(focuses[g?i+6:i]?.[0]??1422)/3
- frame.scrollLeft=frame.scrollWidth*x/724-frame.clientWidth/2
- let el=frame.querySelector('.u'+(g?i+6:i))
+ const el=modal.querySelector('.viewAll .u'+(g?i+6:i))
  if(el&&!matchMedia('(prefers-reduced-motion: reduce)').matches)el.animate([{opacity:.9},{opacity:0}],{duration:900})
 }
 function drawHero(){
- let cave=tab===3
- $('hero').className='hero'+(cave?' caveHero':'')
- $('hero').innerHTML='<div class="canvasFrame">'+landscape(cave)+'</div><div class="shade"></div><div class="profile">'+(cave?
- '<div class="level">'+ic('Gem',17)+' Tagesrätsel</div><h1>Rätselhöhle</h1><div class="flex between"><span>'+solved(today())+' / 9 gelöst</span>'+coin(puzzleGold(today())+' Gold')+'</div>'+bar(solved(today()),9):
- '<div class="level">'+art('star',18)+' Level '+level()+'</div><h1><span style="--chars:'+Math.max(1,Array.from(s.name).length)+'">'+esc(s.name)+'</span></h1><div class="flex between"><span><span class="xp">'+s.xp%200+'</span> / 200 XP</span><span>Lvl. '+(level()+1)+'</span></div>'+bar(s.xp%200,200))+'</div>'+
- (cave?'':'<button class="income" onclick="go(1)">'+art('coin',19)+'+'+incomeText()+' Gold / Std. '+ic('ChevronRight',15)+'</button><button onclick="panorama()" class="look" aria-label="Lager vergrößern">'+ic('Eye',18)+' Lager · '+campLevel()+'</button>')
+ if(tab!==3)return lakeHero()
+ $('hero').className='hero caveHero'
+ $('hero').innerHTML='<div class="canvasFrame">'+landscape(true)+'</div><div class="shade"></div><div class="profile"><div class="level">'+ic('Gem',17)+' Tagesrätsel</div><h1>Rätselhöhle</h1><div class="flex between"><span>'+solved(today())+' / 9 gelöst</span>'+coin(puzzleGold(today())+' Gold')+'</div>'+bar(solved(today()),9)+'</div>'
 }

@@ -11,12 +11,14 @@ function headerView(){
  b('settings()',ic('Settings',22)+(link?'<i id="syncDot" class="'+(syncGood?'synced':'')+'" title="'+esc(syncState)+'"></i>':''),'gear','aria-label="Einstellungen"')+'</div>'
 }
 function lakeHero(){
- const pin=(name,action,cls)=>b(action,'<span>'+name+'</span>','poi '+cls)
+ const pin=(name,action,cls,img)=>b(action,art(img,30)+'<span>'+name+'</span>'+ic('ChevronRight',18),'poi '+cls)
+ const upgrade=tab===1
  $('hero').className='hero lake'
- $('hero').innerHTML='<div class="canvasFrame">'+landscape()+'</div><div class="mist"></div>'+
- '<div class="placesOnLake">'+pin('Ausbau','go(1)','mineSign')+pin('Steg',"travel('steg')",'pierSign')+pin('Waldhütte',"travel('home')",'hutSign')+'</div>'+
- b('panorama()',ic('Eye',19),'expandLake','aria-label="Lager vergrößern"')+
- '<div class="lakeInfo"><div><div class="levelLine">'+art('star',18)+'Level '+level()+'</div><h1>'+esc(s.name)+'</h1><div class="lakeXp">'+bar(s.xp%200,200)+'<small>'+s.xp%200+' / 200 XP</small></div></div></div>'
+ $('hero').innerHTML='<div class="canvasFrame">'+landscape()+'</div>'+
+ '<div class="lakeMenu"><div class="lakeInfo"><div class="levelLine">'+art('star',18)+'Level '+level()+'</div><h1>'+esc(s.name)+'</h1><div class="lakeXp">'+bar(s.xp%200,200)+'<small>'+s.xp%200+' / 200 XP</small></div>'+
+ b('panorama()',ic('Eye',19),'expandLake','aria-label="Lager vergrößern"')+'</div>'+
+ '<div class="placesOnLake">'+(upgrade?pin('Zum Lager','go(0)','mineSign','fire'):pin('Ausbau','go(1)','mineSign','fire'))+pin('Steg',"travel('steg')",'pierSign','compass')+pin('Waldhütte',"travel('home')",'hutSign','cabin')+'</div>'+
+ '<div class="lakeIncome">'+art('coin',18)+'+'+incomeText()+' Gold / Std.<span>Lager · '+campLevel()+'</span></div></div>'
 }
 function quickChest(){
  const d=selected(),n=target(),ok=count()>=n
@@ -79,7 +81,7 @@ function render(){
  if(tab===0)lakeHero()
  else if(!$('hero').hidden)drawHero()
  else $('hero').innerHTML=''
- $('paths').innerHTML=tab===1?'<div class="flex between returnLine">'+backCamp()+b("openCoast('lager')",'Sturmwacht · '+sum(s.build)+' / 36 '+ic('ChevronRight',16),'linkLake')+'</div>':''
+ $('paths').innerHTML=tab===1?'<div class="flex between returnLine"><span>Tippe auf einen Ort zum Vergleichen.</span>'+b("openCoast('lager')",'Sturmwacht · '+sum(s.build)+' / 36 '+ic('ChevronRight',16),'linkLake')+'</div>':''
  const main=$('main')
  main.className=tab>=4&&tab!==7?'night journey':tab===3?'cavern':''
  if(tab===0)main.innerHTML=campDesk()

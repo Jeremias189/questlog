@@ -38,13 +38,13 @@ const assets=fs.readdirSync('docs').filter(f=>/\.(webp|png)$/.test(f)).sort((a,b
  const pixels=await p.evaluate(async()=>{
   const sheet=document.getElementById('sheet')
   sheet.replaceChildren();sheet.style.gridTemplateColumns='repeat(7,178px)'
-  const plates=await Promise.all([0,1,2].map(loadPlate)),ctx=surface(W,H),result=[]
+  const plates=await lakeImages([0,1,2,3,4,5,6,0,0,3]),ctx=surface(W,H),result=[]
   for(let i=0;i<11;i++){
    let prev
    const [x,y]=focuses[i]
    const side=[250,550,480,555,340,175,225,222,266,267,254][i]
    for(let j=0;j<=6;j++){
-    const levels=Array(11).fill(0);levels[i]=j;terrain(plates,levels,1,ctx)
+    const levels=Array(11).fill(0);levels[i]=j;terrain(plates,levels,ctx)
     const left=Math.min(W-side,Math.max(0,x-side/2)),top=Math.min(H-side,Math.max(0,y-side/2))
     const sample=surface(side,side)
     sample.drawImage(ctx.canvas,-left,-top)
@@ -74,9 +74,9 @@ const assets=fs.readdirSync('docs').filter(f=>/\.(webp|png)$/.test(f)).sort((a,b
    const set=[0,5,10],ranks=[1,1,1]
    set[slot]+=i;ranks[slot]=j
    for(const k of heroSources(set,ranks))plates[k]=await loadPlate(k)
-   ctx.drawImage(plates[0],0,0);paintHero(ctx,plates,set,ranks)
+   terrain(await lakeImages([]),Array(11).fill(0),ctx);paintSitter(ctx,plates,set,ranks)
    const part=surface(328,328)
-   part.drawImage(ctx.canvas,-1130,-300)
+   part.drawImage(ctx.canvas,714,548,237,237,0,0,328,328)
    part.canvas.style.width='136px'
    sheet.append(part.canvas)
   }

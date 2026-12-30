@@ -1,8 +1,14 @@
 function campDoors(){
- return b("modal.close();travel('home')",'','campDoor','aria-label="Waldhütte betreten"')+
-  b("modal.close();travel('steg')",'','campDock','aria-label="Zum Steg"')+
- b("modal.close();compareUpgrade(0,0)",'','campFire','aria-label="Lagerfeuer ausbauen"')+
- b("modal.close();go(4)",'','campMan','aria-label="Ausrüstung wechseln"')
+ const spots=lakeHits.map((box,index)=>{
+   const skill=index>=6?1:0,i=index-skill*6
+   const [name]=(skill?talents:buildings)[i]
+   let label=name+' ausbauen',action='compareUpgrade('+i+','+skill+')'
+   if(tab===0&&index===1){label='Waldhütte betreten';action="travel('home')"}
+   if(tab===0&&index===4){label='Zum Steg';action="travel('steg')"}
+   const cls=({0:'campFire',1:'campDoor',4:'campDock'})[index]||'campSpot'
+   return b('modal.close();'+action,'',cls,'style="'+position(...box)+'" title="'+label+'" aria-label="'+label+'"')
+ }).join('')
+ return spots+b('modal.close();go(4)','','campMan','aria-label="Ausrüstung wechseln" title="Ausrüstung wechseln" style="'+position(700,581,174,212)+'"')
 }
 function backCamp(){return b('go(0)',ic('TentTree')+'Zum Lager')}
 function heading(label,action=backCamp()){return '<div class="heading line"><h1>'+label+'</h1>'+action+'</div>'}

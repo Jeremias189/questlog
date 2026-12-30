@@ -8,6 +8,8 @@ Tagesquests, drei Rätselspiele, ein ausbaubares Lager und ein Shop. Die neutral
 
 Das Lager am See ist der Startbildschirm. Tippe auf **Ausbau**, **Waldhütte** oder **Steg**, auf das Feuer für den Stufenvergleich oder auf die Figur für den Shop. Unter dem Lager stehen die ersten drei offenen Tagesquests, die Truhe und dein nächstes Ziel. **Quests** öffnet die vollständige Liste mit dem heutigen Tag und den drei Nachtragstagen.
 
+Im **Ausbau** kannst du alle sechs Gebäude und fünf Fähigkeiten direkt im Bild oder in der Liste auswählen. Jede der 66 Verbesserungen verändert ihren eigenen Ort. Das Fernrohr gehört zu **Fähigkeiten → Lernkunst** und steht links oben auf dem Felsen. In der Vorschau wechselst du kostenlos zwischen zwei benachbarten Stufen. Erst **Ausbauen** gibt Gold aus. Die Sturmwacht öffnet nach 36 Gebäudestufen.
+
 Nach dem Update Questlog auf allen verbundenen Geräten einmal neu laden. Die bisherige Adresse, der Geräteschlüssel und der Speicherort bleiben gleich. Alte Versionen können den Abgleich bei einem Kauf mit Reiseschuppen pausieren. Die neue Fassung führt die zwischenzeitlichen Änderungen beim nächsten Abgleich zusammen.
 
 Das Spiel merkt sich den Fortschritt im Browser. Bei eingerichteter Synchronisation erscheint unter **Einstellungen** der Status **Synchronisiert**. Auf dem ersten Gerät unter **Geräte verbinden** den Code anzeigen und auf dem zweiten Gerät dort eingeben. Die Eingabe ersetzt den dort aktiven Spielstand nach Bestätigung. Wer den Code kennt, kann das Spiel lesen und verändern. Den Code privat aufbewahren. Geräte mit voneinander getrennten Browserprofilen werden einzeln verbunden.

@@ -217,3 +217,27 @@ function mantle(c,plates,cloak,n,rect){
    layer.clearRect(w*.92,h*.58,w*.08,h*.42)
  })
 }
+
+// The log is empty. Paint the actual equipped figure on it without importing
+// the old lake, fire or hood under a new helmet. Use the same rear-view
+// equipment frames and grades as the pier, fitting room and arenas.
+function paintSitter(c,gear,[cloak,head,load],[robeRank,headRank,loadRank]){
+ const body=surface(180,270)
+ const rightSide='M101 150L125 135L136 139L144 148L148 151L151 164L164 172L164 180L168 189L167 202L164 206L167 212L162 218L142 220L132 217L119 224L100 218Z'
+ fittedPatch(body,rightSide,gear[0])
+ if(robeRank===1){
+   const cloth=surface(180,270)
+   fittedPatch(cloth,'M8 234L17 222L28 215L41 202L40 171L50 154L61 151L62 145L72 137L129 136L139 140L124 151L120 168L114 202L104 220L92 238L79 259L56 257L46 253L26 250L15 241Z',gear[0])
+   if(cloak)hoodDye(cloth,cloak)
+   body.drawImage(cloth.canvas,0,0)
+   cloth.canvas.width=1
+ }else mantle(body,gear,cloak,robeRank,[4,131,144,135])
+ paintHead(body,gear,cloak,head-5,headRank,true)
+ paintLoad(body,gear,load-10,loadRank,robeRank>1)
+ c.save()
+ c.shadowColor='#210e1fc9';c.shadowBlur=3;c.shadowOffsetY=3
+ c.imageSmoothingQuality='high'
+ c.drawImage(body.canvas,766,585,112,168)
+ c.restore()
+ body.canvas.width=1
+}

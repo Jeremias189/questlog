@@ -27,6 +27,8 @@ function sprite(sheet,i,side){
 // atlas is fetched only by views that need the remaining unique illustrations.
 const smallSprites={sword:'sword',coin:'i8',fire:'flamme',star:'star',book:'book',gym:'sport',drop:'care',learn:'i5',chart:'trade',chest:'chest'}
 function art(k,size=34){
+ // Same two sprites as ground6.png, packaged separately for the lake shortcuts.
+ if(k==='cabin'||k==='compass')return '<img class="sprite miniArt" style="--side:'+size+'px" width="'+size+'" height="'+size+'" src="lager-'+(k==='cabin'?'huette':'kompass')+'.webp" alt="">'
  if(smallSprites[k])return '<img class="sprite miniArt" style="--side:'+size+'px" width="'+size+'" height="'+size+'" src="sturm-'+smallSprites[k]+'.webp" alt="">'
  if(k==='sunPotion'||k==='moonPotion')return sprite('potions',k==='sunPotion'?0:1,size)
  return sprite('jewels',['sword','coin','fire','star','book','gym','drop','learn','chart','chest','opened','cabin','runes','compass','sky','cup'].indexOf(k),size)
