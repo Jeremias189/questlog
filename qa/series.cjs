@@ -40,8 +40,8 @@ async function run(browser,width,height){
  await tap('read')
  assert.equal(await index(),original)
  assert.match(await read.innerText(),/20 \/ 40 Seiten/)
- assert.match(await read.innerText(),/53 XP/)
- assert.equal(await read.locator('.gold').innerText(),'+27')
+ assert.match(await read.innerText(),/42 XP/)
+ assert.equal(await read.locator('.gold').innerText(),'+21')
  await screen('next')
  await detail()
  await p.locator('.seriesTable summary').tap()
@@ -50,18 +50,18 @@ async function run(browser,width,height){
  await screen('tiers')
  await p.fill('#pages','65')
  assert.match(await p.locator('.seriesProgress').innerText(),/Noch 15 Seiten bis 80/)
- assert.match(await p.locator('#seriesDelta').innerText(),/124 XP.*63 Gold/)
+ assert.match(await p.locator('#seriesDelta').innerText(),/86 XP.*43 Gold/)
  await save()
  assert.match(await read.innerText(),/65 \/ 80 Seiten/)
- assert(await p.evaluate(()=>s.xp===164&&s.money===83&&count()===1&&milestones().pages===65))
+ assert(await p.evaluate(()=>s.xp===126&&s.money===63&&count()===1&&milestones().pages===65))
  await detail()
  await p.getByText('Letzte Etappe zurücknehmen').tap()
- assert(await p.evaluate(()=>s.xp===93&&s.money===47&&today().pages===40))
+ assert(await p.evaluate(()=>s.xp===82&&s.money===41&&today().pages===40))
  await tap('read')
  await tap('study')
  await tap('market')
  await p.evaluate(()=>{toggle('sport');claim()})
- assert(await p.evaluate(()=>today().claimed&&count()===4&&s.xp===344&&s.money===248))
+ assert(await p.evaluate(()=>today().claimed&&count()===4&&s.xp===306&&s.money===228))
  const total=await p.evaluate(()=>{
    for(const id of ['read','market','study']){
      for(let i=0;i<10;i++){
@@ -73,7 +73,7 @@ async function run(browser,width,height){
    checkSave(s)
    return [s.xp,s.money,count(),milestones().pages,milestones().trade,activePerks().has(2),coastRead(s,day).perks[2]]
  })
- assert.deepEqual(total,[5643,2894,4,200,1,true,true])
+ assert.deepEqual(total,[1480,815,4,200,1,true,true])
  await p.reload()
  assert(await p.evaluate(()=>!warning&&!protectedSave&&today().studyMinutes===200&&today().tradingMinutes===200&&today().pages===200))
  await p.evaluate(()=>openJournal())
@@ -85,7 +85,7 @@ async function run(browser,width,height){
    saveSeries('market',-1)
    saveSeries('study',5.5)
  })
- assert(await p.evaluate(()=>today().pages===180&&today().studyMinutes===200&&today().tradingMinutes===200&&s.xp===5110&&s.money===2628))
+ assert(await p.evaluate(()=>today().pages===180&&today().studyMinutes===200&&today().tradingMinutes===200&&s.xp===1422&&s.money===786))
  await detail()
  await p.fill('#pages','0')
  await save()
@@ -98,6 +98,23 @@ async function run(browser,width,height){
  await tap('read')
  assert.match(await read.innerText(),/20 \/ 40 Seiten/)
  await screen('camp')
+ // Replay a save from the previous release, then advance, undo and replay.
+ assert(await p.evaluate(()=>{
+   const d=today()
+   d.pages=40;s.xp+=53;s.money+=27
+   const x=s.xp,g=s.money
+   checkSave(s)
+   saveSeries('read',60)
+   if(s.xp!==x+44||s.money!==g+22||d.legacyStages.read!==2)return false
+   saveSeries('read',40)
+   if(s.xp!==x||s.money!==g)return false
+   saveSeries('read',20)
+   if(s.xp!==x-53||s.money!==g-27)return false
+   saveSeries('read',40)
+   return s.xp===x-11&&s.money===g-6&&d.legacyStages.read===0
+ }))
+ await p.reload()
+ assert(await p.evaluate(()=>!warning&&!protectedSave&&dailyPay(today(),'read').gold===41))
  assert.deepEqual(errors,[])
  await ctx.close()
  console.log(width+'px · 10 tiers, payout, undo, chest, reload, backfill, midnight, camp OK')

@@ -87,7 +87,7 @@ const path=require('node:path')
   paused=false
   await sync(a);await sync(z);await sync(a);await sync(z)
   for(const device of [a,z]){
-    assert.deepEqual(await device.evaluate(()=>[today().pages,s.xp,s.money,count()]),[65,baseline[0]+124,baseline[1]+63,6])
+    assert.deepEqual(await device.evaluate(()=>[today().pages,s.xp,s.money,count()]),[65,baseline[0]+86,baseline[1]+43,6])
   }
   console.log('concurrent 40 and 65 pages synced to 65, with exactly two bonus payouts')
   await a.clock.setFixedTime(new Date('2027-03-27T23:00:02Z'))

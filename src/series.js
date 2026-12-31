@@ -12,13 +12,33 @@ function seriesValue(d,id){
 }
 const legacyJournal=(d,id)=>id==='market'&&!!d.done.market&&!d.tradingMinutes
 function stagePay(xp,gold,index){
+ return {xp:xp+2*index,gold:gold+index}
+}
+// Unmarked multi-stage saves paid the former rates. Keep that prefix intact
+// when adding new stages, and shorten it on undo so it cannot be earned again.
+function legacyPaid(d,id){
+ const count=seriesCount(seriesValue(d,id))
+ return count<2?0:Math.min(count,d.legacyStages?.[id]??count)
+}
+function recordRates(d,id,paid){
+ const count=seriesCount(seriesValue(d,id))
+ if(count>1&&paid<count){
+   d.legacyStages??={}
+   d.legacyStages[id]=paid
+ }else if(d.legacyStages){
+   delete d.legacyStages[id]
+   if(!Object.keys(d.legacyStages).length)delete d.legacyStages
+ }
+}
+function recordedPay(xp,gold,index,legacy){
+ if(index>=legacy)return stagePay(xp,gold,index)
  const scale=(4/3)**index
  return {xp:Math.round(xp*scale),gold:Math.round(gold*scale)}
 }
-function totalPay(xp,gold,count){
+function totalPay(xp,gold,count,legacy=0){
  const result={xp:0,gold:0}
  for(let i=0;i<count;i++){
-   const pay=stagePay(xp,gold,i)
+   const pay=recordedPay(xp,gold,i,legacy)
    result.xp+=pay.xp
    result.gold+=pay.gold
  }
@@ -29,7 +49,7 @@ function dailyPay(d,id){
  if(!xp)return {xp:0,gold:0}
  const gold=d.gold?.[id]??xp/2
  if(!counterFor(id))return {xp,gold}
- return totalPay(xp,gold,Math.max(1,seriesCount(seriesValue(d,id))))
+ return totalPay(xp,gold,Math.max(1,seriesCount(seriesValue(d,id))),legacyPaid(d,id))
 }
 function seriesInfo(t,d=selected()){
  const id=t.id,amount=seriesValue(d,id),count=seriesCount(amount)
@@ -69,13 +89,15 @@ function saveSeries(id,amount){
  const t=task(id),key=counterFor(id),d=selected()
  if(!key||!t||legacyJournal(d,id)||!Number.isInteger(amount)||amount<0||amount>seriesLimit)return
  const before=dailyPay(d,id),count=seriesCount(amount)
- const after=totalPay(t.xp,t.gold,count)
+ const legacy=legacyPaid(d,id)
+ const after=totalPay(t.xp,t.gold,count,legacy)
  const xp=after.xp-before.xp,gold=after.gold-before.gold
  if(done(id)&&!count&&d.claimed&&Object.keys(d.done).length<=target())return seriesProblem('Dieses Tagesziel zählt für die bereits geöffnete Tagestruhe.')
  tick()
  if(s.money+gold<0||s.xp+xp<0)return seriesProblem('Diese Belohnung wurde schon ausgegeben.')
  const old=level()
  d[key]=amount
+ recordRates(d,id,legacy)
  if(!count){
    delete d.done[id]
    if(d.gold)delete d.gold[id]
@@ -98,8 +120,9 @@ function seriesDetail(t){
  const name=id==='read'?'Gelesene Seiten':id==='study'?'Lernminuten':'Trading-Minuten'
  const sub=id==='study'&&t.sub==='20 Minuten'?'':t.sub
  const dateLabel=view===day?'Heute':weekday(view)+', '+shortDate(view)
+ const legacy=legacyPaid(selected(),id)
  const rows=Array.from({length:10},(_,i)=>{
-   const pay=stagePay(t.xp,t.gold,i)
+   const pay=recordedPay(t.xp,t.gold,i,legacy)
    return '<div class="seriesTier '+(i<count?'paid':i===count?'next':'')+'"><span>'+(i<count?'✓ ':'')+(i+1)*seriesStep+' '+unit+'</span><b class="xp">+'+pay.xp+' XP</b>'+coin('+'+pay.gold)+'</div>'
  }).join('')
  show(title,'<p>'+dateLabel+(sub?' · '+esc(sub):'')+'</p>'+
@@ -111,7 +134,7 @@ function seriesDetail(t){
  '<p role="status" id="seriesDelta"></p><div class="stack">'+
  btn("progress('"+id+"')",'Fortschritt speichern','primary')+
  (count?btn("submitSeries('"+id+"',true)",'Letzte Etappe zurücknehmen'):'')+'</div>'+
- '<details class="seriesTable"><summary>Alle 10 Belohnungen</summary><p>Ab 20 zählt dein Tagesziel. Jede weitere Etappe ist freiwillig und gibt ein Drittel mehr XP und Gold. Wir runden erst bei der Auszahlung.</p>'+rows+'</details>'+
+ '<details class="seriesTable"><summary>Alle 10 Belohnungen</summary><p>Ab 20 zählt dein Tagesziel. Pro weiterer Etappe steigt die Belohnung um 2 XP und 1 Gold.'+(legacy?' Bereits ausgezahlte Etappen behalten ihren bisherigen Wert.':'')+'</p>'+rows+'</details>'+
  (view===day?btn("edit('"+id+"')",ic('Pencil',16)+'Quest bearbeiten','soft wide'):''))
 }
 function previewSeries(id){
@@ -120,7 +143,7 @@ function previewSeries(id){
  const amount=input.valueAsNumber,delta=$('seriesDelta')
  if(!Number.isInteger(amount)||amount<0||amount>200){delta.textContent='Gib eine ganze Zahl von 0 bis 200 ein.';return}
  modal.querySelector('.seriesProgress').innerHTML=seriesMeter(amount,id==='read'?'Seiten':'Minuten')
- const after=totalPay(t.xp,t.gold,seriesCount(amount)),before=dailyPay(selected(),id)
+ const after=totalPay(t.xp,t.gold,seriesCount(amount),legacyPaid(selected(),id)),before=dailyPay(selected(),id)
  const xp=after.xp-before.xp,gold=after.gold-before.gold,sign=xp>0?'+':''
  delta.textContent=xp?sign+xp+' XP · '+sign+gold+' Gold':''
 }

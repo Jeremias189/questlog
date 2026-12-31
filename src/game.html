@@ -272,6 +272,12 @@ function checkSave(x){
 if(!x||typeof x!=='object'||typeof x.days!=='object'||Array.isArray(x.days)||typeof x.edits!=='object')throw Error()
 if(!Array.isArray(x.build)||!Array.isArray(x.extra)||!x.extra.every(a=>Array.isArray(a)&&typeof a[0]==='string')||![x.money,x.stamp,x.xp,...x.build].every(n=>Number.isFinite(n)&&n>=0)||![3,6].includes(x.build.length)||!Array.isArray(x.hide)||!x.extra.every(a=>/^q\d+$/.test(a[0])&&a[3]==='star'&&a[5]===30)||!x.days||!x.edits||typeof x.name!=='string')throw Error()
 for(let d of Object.values(x.days)){if(d.notes&&!Array.isArray(d.notes)||!d.done||!d.steps||['pm','am'].some(k=>d.steps[k]&&!Array.isArray(d.steps[k]))||!Number.isInteger(d.pages)||d.pages<0||d.pages>seriesLimit||d.sport&&typeof d.sport!=='string')throw Error()
+ if(d.legacyStages!==undefined){
+   if(!d.legacyStages||typeof d.legacyStages!=='object'||Array.isArray(d.legacyStages))throw Error()
+   for(const [id,n] of Object.entries(d.legacyStages)){
+     if(!counterFor(id)||!Number.isInteger(n)||n<0||n>seriesCount(seriesValue(d,id)))throw Error()
+   }
+ }
  for(const [id,key] of Object.entries(seriesKeys)){
    const n=d[key]
    if(n===undefined)continue

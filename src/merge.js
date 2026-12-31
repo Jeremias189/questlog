@@ -18,6 +18,7 @@ function mergeProgress(base,local,remote){
      const n=seriesValue(source,id)
      if(n||key==='pages')d[key]=n
      else delete d[key]
+     recordRates(d,id,legacyPaid(source,id))
    }
    if(!source.done?.[id])return
    d.done[id]=source.done[id]
@@ -27,7 +28,7 @@ function mergeProgress(base,local,remote){
    const d={...emptyDay(),done:{},gold:{},puzzles:{...l.puzzles,...r.puzzles},claimed:!!(l.claimed||r.claimed)}
    if(d.claimed)d.chestGold=(r.claimed?r:l).chestGold??100
    for(const id of keys(b.done,l.done,r.done,seriesKeys)){
-     const record=v=>[v.done?.[id],v.gold?.[id],counterFor(id)?seriesValue(v,id):0]
+     const record=v=>[v.done?.[id],v.gold?.[id],counterFor(id)?seriesValue(v,id):0,counterFor(id)?legacyPaid(v,id):0]
      const original=record(b),left=record(l),right=record(r)
      const source=eq(original,left)?r:eq(original,right)||left[2]>right[2]?l:r
      copyQuest(d,source,id)
