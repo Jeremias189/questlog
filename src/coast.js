@@ -83,7 +83,7 @@ function coastRead(v,d){
  const miles=open?Math.min(c.built[1]?6:2,Math.max(0,m.tasks-c.start-c.runs*6)):0
  const done=v.days[d]?.done||{},types=[0,1,2]
  const counts=types.map(i=>Object.entries(c.mail).filter(([key,j])=>j===i&&coastDone(v,key,i)).length)
- const perks=['read','sport','market','pm'].map(k=>!!done[k]&&(k!=='market'||v.days[d].tradingMinutes===20))
+ const perks=['read','sport','market','pm'].map(k=>!!done[k]&&(k!=='market'||v.days[d].tradingMinutes>=20))
  const levels=Array.from({length:18},(_,k)=>coastLevel(v,k))
  return {c,level,open,miles,counts,perks,levels,kit:coastKit(v),money:Math.floor(v.money),scales:scales(c),
   d,chosen:c.mail[d]??-1,done:types.map(i=>coastDone(v,d,i)),beaten:v.realm.wins.map(Boolean),

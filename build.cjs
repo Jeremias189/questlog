@@ -1,6 +1,6 @@
 const fs=require('node:fs')
 let html=fs.readFileSync('src/game.html','utf8')
-for(const part of ['style.css','lake.js','lake.css','night.css','adventure.css','realm.js','battle.js','lodge.js','armory.js','sprites.js','camp.js','scenery.js','attire.js','voyage.js','outfit.js','puzzle.js','coast.js','merge.js','sync.js','transfer.js']){
+for(const part of ['style.css','lake.js','lake.css','night.css','adventure.css','realm.js','battle.js','lodge.js','armory.js','sprites.js','camp.js','scenery.js','attire.js','voyage.js','outfit.js','puzzle.js','coast.js','series.js','merge.js','sync.js','transfer.js']){
   html=html.replace('@'+part,()=>fs.readFileSync('src/'+part,'utf8'))
 }
 // Ship the chapter with index.html so a cached script cannot target a newer save.

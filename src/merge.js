@@ -10,26 +10,36 @@ function mergeProgress(base,local,remote){
  const union=(l,r)=>[...new Set([...r,...l])]
  const flags=(b=[],l=[],r=[])=>union(l,r).filter(id=>pick(b.includes(id),l.includes(id),r.includes(id)))
  const mapping=(b,l,r)=>Object.fromEntries(keys(b,l,r).map(id=>[id,pick(b?.[id],l?.[id],r?.[id])]).filter(([,v])=>v!==undefined))
+ // A counter and its first payout are one unit. Concurrent sessions report
+ // cumulative totals, so two devices reporting 40 and 60 mean 60, not 100.
+ function copyQuest(d,source,id){
+   const key=counterFor(id)
+   if(key){
+     const n=seriesValue(source,id)
+     if(n||key==='pages')d[key]=n
+     else delete d[key]
+   }
+   if(!source.done?.[id])return
+   d.done[id]=source.done[id]
+   d.gold[id]=source.gold?.[id]??source.done[id]/2
+ }
  function dayMerge(b={},l={},r={}){
    const d={...emptyDay(),done:{},gold:{},puzzles:{...l.puzzles,...r.puzzles},claimed:!!(l.claimed||r.claimed)}
    if(d.claimed)d.chestGold=(r.claimed?r:l).chestGold??100
-   for(const id of keys(b.done,l.done,r.done)){
-     const source=eq(b.done?.[id],l.done?.[id])?r:eq(b.done?.[id],r.done?.[id])?l:r
-     if(source.done?.[id]){
-       d.done[id]=source.done[id]
-       d.gold[id]=source.gold?.[id]??source.done[id]/2
-     }
+   for(const id of keys(b.done,l.done,r.done,seriesKeys)){
+     const record=v=>[v.done?.[id],v.gold?.[id],counterFor(id)?seriesValue(v,id):0]
+     const original=record(b),left=record(l),right=record(r)
+     const source=eq(original,left)?r:eq(original,right)||left[2]>right[2]?l:r
+     copyQuest(d,source,id)
    }
    // Concurrent undos cannot invalidate a chest already paid on one device.
    // Preserve only as many completed quests as that claim required.
    if(d.claimed){
      const owner=r.claimed?r:l, floor=Math.min(4,Object.keys(owner.done||{}).length)
-     for(const [id,xp] of Object.entries(owner.done||{})){
+     for(const id of Object.keys(owner.done||{})){
        if(Object.keys(d.done).length>=floor)break
        if(id in d.done)continue
-       d.done[id]=xp
-       d.gold[id]=owner.gold?.[id]??xp/2
-       if(id==='market'&&owner.tradingMinutes)d.tradingMinutes=20
+       copyQuest(d,owner,id)
      }
    }
    for(const id of ['am','pm']){
@@ -39,10 +49,6 @@ function mergeProgress(base,local,remote){
    }
    const notes=flags(b.notes,l.notes,r.notes)
    if(notes.length)d.notes=notes
-   d.pages=d.done.read?20:Math.min(19,pick(b.pages||0,l.pages||0,r.pages||0))
-   // An older completed journal entry carries a reward but no trading time.
-   const minutes=pick(b.tradingMinutes||0,l.tradingMinutes||0,r.tradingMinutes||0)
-   if(minutes)d.tradingMinutes=d.done.market?20:Math.min(19,minutes)
    const sport=pick(b.sport,l.sport,r.sport)
    if(d.done.sport&&(sport||r.sport||l.sport))d.sport=sport||r.sport||l.sport
    return d
@@ -66,7 +72,10 @@ function mergeProgress(base,local,remote){
  function ledger(v){
    let xp=0,net=0
    for(const d of Object.values(v.days)){
-     for(const [id,value] of Object.entries(d.done)){xp+=value;net+=d.gold?.[id]??value/2}
+     for(const id of Object.keys(d.done)){
+       const paid=dailyPay(d,id)
+       xp+=paid.xp;net+=paid.gold
+     }
      if(d.claimed){xp+=50;net+=d.chestGold??100}
      net+=sum(Object.values(d.puzzles||{}))
    }
@@ -96,11 +105,8 @@ function mergeProgress(base,local,remote){
    for(const [id,d] of Object.entries(remote.days)){
      const localDay=result.days[id]
      for(const quest of Object.keys(d.done)){
-       if(localDay.done[quest])continue
-       localDay.done[quest]=d.done[quest]
-       localDay.gold[quest]=d.gold?.[quest]??d.done[quest]/2
-       if(quest==='read')localDay.pages=20
-       if(quest==='market'&&d.tradingMinutes)localDay.tradingMinutes=20
+       if(localDay.done[quest]&&dailyPay(localDay,quest).gold>=dailyPay(d,quest).gold)continue
+       copyQuest(localDay,d,quest)
      }
    }
    if(result.coast)repairCoast(result,remote.coast||blankCoast())

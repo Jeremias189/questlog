@@ -69,9 +69,11 @@ function lakePlaces(){
 function campDesk(){
  const all=tasks(),open=all.filter(t=>!done(t.id)).sort((a,b)=>a.time-b.time)
  const active=all.length-open.length
+ const first=open.slice(0,3)
+ const quick=all.filter(t=>first.includes(t)||done(t.id)&&!questFinished(t)).sort((a,b)=>a.time-b.time)
  return '<section class="daydesk"><div class="flex between"><div class="label"><h2>Tagesquests</h2><span class="count">'+active+' / '+all.length+'</span></div>'+
  b('openJournal()','Alle Quests '+ic('ChevronRight',16),'linkLake')+'</div>'+
- (open.length?open.slice(0,3).map(questRow).join(''):b(all.length?'openJournal()':'edit()',art('star',43)+(all.length?'Alle Quests geschafft':'Erste Quest anlegen'),'soft wide'))+
+ (quick.length?quick.map(questRow).join(''):b(all.length?'openJournal()':'edit()',art('star',43)+(all.length?'Alle Quests geschafft':'Erste Quest anlegen'),'soft wide'))+
  quickChest()+'</section><aside>'+nextGoal()+lakePlaces()+'</aside>'
 }
 function render(){

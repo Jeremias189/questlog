@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 
 const load=name=>readFileSync('src/'+name+'.js','utf8')
 function game(){
- return new Function(['camp','outfit','realm','coast','merge'].map(load).join('\n')+`
+ return new Function(['camp','outfit','realm','coast','series','merge'].map(load).join('\n')+`
  const d='2026-12-28'
  const emptyDay=()=>({done:{},steps:{},pages:0,claimed:false})
  function updateQuestPlan(){}

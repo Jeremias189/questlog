@@ -259,3 +259,20 @@ body .night .gearMode button{flex:none;font-size:13px;padding:7px 12px}
  .night .gearCompare th,.night .gearCompare td{padding-block:3px}
  .night p.gearDescription{margin-block:5px}
 }
+
+/* A daily goal stays complete while optional stages advance in its row. */
+main .row.nextStep{background:linear-gradient(112deg,#30234c,#1e2035);border-color:#9574dc}
+.seriesRow .mint,.seriesTier.paid>span:first-child{color:#7fe4c8}
+.seriesRow .reward,.seriesTier{font-variant-numeric:tabular-nums;white-space:nowrap}
+.seriesRow .reward{flex:none}
+.seriesRow .details>span:last-child{min-width:0}
+.seriesLabel{display:block;color:#cebfef;font-size:14px}
+.seriesProgress small{display:block;margin-top:8px}
+.seriesTable{margin:14px 0;border-block:1px solid var(--line);padding:3px 0}
+.seriesTable summary{padding:13px 0;color:#c5afff;cursor:pointer;font-weight:700}
+.seriesTier{display:grid;grid-template-columns:1fr auto minmax(74px,auto);align-items:center;padding:9px 5px;gap:6px;font-size:13px}
+.seriesTier .gold{justify-self:end}
+.seriesTier.next{background:#33264f;border-radius:8px}
+#seriesDelta:empty{display:none}
+#seriesDelta{color:#ddc7ff}
+@media(max-width:365px){main .seriesRow{gap:4px;padding-inline:8px}.seriesTier{font-size:12px;gap:3px}}

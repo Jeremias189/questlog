@@ -28,7 +28,7 @@ const relics=[
 ]
 
 let page='map',dialogMode='',fight=null,hard=false
-const activePerks=()=>new Set([0,1,2,3].filter(i=>today().done[['read','sport','market','pm'][i]]&&(i!==2||today().tradingMinutes===20)))
+const activePerks=()=>new Set([0,1,2,3].filter(i=>today().done[['read','sport','market','pm'][i]]&&(i!==2||today().tradingMinutes>=20)))
 function resetJourney(){
  fight=null;quiz=null;closePop();roomDraft=null;discovery=[];page='map'
 }

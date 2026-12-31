@@ -1237,6 +1237,23 @@ body .night .gearMode button{flex:none;font-size:13px;padding:7px 12px}
  .night p.gearDescription{margin-block:5px}
 }
 
+/* A daily goal stays complete while optional stages advance in its row. */
+main .row.nextStep{background:linear-gradient(112deg,#30234c,#1e2035);border-color:#9574dc}
+.seriesRow .mint,.seriesTier.paid>span:first-child{color:#7fe4c8}
+.seriesRow .reward,.seriesTier{font-variant-numeric:tabular-nums;white-space:nowrap}
+.seriesRow .reward{flex:none}
+.seriesRow .details>span:last-child{min-width:0}
+.seriesLabel{display:block;color:#cebfef;font-size:14px}
+.seriesProgress small{display:block;margin-top:8px}
+.seriesTable{margin:14px 0;border-block:1px solid var(--line);padding:3px 0}
+.seriesTable summary{padding:13px 0;color:#c5afff;cursor:pointer;font-weight:700}
+.seriesTier{display:grid;grid-template-columns:1fr auto minmax(74px,auto);align-items:center;padding:9px 5px;gap:6px;font-size:13px}
+.seriesTier .gold{justify-self:end}
+.seriesTier.next{background:#33264f;border-radius:8px}
+#seriesDelta:empty{display:none}
+#seriesDelta{color:#ddc7ff}
+@media(max-width:365px){main .seriesRow{gap:4px;padding-inline:8px}.seriesTier{font-size:12px;gap:3px}}
+
 </style></head>
 <body><header><div class="wrap flex between" id="head"></div></header>
 <div class="wrap"><section class="hero" id="hero"></section><div id="paths"></div><main id="main"></main></div>
@@ -1298,7 +1315,7 @@ const starterPlan={
  ['read','20 Seiten lesen','Dein Buch','book',2,40],
  ['sport','Sport machen','Dein Training','gym',2,60],
  ['am','Skincare am Morgen','Morgenroutine','drop',1,20],
- ['study','Lernen','25 Minuten','learn',2,40],
+ ['study','Lernen','20 Minuten','learn',2,40],
  tradingQuest,
  ['pm','Skincare am Abend','', 'drop',3,20]],
  morning:['Gesicht waschen','Eincremen'],evening:['Gesicht reinigen','Eincremen'],special:[],
@@ -1306,6 +1323,9 @@ const starterPlan={
 }
 const plan=()=>s.plan||starterPlan
 function updateQuestPlan(){
+ const study=s.plan?.tasks.find(t=>t[0]==='study')
+ if(study?.[2]==='25 Minuten')study[2]='20 Minuten'
+ if(s.edits.study?.sub==='25 Minuten')delete s.edits.study.sub
  const old=s.plan?.tasks.find(t=>t[0]==='market')
  if(!old||!/journal/i.test(old[2]))return
  const [title,sub]=old.slice(1,3)
@@ -1424,7 +1444,7 @@ function milestones(state=s){
  const games=Array.from({length:9},(_,i)=>ds.filter(d=>d.puzzles?.[i]>0).length)
  return {
   pages:sum(ds.map(d=>d.pages)),read:byQuest('read'),sport:byQuest('sport'),study:byQuest('study'),
-  trade:ds.filter(d=>d.done.market&&d.tradingMinutes===20).length,am:byQuest('am'),pm:byQuest('pm'),
+  trade:ds.filter(d=>d.done.market&&d.tradingMinutes>=20).length,am:byQuest('am'),pm:byQuest('pm'),
   tasks:sum(ds.map(d=>Object.keys(d.done).length)),trios:ds.filter(d=>Object.keys(d.done).length>=3).length,
   chests:ds.filter(d=>d.claimed).length,games,puzzles:sum(games),
   logic:sum(games.slice(0,3)),paths:sum(games.slice(3,6)),echo:sum(games.slice(6)),
@@ -2588,7 +2608,7 @@ function coastRead(v,d){
  const miles=open?Math.min(c.built[1]?6:2,Math.max(0,m.tasks-c.start-c.runs*6)):0
  const done=v.days[d]?.done||{},types=[0,1,2]
  const counts=types.map(i=>Object.entries(c.mail).filter(([key,j])=>j===i&&coastDone(v,key,i)).length)
- const perks=['read','sport','market','pm'].map(k=>!!done[k]&&(k!=='market'||v.days[d].tradingMinutes===20))
+ const perks=['read','sport','market','pm'].map(k=>!!done[k]&&(k!=='market'||v.days[d].tradingMinutes>=20))
  const levels=Array.from({length:18},(_,k)=>coastLevel(v,k))
  return {c,level,open,miles,counts,perks,levels,kit:coastKit(v),money:Math.floor(v.money),scales:scales(c),
   d,chosen:c.mail[d]??-1,done:types.map(i=>coastDone(v,d,i)),beaten:v.realm.wins.map(Boolean),
@@ -2973,6 +2993,142 @@ window.addEventListener('hashchange',()=>{
  else if(coastFrame)leaveCoast()
 })
 
+// A chain is one daily completion. done/gold retain the first payout including
+// that day's skill bonuses, so later purchases cannot change earlier rewards.
+const seriesKeys={read:'pages',market:'tradingMinutes',study:'studyMinutes'}
+const counterFor=id=>Object.prototype.hasOwnProperty.call(seriesKeys,id)?seriesKeys[id]:null
+const seriesStep=20,seriesLimit=200
+const seriesCount=value=>Math.floor(value/seriesStep)
+function seriesValue(d,id){
+ const value=d?.[counterFor(id)]||0
+ // Older completed study tasks had no timer. Old journal entries used the
+ // market key but do not represent trading time.
+ return d?.done?.[id]&&id!=='market'?Math.max(seriesStep,value):value
+}
+const legacyJournal=(d,id)=>id==='market'&&!!d.done.market&&!d.tradingMinutes
+function stagePay(xp,gold,index){
+ const scale=(4/3)**index
+ return {xp:Math.round(xp*scale),gold:Math.round(gold*scale)}
+}
+function totalPay(xp,gold,count){
+ const result={xp:0,gold:0}
+ for(let i=0;i<count;i++){
+   const pay=stagePay(xp,gold,i)
+   result.xp+=pay.xp
+   result.gold+=pay.gold
+ }
+ return result
+}
+function dailyPay(d,id){
+ const xp=d.done[id]
+ if(!xp)return {xp:0,gold:0}
+ const gold=d.gold?.[id]??xp/2
+ if(!counterFor(id))return {xp,gold}
+ return totalPay(xp,gold,Math.max(1,seriesCount(seriesValue(d,id))))
+}
+function seriesInfo(t,d=selected()){
+ const id=t.id,amount=seriesValue(d,id),count=seriesCount(amount)
+ const complete=amount>=seriesLimit,next=Math.min(seriesLimit,(count+1)*seriesStep)
+ const unit=id==='read'?'Seiten':'Minuten'
+ const original={read:'20 Seiten lesen',market:'20 Minuten Trading',study:'Lernen'}[id]
+ const label=id==='read'?'lesen':id==='study'?'lernen':'Trading'
+ const title=t.title===original?next+' '+unit+' '+label:t.title
+ const payout=complete?dailyPay(d,id):stagePay(t.xp,t.gold,count)
+ return {amount,count,next,complete,unit,title,payout}
+}
+function seriesRow(t){
+ const {id}=t,{amount,count,next,complete,unit,title,payout}=seriesInfo(t)
+ const more=count>0&&!complete
+ const marker=more?'<span class="mint">✓ Tagesziel</span> · ':''
+ const line=complete?'10 von 10 · Gesamtbelohnung':marker+amount+' / '+next+' '+unit
+ const action=complete?"detail('"+id+"')":"advanceSeries('"+id+"',"+next+",'"+view+"')"
+ const label=complete?title+' · Fortschritt ansehen':title+' abschließen'
+ return '<div class="row seriesRow '+(complete?'done':more?'nextStep':'')+'" data-series="'+id+'">'+
+ '<button class="details" onclick="detail(\''+id+'\')"><span class="tile '+t.icon+'">'+art(t.icon)+'</span><span><strong>'+esc(title)+'</strong><small>'+line+'</small></span></button>'+
+ '<div class="reward"><span class="xp">+'+payout.xp+' XP</span>'+coin('+'+payout.gold)+'</div>'+
+ '<button aria-label="'+esc(label)+'" aria-pressed="'+complete+'" class="check" onclick="'+action+'">'+(complete?ic('Check',20):'')+'</button></div>'
+}
+function advanceSeries(id,goal,stamp){
+ const t=task(id)
+ // Reject an old button after a re-render, a sync or a date change.
+ if(!t||!counterFor(id)||stamp!==view||legacyJournal(selected(),id))return
+ const info=seriesInfo(t)
+ if(!info.complete&&goal===info.next)saveSeries(id,goal)
+}
+function seriesProblem(message){
+ const line=$('seriesDelta')
+ if(modal.open&&line)line.textContent=message
+ else toast(message)
+}
+function saveSeries(id,amount){
+ const t=task(id),key=counterFor(id),d=selected()
+ if(!key||!t||legacyJournal(d,id)||!Number.isInteger(amount)||amount<0||amount>seriesLimit)return
+ const before=dailyPay(d,id),count=seriesCount(amount)
+ const after=totalPay(t.xp,t.gold,count)
+ const xp=after.xp-before.xp,gold=after.gold-before.gold
+ if(done(id)&&!count&&d.claimed&&Object.keys(d.done).length<=target())return seriesProblem('Dieses Tagesziel zählt für die bereits geöffnete Tagestruhe.')
+ tick()
+ if(s.money+gold<0||s.xp+xp<0)return seriesProblem('Diese Belohnung wurde schon ausgegeben.')
+ const old=level()
+ d[key]=amount
+ if(!count){
+   delete d.done[id]
+   if(d.gold)delete d.gold[id]
+ }else if(!done(id)){
+   d.done[id]=t.xp
+   d.gold??={}
+   d.gold[id]=t.gold
+ }
+ s.xp+=xp;s.money+=gold
+ const sign=xp>0?'+':''
+ finish(xp?sign+xp+' XP  ·  '+sign+gold+' Gold':'Fortschritt gespeichert',old)
+}
+function seriesMeter(amount,unit){
+ const count=seriesCount(amount),next=(count+1)*seriesStep
+ const hint=amount===seriesLimit?'Alle 10 Etappen geschafft':(count?'✓ Tagesziel · ':'')+'Noch '+(next-amount)+' '+unit+' bis '+next
+ return bar(amount,seriesLimit)+'<small>'+hint+'</small>'
+}
+function seriesDetail(t){
+ const {id}=t,{title,amount,count,unit}=seriesInfo(t)
+ const name=id==='read'?'Gelesene Seiten':id==='study'?'Lernminuten':'Trading-Minuten'
+ const sub=id==='study'&&t.sub==='20 Minuten'?'':t.sub
+ const dateLabel=view===day?'Heute':weekday(view)+', '+shortDate(view)
+ const rows=Array.from({length:10},(_,i)=>{
+   const pay=stagePay(t.xp,t.gold,i)
+   return '<div class="seriesTier '+(i<count?'paid':i===count?'next':'')+'"><span>'+(i<count?'✓ ':'')+(i+1)*seriesStep+' '+unit+'</span><b class="xp">+'+pay.xp+' XP</b>'+coin('+'+pay.gold)+'</div>'
+ }).join('')
+ show(title,'<p>'+dateLabel+(sub?' · '+esc(sub):'')+'</p>'+
+ '<label class="seriesLabel" for="'+counterFor(id)+'">'+name+' insgesamt</label>'+
+ '<div class="flex step mid"><button class="soft" aria-label="Weniger" onclick="adjust(-1)">'+ic('Minus')+'</button>'+
+ '<input id="'+counterFor(id)+'" data-amount="'+amount+'" data-date="'+view+'" aria-label="'+name+'" type="number" inputmode="numeric" min="0" max="200" value="'+amount+'" oninput="previewSeries(\''+id+'\')">'+
+ '<button class="soft" aria-label="Mehr" onclick="adjust(1)">'+ic('Plus')+'</button>'+btn('adjust(5)','+5')+'</div>'+
+ '<div class="seriesProgress">'+seriesMeter(amount,unit)+'</div>'+
+ '<p role="status" id="seriesDelta"></p><div class="stack">'+
+ btn("progress('"+id+"')",'Fortschritt speichern','primary')+
+ (count?btn("submitSeries('"+id+"',true)",'Letzte Etappe zurücknehmen'):'')+'</div>'+
+ '<details class="seriesTable"><summary>Alle 10 Belohnungen</summary><p>Ab 20 zählt dein Tagesziel. Jede weitere Etappe ist freiwillig und gibt ein Drittel mehr XP und Gold. Wir runden erst bei der Auszahlung.</p>'+rows+'</details>'+
+ (view===day?btn("edit('"+id+"')",ic('Pencil',16)+'Quest bearbeiten','soft wide'):''))
+}
+function previewSeries(id){
+ const input=$(counterFor(id)),t=task(id)
+ if(!input||!t)return
+ const amount=input.valueAsNumber,delta=$('seriesDelta')
+ if(!Number.isInteger(amount)||amount<0||amount>200){delta.textContent='Gib eine ganze Zahl von 0 bis 200 ein.';return}
+ modal.querySelector('.seriesProgress').innerHTML=seriesMeter(amount,id==='read'?'Seiten':'Minuten')
+ const after=totalPay(t.xp,t.gold,seriesCount(amount)),before=dailyPay(selected(),id)
+ const xp=after.xp-before.xp,gold=after.gold-before.gold,sign=xp>0?'+':''
+ delta.textContent=xp?sign+xp+' XP · '+sign+gold+' Gold':''
+}
+function submitSeries(id,undo=false){
+ const input=$(counterFor(id))
+ if(!input||input.dataset.date!==view||Number(input.dataset.amount)!==seriesValue(selected(),id)){
+   modal.close();render();return toast('Der Fortschritt hat sich geändert. Öffne die Quest erneut.')
+ }
+ const amount=undo?(seriesCount(Number(input.dataset.amount))-1)*seriesStep:input.valueAsNumber
+ if(!Number.isInteger(amount)||amount<0||amount>200)return previewSeries(id)
+ saveSeries(id,amount)
+}
+
 // Merge actions against the last acknowledged save, never by adding two balances.
 function mergeProgress(base,local,remote){
  // Fill only missing fields, keeping the three input snapshots untouched.
@@ -2985,26 +3141,36 @@ function mergeProgress(base,local,remote){
  const union=(l,r)=>[...new Set([...r,...l])]
  const flags=(b=[],l=[],r=[])=>union(l,r).filter(id=>pick(b.includes(id),l.includes(id),r.includes(id)))
  const mapping=(b,l,r)=>Object.fromEntries(keys(b,l,r).map(id=>[id,pick(b?.[id],l?.[id],r?.[id])]).filter(([,v])=>v!==undefined))
+ // A counter and its first payout are one unit. Concurrent sessions report
+ // cumulative totals, so two devices reporting 40 and 60 mean 60, not 100.
+ function copyQuest(d,source,id){
+   const key=counterFor(id)
+   if(key){
+     const n=seriesValue(source,id)
+     if(n||key==='pages')d[key]=n
+     else delete d[key]
+   }
+   if(!source.done?.[id])return
+   d.done[id]=source.done[id]
+   d.gold[id]=source.gold?.[id]??source.done[id]/2
+ }
  function dayMerge(b={},l={},r={}){
    const d={...emptyDay(),done:{},gold:{},puzzles:{...l.puzzles,...r.puzzles},claimed:!!(l.claimed||r.claimed)}
    if(d.claimed)d.chestGold=(r.claimed?r:l).chestGold??100
-   for(const id of keys(b.done,l.done,r.done)){
-     const source=eq(b.done?.[id],l.done?.[id])?r:eq(b.done?.[id],r.done?.[id])?l:r
-     if(source.done?.[id]){
-       d.done[id]=source.done[id]
-       d.gold[id]=source.gold?.[id]??source.done[id]/2
-     }
+   for(const id of keys(b.done,l.done,r.done,seriesKeys)){
+     const record=v=>[v.done?.[id],v.gold?.[id],counterFor(id)?seriesValue(v,id):0]
+     const original=record(b),left=record(l),right=record(r)
+     const source=eq(original,left)?r:eq(original,right)||left[2]>right[2]?l:r
+     copyQuest(d,source,id)
    }
    // Concurrent undos cannot invalidate a chest already paid on one device.
    // Preserve only as many completed quests as that claim required.
    if(d.claimed){
      const owner=r.claimed?r:l, floor=Math.min(4,Object.keys(owner.done||{}).length)
-     for(const [id,xp] of Object.entries(owner.done||{})){
+     for(const id of Object.keys(owner.done||{})){
        if(Object.keys(d.done).length>=floor)break
        if(id in d.done)continue
-       d.done[id]=xp
-       d.gold[id]=owner.gold?.[id]??xp/2
-       if(id==='market'&&owner.tradingMinutes)d.tradingMinutes=20
+       copyQuest(d,owner,id)
      }
    }
    for(const id of ['am','pm']){
@@ -3014,10 +3180,6 @@ function mergeProgress(base,local,remote){
    }
    const notes=flags(b.notes,l.notes,r.notes)
    if(notes.length)d.notes=notes
-   d.pages=d.done.read?20:Math.min(19,pick(b.pages||0,l.pages||0,r.pages||0))
-   // An older completed journal entry carries a reward but no trading time.
-   const minutes=pick(b.tradingMinutes||0,l.tradingMinutes||0,r.tradingMinutes||0)
-   if(minutes)d.tradingMinutes=d.done.market?20:Math.min(19,minutes)
    const sport=pick(b.sport,l.sport,r.sport)
    if(d.done.sport&&(sport||r.sport||l.sport))d.sport=sport||r.sport||l.sport
    return d
@@ -3041,7 +3203,10 @@ function mergeProgress(base,local,remote){
  function ledger(v){
    let xp=0,net=0
    for(const d of Object.values(v.days)){
-     for(const [id,value] of Object.entries(d.done)){xp+=value;net+=d.gold?.[id]??value/2}
+     for(const id of Object.keys(d.done)){
+       const paid=dailyPay(d,id)
+       xp+=paid.xp;net+=paid.gold
+     }
      if(d.claimed){xp+=50;net+=d.chestGold??100}
      net+=sum(Object.values(d.puzzles||{}))
    }
@@ -3071,11 +3236,8 @@ function mergeProgress(base,local,remote){
    for(const [id,d] of Object.entries(remote.days)){
      const localDay=result.days[id]
      for(const quest of Object.keys(d.done)){
-       if(localDay.done[quest])continue
-       localDay.done[quest]=d.done[quest]
-       localDay.gold[quest]=d.gold?.[quest]??d.done[quest]/2
-       if(quest==='read')localDay.pages=20
-       if(quest==='market'&&d.tradingMinutes)localDay.tradingMinutes=20
+       if(localDay.done[quest]&&dailyPay(localDay,quest).gold>=dailyPay(d,quest).gold)continue
+       copyQuest(localDay,d,quest)
      }
    }
    if(result.coast)repairCoast(result,remote.coast||blankCoast())
@@ -3424,7 +3586,7 @@ const relics=[
 ]
 
 let page='map',dialogMode='',fight=null,hard=false
-const activePerks=()=>new Set([0,1,2,3].filter(i=>today().done[['read','sport','market','pm'][i]]&&(i!==2||today().tradingMinutes===20)))
+const activePerks=()=>new Set([0,1,2,3].filter(i=>today().done[['read','sport','market','pm'][i]]&&(i!==2||today().tradingMinutes>=20)))
 function resetJourney(){
  fight=null;quiz=null;closePop();roomDraft=null;discovery=[];page='map'
 }
@@ -4127,9 +4289,11 @@ function lakePlaces(){
 function campDesk(){
  const all=tasks(),open=all.filter(t=>!done(t.id)).sort((a,b)=>a.time-b.time)
  const active=all.length-open.length
+ const first=open.slice(0,3)
+ const quick=all.filter(t=>first.includes(t)||done(t.id)&&!questFinished(t)).sort((a,b)=>a.time-b.time)
  return '<section class="daydesk"><div class="flex between"><div class="label"><h2>Tagesquests</h2><span class="count">'+active+' / '+all.length+'</span></div>'+
  b('openJournal()','Alle Quests '+ic('ChevronRight',16),'linkLake')+'</div>'+
- (open.length?open.slice(0,3).map(questRow).join(''):b(all.length?'openJournal()':'edit()',art('star',43)+(all.length?'Alle Quests geschafft':'Erste Quest anlegen'),'soft wide'))+
+ (quick.length?quick.map(questRow).join(''):b(all.length?'openJournal()':'edit()',art('star',43)+(all.length?'Alle Quests geschafft':'Erste Quest anlegen'),'soft wide'))+
  quickChest()+'</section><aside>'+nextGoal()+lakePlaces()+'</aside>'
 }
 function render(){
@@ -4171,14 +4335,14 @@ function datePicker(){
 }
 function questRow(t){
 let id=t.id,yes=done(id),sub=esc(t.sub)
-if(id==='read')sub+=(sub?' · ':'')+selected().pages+' / 20 Seiten'
-if(id==='market'&&selected().tradingMinutes)sub=selected().tradingMinutes+' / 20 Minuten'
+if(counterFor(id)&&!legacyJournal(selected(),id))return seriesRow(t)
+if(legacyJournal(selected(),id))sub='Früherer Journaleintrag'
 if(id==='sport'&&selected().sport)sub=esc(selected().sport)
 if(['am','pm'].includes(id))sub+=' · '+(selected().steps[id]||[]).length+'/'+steps(id).length
 return '<div class="row '+(yes?'done':'')+'"><button class="details" onclick="detail(\''+id+'\')"><span class="tile '+t.icon+'">'+art(t.icon)+'</span><span><strong>'+esc(t.title)+'</strong><small>'+sub+'</small></span></button><div class="reward"><span class="xp">+'+t.xp+' XP</span>'+coin('+'+t.gold)+'</div><button aria-label="'+esc(t.title)+(yes?' zurücknehmen':' abschließen')+'" aria-pressed="'+yes+'" onclick="toggle(\''+id+'\')" class="check">'+(yes?ic('Check',20):'')+'</button></div>'
 }
 function quests(){
-const all=tasks(),list=all.filter(t=>!filter||t.time===filter).sort((a,b)=>done(a.id)-done(b.id)||a.time-b.time)
+const all=tasks(),list=all.filter(t=>!filter||t.time===filter).sort((a,b)=>questFinished(a)-questFinished(b)||a.time-b.time)
 return '<div class="flex between"><div class="label"><h2>Tagesquests</h2><span class="count">'+all.filter(t=>done(t.id)).length+' / '+all.length+'</span></div>'+(view===day?btn('edit()',ic('Plus',17)+'Neue Quest','primary'):btn('selectDay(0)',ic('CalendarDays',16)+'Heute','soft'))+'</div>'+datePicker()+'<div class="tabs">'+groups.map((g,i)=>btn('filter='+i+';render()',(i?ic(['','Sunrise','Sun','Moon'][i],17):'')+g,filter===i?'on':'')).join('')+'</div>'+(list.map(questRow).join('')||'<div class="card empty">Keine Quests in dieser Ansicht.</div>')
 }
 function bonus(){
@@ -4199,10 +4363,11 @@ const modal=$('modal'),task=id=>tasks().find(t=>t.id===id)
 function show(title,html){modal.innerHTML='<div class="flex between"><h3>'+esc(title)+'</h3><button aria-label="Schließen" onclick="modal.close()">'+ic('X',24)+'</button></div>'+html;if(!modal.open)modal.showModal()}
 function finish(msg,old){modal.close();save();render();if(msg)toast(level()>old?'Level '+level()+' erreicht! '+msg:msg)}
 function steps(id){let p=plan();return id==='am'?p.morning:[p.evening[0],...(routine()?p.special:[]),...p.evening.slice(1)]}
-const counterFor=id=>id==='read'?'pages':id==='market'?'tradingMinutes':null
+const questFinished=t=>done(t.id)&&(!counterFor(t.id)||legacyJournal(selected(),t.id)||seriesValue(selected(),t.id)>=seriesLimit)
 function toggle(id,partial=false){
 let t=task(id),d=selected(),old=level(),yes=done(id),counter=counterFor(id)
 if(!t)return
+if(counter&&!legacyJournal(d,id))return saveSeries(id,yes?Math.max(0,seriesCount(seriesValue(d,id))-1)*seriesStep:seriesStep)
 tick()
 if(yes){
 if(d.claimed&&count()<=target())return toast('Die Tagestruhe wurde bereits eingelöst.')
@@ -4211,7 +4376,6 @@ delete d.done[id];s.xp-=t.xp;s.money-=t.gold
 if(!partial){delete d.steps[id];if(counter)d[counter]=0;if(id==='sport')delete d.sport}
 }else{
 d.done[id]=t.xp;d.gold??={};d.gold[id]=t.gold;s.xp+=t.xp;s.money+=t.gold
-if(counter)d[counter]=20
 if(['am','pm'].includes(id))d.steps[id]=steps(id).map((_,i)=>i)
 }
 finish(yes?'Quest zurückgenommen':'+'+t.xp+' XP  ·  +'+t.gold+' Gold',old)
@@ -4219,38 +4383,32 @@ finish(yes?'Quest zurückgenommen':'+'+t.xp+' XP  ·  +'+t.gold+' Gold',old)
 function claim(){if(selected().claimed||count()<target())return;tick();let old=level();selected().claimed=true;s.xp+=50;selected().chestGold=chestGold();s.money+=chestGold();finish('Truhe geöffnet! +50 XP · +'+chestGold()+' Gold',old);document.querySelector('.chest')?.classList.add('pop')}
 function detail(id){
 let t=task(id),d=selected(),special=['am','pm'].includes(id),yes=done(id),counter=counterFor(id)
+if(counter&&!legacyJournal(d,id))return seriesDetail(t)
 let html='<p>'+(view===day?'':weekday(view)+', '+shortDate(view)+' · ')+esc(t.sub)+'</p>'
 if(!yes){
-if(counter){
- const unit=id==='read'?'Seiten':'Minuten'
- html+='<div class="flex step mid"><button class="soft" aria-label="Weniger" onclick="adjust(-1)">'+ic('Minus')+'</button><input id="'+counter+'" aria-label="'+(id==='read'?'Gelesene Seiten':'Trading-Minuten')+'" type="number" inputmode="numeric" min="0" max="20" value="'+(d[counter]||0)+'"><button class="soft" aria-label="Mehr" onclick="adjust(1)">'+ic('Plus')+'</button>'+btn('adjust(5)','+5')+'</div><p>Tagesziel · 20 '+unit+'</p>'
-}
 if(special)html+=steps(id).map((a,i)=>'<label><input type="checkbox" value="'+i+'" '+(d.steps[id]?.includes(i)?'checked':'')+'>'+esc(a)+'</label>').join('')+(id==='pm'?'<p>Bei Hautreizungen die Wirkstoffe pausieren. Passe die Pflege nach Bedarf an.</p>':'')
 if(id==='sport')html+='<select id="sport" aria-label="Training">'+plan().sports.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select>'
 }
-html+='<div class="stack">'+btn("progress('"+id+"')",yes?'Zurücknehmen':special||counter?'Fortschritt speichern':'Abschließen','primary')+(view===day?btn("edit('"+id+"')",ic('Pencil',16)+'Quest bearbeiten'):'')+'</div>'
+html+='<div class="stack">'+btn("progress('"+id+"')",yes?'Zurücknehmen':special?'Fortschritt speichern':'Abschließen','primary')+(view===day?btn("edit('"+id+"')",ic('Pencil',16)+'Quest bearbeiten'):'')+'</div>'
 show(t.title,html)
 }
 function adjust(n){
  const input=modal.querySelector('.step input')
- const value=Math.min(20,Math.max(0,Math.floor((Number(input.value)||0)+n)))
+ const value=Math.min(Number(input.max),Math.max(0,Math.floor((Number(input.value)||0)+n)))
  input.value=value
+ input.dispatchEvent(new Event('input'))
  return value
 }
 function progress(id){
+if(counterFor(id)&&!legacyJournal(selected(),id))return submitSeries(id)
 if(done(id)){modal.close();return toggle(id)}
 if(id==='sport')selected().sport=$('sport').value
-const counter=counterFor(id)
-if(counter){
- selected()[counter]=adjust(0)
- if(selected()[counter]<20)return finish(id==='read'?'Seiten gespeichert':'Minuten gespeichert')
-}
 if(['am','pm'].includes(id)){let checked=[...modal.querySelectorAll('input:checked')].map(e=>Number(e.value));selected().steps[id]=checked;if(checked.length<steps(id).length)return finish('Pflege gespeichert')}
 toggle(id)
 }
 function edit(id=''){
 let t=task(id)||{title:'',sub:'',time:filter||2}
-show(id?'Quest bearbeiten':'Neue Quest','<form id="form"><label>Name<input id="name" required maxlength="52" value="'+esc(t.title)+'" placeholder="z. B. 10 Minuten meditieren"></label><label>Beschreibung<input id="sub" maxlength="80" value="'+esc(t.sub)+'"></label><label>Tageszeit<select id="time">'+groups.slice(1).map((a,i)=>'<option value="'+(i+1)+'" '+(t.time===i+1?'selected':'')+'>'+a+'</option>').join('')+'</select></label><p>Täglich · +'+(t.xp||30)+' XP · +'+(t.gold||15)+' Gold</p>'+(counterFor(id)?'<p>Das Ziel bleibt bei 20 '+(id==='read'?'Seiten':'Minuten')+'.</p>':'')+'<button class="primary wide">Speichern</button></form>'+(id&&!done(id)?'<br>'+btn("removeTask('"+id+"')",ic('Trash2',16)+'Quest entfernen','danger wide'):''))
+show(id?'Quest bearbeiten':'Neue Quest','<form id="form"><label>Name<input id="name" required maxlength="52" value="'+esc(t.title)+'" placeholder="z. B. 10 Minuten meditieren"></label><label>Beschreibung<input id="sub" maxlength="80" value="'+esc(t.sub)+'"></label><label>Tageszeit<select id="time">'+groups.slice(1).map((a,i)=>'<option value="'+(i+1)+'" '+(t.time===i+1?'selected':'')+'>'+a+'</option>').join('')+'</select></label><p>Täglich · +'+(t.xp||30)+' XP · +'+(t.gold||15)+' Gold</p>'+(counterFor(id)?'<p>Tagesziel ab 20 '+(id==='read'?'Seiten':'Minuten')+'. Freiwillige Etappen bis 200.</p>':'')+'<button class="primary wide">Speichern</button></form>'+(id&&!done(id)?'<br>'+btn("removeTask('"+id+"')",ic('Trash2',16)+'Quest entfernen','danger wide'):''))
 $('form').onsubmit=e=>{e.preventDefault();let title=$('name').value.trim(),sub=$('sub').value.trim(),time=+$('time').value;if(!title)return
 if(id){s.edits[id]={title,sub,time};if(id==='pm'&&t.sub===sub&&!s.edits[id].fixed)delete s.edits[id].sub}
 else s.extra.push(['q'+now()+Math.floor(Math.random()*1e6),title,sub,'star',time,30])
@@ -4269,9 +4427,12 @@ function backup(){tick();save();let a=document.createElement('a');a.href=URL.cre
 function checkSave(x){
 if(!x||typeof x!=='object'||typeof x.days!=='object'||Array.isArray(x.days)||typeof x.edits!=='object')throw Error()
 if(!Array.isArray(x.build)||!Array.isArray(x.extra)||!x.extra.every(a=>Array.isArray(a)&&typeof a[0]==='string')||![x.money,x.stamp,x.xp,...x.build].every(n=>Number.isFinite(n)&&n>=0)||![3,6].includes(x.build.length)||!Array.isArray(x.hide)||!x.extra.every(a=>/^q\d+$/.test(a[0])&&a[3]==='star'&&a[5]===30)||!x.days||!x.edits||typeof x.name!=='string')throw Error()
-for(let d of Object.values(x.days)){if(d.notes&&!Array.isArray(d.notes)||!d.done||!d.steps||['pm','am'].some(k=>d.steps[k]&&!Array.isArray(d.steps[k]))||!Number.isInteger(d.pages)||d.pages<0||d.pages>20||d.sport&&typeof d.sport!=='string')throw Error()
- const n=d.tradingMinutes
- if(n!==undefined&&(!Number.isInteger(n)||n<0||n>20))throw Error()
+for(let d of Object.values(x.days)){if(d.notes&&!Array.isArray(d.notes)||!d.done||!d.steps||['pm','am'].some(k=>d.steps[k]&&!Array.isArray(d.steps[k]))||!Number.isInteger(d.pages)||d.pages<0||d.pages>seriesLimit||d.sport&&typeof d.sport!=='string')throw Error()
+ for(const [id,key] of Object.entries(seriesKeys)){
+   const n=d[key]
+   if(n===undefined)continue
+   if(!Number.isInteger(n)||n<0||n>seriesLimit||n>20&&!d.done[id])throw Error()
+ }
 }
 validateGame(x)
 validateRealm(x.realm)

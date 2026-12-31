@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-const fn=new Function(['camp','outfit','merge'].map(name=>readFileSync('src/'+name+'.js','utf8')).join('\n')+'\nfunction emptyDay(){return {done:{},steps:{},pages:0,claimed:false}}; return mergeProgress')()
+const fn=new Function(['camp','outfit','series','merge'].map(name=>readFileSync('src/'+name+'.js','utf8')).join('\n')+'\nfunction emptyDay(){return {done:{},steps:{},pages:0,claimed:false}}; return mergeProgress')()
 const initial=()=>({days:{today:{steps:{},done:{},pages:0}},stamp:100,money:100,xp:0,hide:[],extra:[],edits:{},owned:[0,5,10],worn:[0,5,10],forge:Array(15).fill(1),build:Array(6).fill(0),skills:Array(5).fill(0)})
 test('daily rewards, duplicates and different quests',()=>{
  let b=initial(),a=initial(),c=initial()

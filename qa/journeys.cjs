@@ -80,6 +80,16 @@ const path=require('node:path')
   assert.equal(await z.evaluate(()=>s.xp),await a.evaluate(()=>s.xp))
   assert(await a.evaluate(()=>count()===6&&done('sport')&&done('market')&&today().tradingMinutes===20))
   console.log('encrypted pairing, offline writes and 409 reconciliation OK')
+  const baseline=await a.evaluate(()=>[s.xp,s.money])
+  paused=true
+  await Promise.all([a.evaluate(()=>saveSeries('read',40)),z.evaluate(()=>saveSeries('read',65))])
+  await Promise.all([a.evaluate(()=>syncNow()),z.evaluate(()=>syncNow())])
+  paused=false
+  await sync(a);await sync(z);await sync(a);await sync(z)
+  for(const device of [a,z]){
+    assert.deepEqual(await device.evaluate(()=>[today().pages,s.xp,s.money,count()]),[65,baseline[0]+124,baseline[1]+63,6])
+  }
+  console.log('concurrent 40 and 65 pages synced to 65, with exactly two bonus payouts')
   await a.clock.setFixedTime(new Date('2027-03-27T23:00:02Z'))
   await a.evaluate(()=>refresh())
   assert(await a.evaluate(()=>day==='2027-03-28'&&date(-1)==='2027-03-27'&&view===day&&!done('sport')&&s.days[date(-1)].claimed))

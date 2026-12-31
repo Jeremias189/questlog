@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 
 function game(){
- const fn=new Function(['camp','outfit','realm','merge','armory'].map(n=>readFileSync('src/'+n+'.js','utf8')).join('\n')+`
+ const fn=new Function(['camp','outfit','realm','series','merge','armory'].map(n=>readFileSync('src/'+n+'.js','utf8')).join('\n')+`
  let s={name:'Test',days:{},stamp:100,money:3000,xp:0,hide:[],extra:[],edits:{},owned:[0,5,10],worn:[0,5,10],forge:Array(15).fill(1),build:[0,0,0]}
  function emptyDay(){return {done:{},steps:{},pages:0,claimed:false}}
  function updateQuestPlan(){}

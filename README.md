@@ -6,7 +6,11 @@ Tagesquests, drei Rätselspiele, ein ausbaubares Lager und ein Shop. Die neutral
 
 ## Spielen
 
-Das Lager am See ist der Startbildschirm. Tippe auf **Ausbau**, **Waldhütte** oder **Steg**, auf das Feuer für den Stufenvergleich oder auf die Figur für den Shop. Unter dem Lager stehen die ersten drei offenen Tagesquests, die Truhe und dein nächstes Ziel. **Quests** öffnet die vollständige Liste mit dem heutigen Tag und den drei Nachtragstagen.
+Das Lager am See ist der Startbildschirm. Tippe auf **Ausbau**, **Waldhütte** oder **Steg**, auf das Feuer für den Stufenvergleich oder auf die Figur für den Shop. Unter dem Lager stehen die ersten drei offenen Tagesquests, laufende Bonusetappen, die Truhe und dein nächstes Ziel. **Quests** öffnet die vollständige Liste mit dem heutigen Tag und den drei Nachtragstagen.
+
+**Lesen, Trading und Lernen** haben je zehn Etappen. Mit dem Haken schließt du die nächsten 20 Seiten oder Minuten ab. Tippe auf den Titel, um den bisherigen Tageswert von 0 bis 200 einzutragen, eine Etappe zurückzunehmen oder **Alle 10 Belohnungen** zu öffnen. Bei 65 gelesenen Seiten sind die ersten drei Etappen bezahlt und 15 Seiten für die vierte angerechnet. Das Bücherregal zählt 65 Seiten. Die erste Etappe erfüllt das Tagesziel, alle weiteren sind freiwillig. Training bleibt unverändert.
+
+XP und Gold wachsen pro Etappe um ein Drittel. Ausgangspunkt ist die erste Auszahlung des jeweiligen Tages einschließlich der damaligen Fähigkeiten. Das Spiel rundet jeden Betrag erst bei der Auszahlung einzeln. Bei parallelen Einträgen für denselben Tag zählt der höhere Gesamtfortschritt einmal. Lade das Spiel auf allen Geräten neu, damit sie auch Tageswerte über 20 synchronisieren können.
 
 Im **Ausbau** kannst du alle sechs Gebäude und fünf Fähigkeiten direkt im Bild oder in der Liste auswählen. Jede der 66 Verbesserungen verändert ihren eigenen Ort. Das Fernrohr gehört zu **Fähigkeiten → Lernkunst** und steht links oben auf dem Felsen. In der Vorschau wechselst du kostenlos zwischen zwei benachbarten Stufen. Erst **Ausbauen** gibt Gold aus. Die Sturmwacht öffnet nach 36 Gebäudestufen.
 

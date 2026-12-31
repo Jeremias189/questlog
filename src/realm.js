@@ -50,7 +50,7 @@ function milestones(state=s){
  const games=Array.from({length:9},(_,i)=>ds.filter(d=>d.puzzles?.[i]>0).length)
  return {
   pages:sum(ds.map(d=>d.pages)),read:byQuest('read'),sport:byQuest('sport'),study:byQuest('study'),
-  trade:ds.filter(d=>d.done.market&&d.tradingMinutes===20).length,am:byQuest('am'),pm:byQuest('pm'),
+  trade:ds.filter(d=>d.done.market&&d.tradingMinutes>=20).length,am:byQuest('am'),pm:byQuest('pm'),
   tasks:sum(ds.map(d=>Object.keys(d.done).length)),trios:ds.filter(d=>Object.keys(d.done).length>=3).length,
   chests:ds.filter(d=>d.claimed).length,games,puzzles:sum(games),
   logic:sum(games.slice(0,3)),paths:sum(games.slice(3,6)),echo:sum(games.slice(6)),
