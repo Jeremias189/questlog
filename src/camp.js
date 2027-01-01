@@ -39,11 +39,12 @@ function completeInventory(v){
 }
 function validateGame(x){
  const ints=a=>Array.isArray(a)&&a.every(n=>Number.isSafeInteger(n)&&n>=0)
- if(x.forge!==undefined&&(!ints(x.forge)||x.forge.length!==15||x.forge.some(n=>n<1||n>3)))throw Error()
+ if(x.forge!==undefined&&(!ints(x.forge)||![15,20].includes(x.forge.length)||x.forge.some(n=>n<1||n>3)))throw Error()
  if(!ints(x.build)||x.skills&&(!ints(x.skills)||x.skills.length!==5))throw Error()
- if(x.owned&&(!ints(x.owned)||x.owned.some(i=>!goods[i])))throw Error()
+ if(x.owned&&(!ints(x.owned)||x.owned.some(i=>!goods[i]||i>=18&&x.forge?.length!==20)))throw Error()
  if(x.worn&&(!ints(x.worn)||x.worn.length!==3||x.worn.some((v,i)=>!x.owned.includes(v)||slot(v)!==i)))throw Error()
  for(let d of Object.values(x.days)){
+   if(d.oracle!==undefined&&typeof d.oracle!=='boolean')throw Error()
    if(!ints(Object.values(d.done))||!ints(Object.values(d.gold||{}))||!ints(Object.values(d.puzzles||{}))||d.chestGold!==undefined&&!ints([d.chestGold]))throw Error()
  }
 }

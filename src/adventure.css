@@ -212,3 +212,21 @@ body.atSea{overflow:hidden}
 .coastways .gateway:nth-child(2){background:linear-gradient(112deg,#372246,#191a29)}
 .coastways img{object-fit:contain}
 @media(max-width:740px){#paths>.roads:first-child{margin-bottom:8px}}
+
+/* The window, chest and arch use the room's camera. Clip to the actual
+   silhouettes, so all five bed styles and both skies can coexist. */
+.room .curio{position:absolute;inset:0;pointer-events:none;background:url(realm-curios.webp) center / 100% 100% no-repeat}
+.room .curio2{clip-path:polygon(24% 52.8%,24.5% 50.2%,23.9% 48%,24.1% 46%,24.8% 44.5%,25.9% 43.9%,27% 44.6%,27.6% 46.6%,27.5% 49.3%,27% 50.6%,27.7% 52.7%)}
+.room .curio6{clip-path:polygon(23% 69.2%,26.7% 66.6%,30% 68.3%,30% 71.2%,26.1% 73.6%,23% 72%)}
+.room .curio7{clip-path:polygon(87.3% 22%,89.1% 17.4%,90% 18.5%,91.6% 13.7%,93% 16.8%,94.9% 13.1%,96.6% 16.9%,95.3% 22.7%,93.2% 20%,91.7% 21.8%,90.4% 21.2%,89% 25.9%)}
+.night .room .curioHit{z-index:4;min-height:34px;min-width:34px}
+.night .curioLinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px;margin:12px auto}
+.night .curioLinks button{min-width:0;padding:8px;font-size:13px;min-height:44px}
+.night .salon{position:relative;display:grid;place-items:center;aspect-ratio:2.04;background:#111325;color:#c6c1df;font-size:13px;margin:15px 0;border-radius:16px;overflow:hidden}
+.night .salon img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
+.night .salon5 img{object-position:center bottom}
+.night .hallRow{justify-content:space-between;margin-top:8px;flex-wrap:wrap}
+.night .hallRow small{font-size:12px;text-align:left}
+.oracle{margin-top:8px;color:#d4b8ff}
+.night .itemlist .choice,.night .itemTitle h2,.night .inspect h2{overflow-wrap:anywhere}
+@media(min-width:761px){.night .itemlist.relics{grid-template-columns:repeat(6,minmax(0,1fr))}}

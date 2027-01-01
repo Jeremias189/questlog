@@ -58,13 +58,15 @@ test('pier and arenas follow equipped items and invalidate cached images on a si
 test('all mixed outfits have shipped art, dedicated rear helmets and no shop icons in the scene',()=>{
  const g=dressingRoom(),files=new Set(readdirSync('docs'))
  const art=new Set()
- for(let i=0;i<15**3;i++){
-   const choices=[i%15,Math.floor(i/15)%15,Math.floor(i/225)]
-   const set=choices.map((v,j)=>j*5+v%5)
-   const ranks=choices.map(v=>1+Math.floor(v/5))
+ const slots=[[0,1,2,3,4,18],[5,6,7,8,9,19],[10,11,12,13,14]]
+ for(let i=0;i<18*18*15;i++){
+   const choices=[i%18,Math.floor(i/18)%18,Math.floor(i/324)]
+   const set=choices.map((v,j)=>slots[j][Math.floor(v/3)])
+   const ranks=choices.map(v=>1+v%3)
    const camp=g.heroSources(set,ranks),cave=g.heroSources(set,ranks,true)
    const pier=g.travelingGear(set,ranks,false),battle=g.travelingGear(set,ranks,true)
    for(const ids of [camp,cave,pier,battle]){
+     assert.equal(ids.has('myth'),set[0]===18||set[1]===19)
      assert.equal(ids.has('helms'),[6,7,9].includes(set[1]))
      assert.equal(ids.has('head'),[5,8].includes(set[1])&&ranks[1]>1)
      for(const id of ids)art.add(id)
@@ -85,7 +87,7 @@ test('all mixed outfits have shipped art, dedicated rear helmets and no shop ico
 test('rugs and pets are independent and only one furnishing occupies the desk recess',()=>{
  const room=new Function('pop','decor','treasures','hasBadge','sparks','s',source('lodge')+`
  return (parts,slot,day)=>{roomSlot=slot;return roomArt(parts,day,false)}
- `)({addEventListener(){}},[],[],()=>false,()=>'',{realm:{wins:[0]}})
+ `)({addEventListener(){}},[],[],()=>false,()=>'',{realm:{wins:[0],awards:[],secrets:[]}})
  const files=new Set(readdirSync('docs'))
  for(let i=0;i<60;i++){
    const pet=i%6,rug=i%5,day=i>=30
@@ -94,8 +96,8 @@ test('rugs and pets are independent and only one furnishing occupies the desk re
    if(pet===1&&day)assert(html.includes('class="wander"'))
    else if(pet)assert(html.includes('realm-pet'+pet+'.webp'))
    for(const [,file] of html.matchAll(/src="(.*?)"/g))assert(files.has(file),file)
-   assert.equal(html.includes('class="alcove"'),i%10!==0)
-   assert.equal(html.includes('layer l2 pic-r3'),i%10===0)
+   assert.equal(html.includes('class="alcove"'),[1,3,4].includes(i%10))
+   assert.equal(html.includes('layer l2 pic-r3'),![1,3,4].includes(i%10))
  }
  assert(room([0,0,3,1,0,3],2,true).includes('layer l2 pic-r3'))
  assert(room([0,0,5,1,0,0],2,true).includes('realm-niche0.webp'))

@@ -17,8 +17,10 @@ const outfits=[
  ['Mondstab',190,'Sichel aus Gold','Ranken und Mondstein','Goldflügel und Sternenorbit','#97aaff'],
  ['Sonnenaxt',260,'Einfache Schneide','Doppelaxt mit Rubin','Sonnenring und Feuerschneiden','#ff9e54']
 ]
+outfits[18]=[...goods[18],'Dunkle Stahlplatten','Verstärkte Goldschultern','Titanenpanzer mit glühendem Kern','#ff9943']
+outfits[19]=[...goods[19],'Geschwärztes Silber','Amethyste im Kronreif','Schwarzer Diamant mit violettem Feuer','#c793ff']
 const quality=['Basis','Veredelt','Legendär']
-function cloth(i,n){return `<i class="piece pic-g${i}-${n}" role="img" aria-label="${outfits[i][0]} Stufe ${n+1}"></i>`}
+function cloth(i,n){if(i>=18)return mythSprite(i,n+1);return `<i class="piece pic-g${i}-${n}" role="img" aria-label="${outfits[i][0]} Stufe ${n+1}"></i>`}
 const goals=[
  ['Startteil','Schließe an drei Tagen deine Sportquest ab.','Besiege Aschenschwinge einmal ohne Schaden.'],
  ['Schließe eine Tagesquest ab.','Löse fünf Lichtpfade.','Besiege den Mooskoloss ohne Heiltrank.'],
@@ -36,7 +38,10 @@ const goals=[
  ['Löse drei Lichtpfade.','Löse alle drei Rätselarten auf Mittel.','Kontere jeden Spiegelfluch in einem siegreichen Kampf.'],
  ['Besiege den Mooskoloss.','Schließe zehn Sporttage ab.','Besiege den Mooskoloss ohne Schaden.']
 ]
+goals[18]=['Geheimer Schatz · Ersetzt den Umhang.','Nach Stufe 1 mit Gold aufwerten.','Nach Stufe 2 mit Gold aufwerten.']
+goals[19]=['Geheimer Schatz · Ersetzt die Kopfbedeckung.','Nach Stufe 1 mit Gold aufwerten.','Nach Stufe 2 mit Gold aufwerten.']
 function gearTargets(k){
+ if(k>=18)return Array(3).fill(s.owned.includes(k)||s.realm.secrets.includes(k===18?0:4))
  const m=milestones(),c=badgeTotal('rush'),all=badgeTotal('hard'),h=hasBadge
  return [
  [true,m.sport>=3,h('clean0')],
@@ -70,6 +75,7 @@ function purchase(k,n){
  const price=gearCost(k,n)
  if(s.money<price)return false
  s.money-=price
+ if(k>=18&&s.forge.length===15)s.forge.push(1,1,1,1,1)
  if(n===1)s.owned.push(k)
  s.forge[k]=n
  s.worn[slot(k)]=k
@@ -123,19 +129,19 @@ function wardrobe(){
  return heading('Rüstkammer',b('go(6)',ic('LockKeyhole',16)+'Geheime Schätze','soft'))+
  b("openCoast('schmiede')",ic('Swords')+'Kampfausrüstung · Stärke '+coastalStats().score+' / 9','soft full battleGear')+
  '<div class="seg category">'+outfitNames.map((name,i)=>b('gearTab='+i+';previewItem=null;tryGrade=null;render()',name,'','aria-pressed="'+(gearTab===i)+'"')).join('')+'</div>'+
- '<div class="itemlist">'+many(5,j=>{
-   const i=j+gearTab*5,n=ownedGrade(i)
+ '<div class="itemlist'+(gearTab===2?'':' relics')+'">'+many(gearTab===2?5:6,j=>{
+   const i=j===5?18+gearTab:j+gearTab*5,n=ownedGrade(i)
    const status=s.worn[gearTab]===i?(current===i?'Angelegt':'Im Lager'):current===i?'Im Kampf':n?'Im Besitz':''
-   return b('showTiers('+i+')',cloth(i,grade(i)-1)+'<span>'+goods[i][0]+'</span>'+(n?'<small class="mint">'+status+' · '+n+'/3</small>':coin(goods[i][1])),'choice','aria-pressed="'+(i===k)+'"')
+   return b('showTiers('+i+')',cloth(i,grade(i)-1)+'<span>'+goods[i][0].replace(/(Titanen|Diamant)(?=[a-z])/g,'$1<wbr>')+'</span>'+(n?'<small class="mint">'+status+' · '+n+'/3</small>':i>=18&&!gearTargets(i)[0]?'<small>Geheim</small>':coin(goods[i][1])),'choice','aria-pressed="'+(i===k)+'"')
  })+'</div>'+
  '<div class="line itemTitle"><h2>'+t[0]+'</h2><div class="seg gearMode" role="group" aria-label="Werte der drei Stufen">'+
  ['Boni','Vergleich'].map((label,i)=>b('showTiers('+k+','+!!i+')',label,'','aria-pressed="'+(!!i===compareTiersInShop)+'"')).join('')+'</div></div>'+
  '<small class="gearReference" aria-live="polite">'+(compareTiersInShop?'Im Kampf aktiv · '+name+' · St. '+rank:'Tippe auf eine Stufe für den direkten Vergleich.')+'</small>'+
  '<div class="evolve" style="--shine:'+t[5]+'">'+many(3,i=>{
   const n=i+1
-  const flag=has>=n?'Im Besitz':n>has+1?'Erst Stufe '+(n-1):!ready[i]?(n===3?'Meisterprüfung':'Aufgabe offen'):s.money>=gearCost(k,n)?'Kaufbereit':'Gold fehlt'
+  const flag=has>=n?'Im Besitz':n>has+1?'Erst Stufe '+(n-1):!ready[i]?(k>=18?'Geheim':n===3?'Meisterprüfung':'Aufgabe offen'):s.money>=gearCost(k,n)?'Kaufbereit':'Gold fehlt'
   return b('inspectGear('+k+','+n+')','<span class="tierTag">Stufe '+n+'</span><div class="display">'+cloth(k,i)+'</div><strong>'+quality[i]+'</strong>'+tierBonuses(k,n)+'<small>'+goals[k][i]+'</small><span class="gate">'+flag+'</span>'+(has>=n?'<span class="free">'+ic('Check')+'</span>':coin(gearCost(k,n))),'tier tier'+i,'aria-pressed="'+(n===visibleGrade(k,gearTab))+'"')
- })+'</div><div class="under">Kaufe die Stufen der Reihe nach. Für die legendäre Stufe brauchst du eine Meisterprüfung.</div>'
+ })+'</div><div class="under">Kaufe die Stufen der Reihe nach. '+(k>=18?'Nach der geheimen Freischaltung bezahlst du jede Stufe mit Gold.':'Für die legendäre Stufe brauchst du eine Meisterprüfung.')+'</div>'
 }
 function inspectGear(k,n){
  previewItem=k;tryGrade=n
@@ -145,7 +151,7 @@ function inspectGear(k,n){
  const separate=s.coast.kit&&coastKit(s)[gearTab]!==k
  const label=wear?(separate?'Im Lager anlegen':'Anlegen'):
    n<has?'Schon verbessert':n===has?(separate?'Im Lager angelegt':'Angelegt'):
-   n>has+1?'Kaufe zuerst Stufe '+(has+1):!ready?'Aufgabe noch offen':
+   n>has+1?'Kaufe zuerst Stufe '+(has+1):!ready?(k>=18?'Geheimer Schatz · Nur Vorschau':'Aufgabe noch offen'):
    s.money<cost?'Noch '+(cost-Math.floor(s.money))+' Gold nötig':
    (n===1?'Kaufen':'Aufwerten')+(separate?' & im Lager anlegen':' & anlegen')+' · '+cost+' Gold'
  const price=n>has&&!allowed?'<div class="gearPrice"><span>'+(n>has+1?'Gesamt bis Stufe '+n:'Preis')+'</span>'+coin(remainingGearCost(k,n))+'</div>':''
@@ -154,7 +160,7 @@ function inspectGear(k,n){
  '<div class="tryGear"><div class="zoomFrame"><canvas data-camp="portrait" aria-label="Anprobe am Lagerfeuer"></canvas></div>'+cloth(k,n-1)+'</div>'+
  '<div class="seg mode">'+many(3,i=>b('inspectGear('+k+','+(i+1)+')','Stufe '+(i+1),'','aria-pressed="'+(n===i+1)+'"'))+'</div>'+
  '<p class="gearDescription">'+t[n+1]+'</p>'+gearTable(k,n)+
- '<div class="notice gearGoal">'+ic(ready||n<=has?'Check':'LockKeyhole')+'<span><strong>'+(n===3?'Meisterprüfung':'Aufgabe')+'</strong><small>'+goals[k][n-1]+'</small></span></div>'+price+
+ '<div class="notice gearGoal">'+ic(ready||n<=has?'Check':'LockKeyhole')+'<span><strong>'+(k>=18?'Schatz':n===3?'Meisterprüfung':'Aufgabe')+'</strong><small>'+goals[k][n-1]+'</small></span></div>'+price+
  b('gearAction('+k+','+n+')',label,'primary full end',allowed?'':'disabled'),'inspect')
  paintCamps()
 }

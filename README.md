@@ -63,6 +63,10 @@ Vom Lager öffnen die Waldhütte und der Steg zwei Wege. Am Steg führt die Kart
 
 Die Hütte erlaubt freie Kombinationen aus sechs Bereichen. Ein Zimmerstil ist eine Vorschau. Erst das Speichern übernimmt die verfügbaren Stücke. Die automatische Beleuchtung richtet sich nach der Ortszeit des Geräts. Ab 6 Uhr ist Tag, ab 19 Uhr Abend. Unter Freischaltungen lässt sich ein Wunsch an die Questliste heften. Die Rüstkammer prüft bei jedem Kauf den Besitz der vorigen Stufe, die Aufgabe und das verfügbare Gold. Bereits gekaufte Stufen bleiben erhalten.
 
+Unter **Waldhütte → Schätze** belegen nur das magische Bücherregal, der Alchemietisch und das Handelszimmer die Tischnische. Die Kristallkugel am Fenster hilft einmal pro Tag bei einem Rätsel. Die Runen über der Tür öffnen Übungsrätsel ohne Belohnung. Das Buch auf der Truhe öffnet die Bibliothek mit Lesefortschritt und Kapiteln. Das Banner führt über den Goldenen Thron in die Ruhmeshalle mit den bisherigen Siegen.
+
+**Titanenrüstung** und **Schwarze Diamantkrone** lassen sich vor der geheimen Freischaltung anprobieren. Danach kaufst du ihre drei Stufen der Reihe nach im Shop. Die Rüstung ersetzt den Umhang und gibt Rüstung und Leben. Die Krone ersetzt die Kopfbedeckung und gibt Startfokus und mehr Schaden beim Runenkonter. Beide lassen sich gemeinsam tragen. Ein eigenes Kampfset änderst du unter **Shop → Kampfausrüstung**.
+
 Die Daten der Erweiterung stehen im optionalen Feld `realm` der vorhandenen Sicherung. Ein fehlendes Feld erzeugt beim Laden die Grundausstattung. Die Queststatistik wertet auch frühere Tagesdaten aus. Belohnungen, Käufe und Einrichtung werden mit dem bestehenden Gerätecode abgeglichen. Der laufende Kampf bleibt beim Wechsel zwischen Spielansichten erhalten und endet beim Neuladen. Für ein Update die Seite auf allen verbundenen Geräten neu laden.
 
 ## Die Sturmwacht

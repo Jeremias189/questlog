@@ -5,9 +5,9 @@ import {readFileSync} from 'node:fs'
 const load=name=>readFileSync('src/'+name+'.js','utf8')
 const tide=new Function(load('sturm/duell')+';return {gear,stats,compareGear}')()
 const {gear,stats,compareGear}=tide
-const slots=[[0,1,2,3,4,15],[5,6,7,8,9,16],[10,11,12,13,14,17]]
+const slots=[[0,1,2,3,4,15,18],[5,6,7,8,9,16,19],[10,11,12,13,14,17]]
 
-test('All 972 within-slot comparisons agree with the battle model, including lost bonuses',()=>{
+test('All 1206 within-slot comparisons agree with the battle model, including lost bonuses',()=>{
  let count=0
  const base=[0,5,10],levels=[2,2,2],quests=[true,true,true,true]
  for(const [slot,items] of slots.entries()){
@@ -36,7 +36,7 @@ test('All 972 within-slot comparisons agree with the battle model, including los
      count++
    }
  }
- assert.equal(count,972)
+ assert.equal(count,1206)
 })
 
 function shop(){
@@ -74,4 +74,32 @@ test('Cost to reach a tier excludes every previously purchased tier',()=>{
      }
    }
  }
+})
+
+test('Secrets unlock the right to buy, never free gear or skipped tiers',()=>{
+ const s={realm:{secrets:[]},owned:[0,5,10],worn:[0,5,10],forge:Array(15).fill(1),money:2325,days:{},build:Array(6).fill(0),skills:Array(5).fill(0)}
+ const {purchase,check}=new Function('s','tick',['outfit','camp','armory'].map(load).join('\n')+
+  ';return {purchase,check:validateGame}')(s,()=>{})
+ check(s)
+ assert.equal(purchase(18,1),false)
+ assert.equal(purchase(19,1),false)
+ assert.equal(purchase(15,1),false)
+ assert.equal(s.forge.length,15)
+ for(const [id,secret,price] of [[18,0,450],[19,4,480]]){
+   s.realm.secrets.push(secret)
+   const before=s.money
+   assert.equal(purchase(id,1),true)
+   assert.equal(purchase(id,1),false)
+   assert.equal(purchase(id,3),false)
+   assert.equal(s.money,before-price)
+   assert.equal(purchase(id,2),true)
+   assert.equal(purchase(id,3),true)
+   assert.equal(s.money,before-price*2.5)
+   assert.equal(s.forge[id],3)
+   check(s)
+ }
+ assert.deepEqual(s.worn,[18,19,10])
+ assert.equal(s.money,0)
+ assert.throws(()=>check({...s,forge:s.forge.slice(0,15)}))
+ assert.throws(()=>check({...s,worn:[19,18,10]}))
 })

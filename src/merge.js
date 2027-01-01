@@ -26,6 +26,7 @@ function mergeProgress(base,local,remote){
  }
  function dayMerge(b={},l={},r={}){
    const d={...emptyDay(),done:{},gold:{},puzzles:{...l.puzzles,...r.puzzles},claimed:!!(l.claimed||r.claimed)}
+   if(l.oracle||r.oracle)d.oracle=true
    if(d.claimed)d.chestGold=(r.claimed?r:l).chestGold??100
    for(const id of keys(b.done,l.done,r.done,seriesKeys)){
      const record=v=>[v.done?.[id],v.gold?.[id],counterFor(id)?seriesValue(v,id):0,counterFor(id)?legacyPaid(v,id):0]
@@ -60,7 +61,8 @@ function mergeProgress(base,local,remote){
  const raised=(l,r)=>l.map((n,i)=>Math.max(n,r[i]))
  result.build=raised(local.build,remote.build)
  result.skills=raised(local.skills,remote.skills)
- result.forge=raised(local.forge,remote.forge)
+ // A device with a pre-treasure inventory can sync with one that bought a relic.
+ result.forge=Array.from({length:Math.max(local.forge.length,remote.forge.length)},(_,i)=>Math.max(local.forge[i]??1,remote.forge[i]??1))
  result.owned=union(local.owned,remote.owned)
  result.worn=remote.worn.map((k,i)=>pick(base.worn[i],local.worn[i],k))
  result.name=pick(base.name,local.name,remote.name)

@@ -45,7 +45,7 @@ function leaveCoast(where,k){
  else render()
 }
 window.storm={
- combat:tideCombat,exit:leaveCoast,art:chapterArt,look:()=>s.worn.map(k=>k+"-"+grade(k)).join(),
+ combat:tideCombat,mythSprite,exit:leaveCoast,art:chapterArt,look:()=>s.worn.map(k=>k+"-"+grade(k)).join(),
  read:()=>JSON.parse(JSON.stringify(coastRead(s,day))),
  change:(expectedDay,...args)=>{
    if(date()!==day)refresh()

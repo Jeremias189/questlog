@@ -39,14 +39,29 @@ function offshorePatch(photo,set,ranks,plates,battle){
  }
  const headPath=battle?'M212 112L233 105L259 91L292 94L306 109L306 142L298 152L232 144L236 132L215 132Z':'M159 103L174 96L196 79L221 77L243 87L252 105L244 135L175 135L177 122L161 119Z'
  const cloth=battle?'M52 157L168 145L202 159L224 139L294 134L311 158L289 177L265 202L212 250L81 263L50 206Z':'M27 150L124 147L180 126L243 131L258 155L225 192L169 241L69 226L23 194Z'
- if(cloak){
+ if(cloak&&cloak!==18){
    const dyed=surface(w,h);dyed.drawImage(base.canvas,0,0);hoodDye(dyed,cloak)
    originalPart(out,dyed.canvas,cloth)
    originalPart(out,dyed.canvas,headPath)
    dyed.canvas.width=1
  }
  if(hat!==5||head>1)clear(headPath)
- if(robe>1){
+ if(cloak===18){
+   // The shorter breastplate exposes a large stretch of water. Sample whole
+   // waves from the same scene instead of extending individual edge pixels.
+   const coast=surface(w,h)
+   if(battle){
+     coast.drawImage(base.canvas,79,80,134,69,32,115,223,105)
+     paint(out,coast.canvas,'M46 164L75 150L120 145L163 158L226 145L242 203L210 218L95 215L46 206Z',7)
+     coast.drawImage(base.canvas,349,192,109,61,58,181,198,93)
+     paint(out,coast.canvas,'M78 204L128 197L157 201L218 190L241 217L229 242L194 250L146 267L111 266L86 236Z',8)
+   }else{
+     coast.drawImage(base.canvas,14,30,192,103,10,135,192,104)
+     paint(out,coast.canvas,'M27 166L71 146L128 147L180 129L187 227L130 241L98 235L72 229L60 209L28 201Z',6)
+   }
+   coast.canvas.width=1
+   titan(out,plates,robe,battle?[204,129,121,125]:[145,119,122,123])
+ }else if(robe>1){
    // Remove the old free edge while preserving the original log and boots.
    const coast=surface(w,h)
    if(battle){
@@ -65,10 +80,10 @@ function offshorePatch(photo,set,ranks,plates,battle){
    paintHead(out,plates,cloak,hat-5,head,true)
    out.restore()
  }
- if(robe>1||load>1||(!battle&&weapon!==10)){
+ if(cloak===18||robe>1||load>1||(!battle&&weapon!==10)){
    out.save();out.translate(battle?173:130,battle?24:36)
    out.scale(battle ? .89 : .78,battle ? .88 : .73)
-   paintLoad(out,plates,battle?0:weapon-10,battle&&weapon!==10?1:load,true)
+   paintLoad(out,plates,battle?0:weapon-10,battle&&weapon!==10?1:load,cloak!==18)
    out.restore()
  }
  if(battle&&weapon!==10){

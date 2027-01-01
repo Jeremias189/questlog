@@ -94,11 +94,11 @@ function trace(cells,n){
  }
  return {light,won:false}
 }
-function play(id){
+function play(id,training=false){
  if(!Number.isInteger(id)||id<0||id>=9)return
- const kind=Math.floor(id/3),difficulty=id%3,n=3+difficulty,practice=paid(id)
+ const kind=Math.floor(id/3),difficulty=id%3,n=3+difficulty,practice=training||paid(id)
  const rng=randomizer(practice?now():Math.floor(Date.parse(day)/86400000)*77+id*41803)
- round={date:day,id,kind,difficulty,n,practice,won:false,message:''}
+ round={date:day,id,kind,difficulty,n,practice,training,won:false,message:''}
  if(kind===0)Object.assign(round,logicBoard(n,rng))
  if(kind===1)Object.assign(round,pathBoard(n,rng))
  if(kind===2){
@@ -143,12 +143,29 @@ function paintBoard(){
    msg=msg||(r.state==='watch'?'Schau genau hin …':r.state==='input'?'Du bist dran · '+r.clicks.length+' / '+r.order.length:r.order.length+' Sterne')
    tools=btn('showEcho()',r.state==='ready'?'Starten':r.state==='watch'?'Merken …':'Erneut zeigen','primary wide',r.state==='watch')
  }else tools+='<div class="flex between boardActions">'+btn('resetBoard()',ic('RotateCcw',16)+'Neustart','soft')+btn('giveHint()',ic('Lightbulb',16)+'Tipp','soft')+'</div>'
+ if(!practice&&s.realm.awards.includes(4)&&!today().oracle)tools+=btn('crystalHint()','Kristallhilfe · 1 Zug','soft wide oracle',kind===2&&r.state!=='input')
  $('playArea').innerHTML=top+'<p>'+text+'</p><div class="gridGame mode'+kind+'" style="--size:'+n+'">'+board+'</div><div class="clue" role="status">'+esc(msg)+'</div>'+tools
 }
 function resetBoard(){
  const r=round
  if(!r||r.won||!r.cells)return
  r.cells=r.original.slice();r.focus=r.cells.indexOf(-1);r.message='';paintBoard()
+}
+function crystalHint(){
+ const r=round
+ if(!r||r.won||r.practice||r.date!==day||date()!==day||today().oracle||!s.realm.awards.includes(4))return
+ if(r.kind===2&&r.state!=='input')return
+ const i=r.kind===0?r.cells.findIndex((v,j)=>v!==r.ans[j]):
+   r.kind===1?r.route.find(j=>r.ans[j]!==r.cells[j]):r.order[r.clicks.length]
+ if(!Number.isInteger(i)||i<0)return
+ today().oracle=true
+ save()
+ if(r.kind===0){r.focus=i;putRune(r.ans[i])}
+ else if(r.kind===1){
+   r.cells[i]=r.ans[i]
+   if(trace(r.cells,r.n).won)return victory()
+ }else moveTile(i)
+ if(!r.won){r.message='Kristallhilfe · Zeile '+(Math.floor(i/r.n)+1)+', Spalte '+(i%r.n+1);paintBoard()}
 }
 function giveHint(){
  const r=round
@@ -228,6 +245,6 @@ function victory(){
  const next=nums(9).map(i=>(r.id+i+1)%9).find(i=>!paid(i))
  $('playArea').innerHTML='<div class="win pop">'+art('cup',86)+'<h2>Geschafft!</h2>'+(amount?coin('+'+amount+' Gold',26):'<b>Übung abgeschlossen</b>')+
  '<p>'+['Du hast alle Symbole ohne Wiederholung angeordnet.','Der Weg vom Eingang bis zum Ausgang leuchtet.','Alle '+(r.order?.length||0)+' Sterne in der richtigen Reihenfolge!'][r.kind]+'</p><p>'+solved(today())+' von 9 Tagesrätseln gelöst</p></div><div class="stack">'+
- (next===undefined?btn('modal.close()','Zur Übersicht','primary'):btn('play('+next+')','Nächstes Rätsel','primary'))+btn('play('+r.id+')','Weiterüben · ohne Gold')+'</div>'
+ (r.training?btn('play('+r.id+',true)','Weiterüben','primary')+btn('modal.close()','Zurück zur Hütte'):(next===undefined?btn('modal.close()','Zur Übersicht','primary'):btn('play('+next+')','Nächstes Rätsel','primary'))+btn('play('+r.id+')','Weiterüben · ohne Gold'))+'</div>'
 }
 $('modal').addEventListener('close',()=>{if($('modal').open)return;round=null;$('modal').classList.remove('panorama','gameDialog')})

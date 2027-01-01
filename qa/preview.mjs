@@ -15,6 +15,11 @@ function fixture(){
  s.worn=[1,7,13];s.owned=[0,5,10,1,7,13];s.forge[1]=2;s.forge[7]=3
  s.realm.wins=[1,1,0,0];s.realm.room=[1,1,0,2,0,0]
  for(let i=0;i<3;i++)s.days[date(-i)]={...emptyDay(),done:{am:23,suppAM:20},steps:{am:[0,1]}}
+ if(demo==='schaetze'){
+   s.money=2900;s.realm.secrets=[0,1,2,4];s.realm.awards=[1,4,5,7,8]
+   s.realm.wins=[2,4,6,8];s.realm.room=[1,1,0,1,0,1]
+   for(let i=1;i<=60;i++)s.days[date(-i)]={...emptyDay(),pages:20,done:{read:40}}
+ }
  if(demo==='insel'){
    s.build.fill(6);s.money=1800;s.coast.start=0
    s.owned=Array.from({length:15},(_,i)=>i)
@@ -35,13 +40,14 @@ let html=built
  .replaceAll('questlog-v1','questlog-sandbox')
  .replace("const key='questlog-sandbox'",inject+"\nconst key='questlog-sandbox'")
  .replace('try{normalize();checkSave(s)}','try{normalize();fixture();checkSave(s)}')
- .replace('setupSync();render();receiveTransfer()',`render();if(demo==='insel')openCoast()`)
+ .replace('setupSync();render();receiveTransfer()',`render();if(demo==='insel')openCoast();if(demo==='schaetze'){travel('home');roomSlot=5;render()}`)
  .replace(/function settings\(\)\{[^]*?async function restore\(el\)\{[^]*?(?=document.addEventListener\('click',e=>\{if\(date)/,`
 ${check}
 function settings(){
  show('Private Testwelt','<p>Alle Daten sind erfunden und bleiben nur bis zum Neuladen erhalten. Geräteabgleich, Sicherungen und Notion sind hier ausgeschaltet.</p><div class="stack">'+
  btn("location.search='?profil=neu'",'Von vorn anfangen','soft wide')+
  btn("location.search='?profil=see'",'Lager am See · 15 / 36','soft wide')+
+ btn("location.search='?profil=schaetze'",'Schätze · Waldhütte und Rüstkammer','soft wide')+
  btn("location.search='?profil=insel'",'Sturmwacht · 36 / 36','soft wide')+'</div>')
 }
 `)

@@ -103,3 +103,21 @@ test('older three-building devices keep quests and newer equipment in either mer
  }
  assert.deepEqual([legacy,old,upgraded],originals)
 })
+
+test('Legacy inventory, daily oracle and three relic tiers merge without charging twice',()=>{
+ const b=initial()
+ b.money=3000
+ const a=structuredClone(b),c=structuredClone(b)
+ a.owned.push(18);a.worn[0]=18;a.forge.push(1,1,1,3,1)
+ a.money-=1125
+ c.days.today.oracle=true
+ for(const [x,y] of [[a,c],[c,a]]){
+   const {state:m}=fn(b,x,y)
+   assert.equal(m.days.today.oracle,true)
+   assert.equal(m.money,1875)
+   assert.equal(m.forge[18],3)
+   assert.deepEqual(m.worn,[18,5,10])
+ }
+ assert.equal(c.forge.length,15)
+ assert.equal(fn(b,a,a).state.money,1875)
+})

@@ -141,12 +141,12 @@ test('concurrent Nerath reward and scale spending reconcile without debt or dupl
  assert.equal(state.coast.kit,null)
  g.validateCoast(state)
 })
-test('54 gear levels, daily boosts and every Nerath difficulty are playable',()=>{
+test('60 gear levels, daily boosts and every Nerath difficulty are playable',()=>{
  const {stats,act,intent,newFight,gear}=new Function(load('sturm/duell')+';return {stats,act,intent,newFight,gear}')()
- assert.equal(gear.length,18)
- for(let i=0;i<18;i++){
+ assert.equal(gear.length,20)
+ for(let i=0;i<20;i++){
    for(let j=1;j<=3;j++){
-     const set=[0,5,10],k=i>=15?i-15:Math.floor(i/5)
+     const set=[0,5,10],k=i>=18?i-18:i>=15?i-15:Math.floor(i/5)
      set[k]=i
      const f=stats(set,[j,j,j],[true,true,true,true])
      assert.equal(f.score,3*j)

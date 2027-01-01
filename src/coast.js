@@ -1,7 +1,7 @@
 // The adventure is part of the existing save. Journal, gold and gear have one source of truth.
 const islandPrices=[340,280,220,390],towerPrices=[0,120,280],tideGold=[150,260,420]
-const coastSlot=k=>k>=15?k-15:Math.floor(k/5)
-const coastLevel=(v,k)=>k>=15?v.coast.tide[k-15]:v.owned.includes(k)?v.forge[k]:0
+const coastSlot=k=>k>=18?k-18:k>=15?k-15:Math.floor(k/5)
+const coastLevel=(v,k)=>k>=15&&k<18?v.coast.tide[k-15]:v.owned.includes(k)?v.forge[k]:0
 const coastKit=v=>v.coast.kit||v.worn
 const letterKeys=[['read','study'],['sport'],['pm']]
 const coastDone=(v,d,i)=>letterKeys[i].some(k=>v.days[d]?.done[k])
@@ -22,7 +22,7 @@ function validateCoast(v){
  if(c===undefined)return
  const int=(k,max=1e8)=>Number.isSafeInteger(k)&&k>=0&&k<=max
  const vec=(a,n,f)=>Array.isArray(a)&&a.length===n&&a.every(f)
- const loadout=a=>a===null||vec(a,3,(k,j)=>int(k,17)&&coastSlot(k)===j&&coastLevel(v,k)>0)
+ const loadout=a=>a===null||vec(a,3,(k,j)=>int(k,19)&&coastSlot(k)===j&&coastLevel(v,k)>0)
  if(!c||!vec(c.built,4,n=>int(n,1))||!vec(c.tower,3,n=>int(n,2))||!vec(c.room,3,(n,i)=>int(n,c.tower[i]))||
  !vec(c.wins,3,n=>int(n,1))||!vec(c.trials,4,n=>int(n,1))||!vec(c.tide,3,n=>int(n,3))||
  !loadout(c.kit)||!vec(c.sets,3,loadout)||!int(c.runs)||c.start!==null&&!int(c.start)||
@@ -84,7 +84,7 @@ function coastRead(v,d){
  const done=v.days[d]?.done||{},types=[0,1,2]
  const counts=types.map(i=>Object.entries(c.mail).filter(([key,j])=>j===i&&coastDone(v,key,i)).length)
  const perks=['read','sport','market','pm'].map(k=>!!done[k]&&(k!=='market'||v.days[d].tradingMinutes>=20))
- const levels=Array.from({length:18},(_,k)=>coastLevel(v,k))
+ const levels=Array.from({length:20},(_,k)=>coastLevel(v,k))
  return {c,level,open,miles,counts,perks,levels,kit:coastKit(v),money:Math.floor(v.money),scales:scales(c),
   d,chosen:c.mail[d]??-1,done:types.map(i=>coastDone(v,d,i)),beaten:v.realm.wins.map(Boolean),
   spare:open?Math.max(0,m.tasks-c.start-c.runs*6-miles):0,

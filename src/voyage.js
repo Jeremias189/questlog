@@ -7,6 +7,7 @@ const backdrops=['steg','b1','b2','b3','b4']
 function travelingGear(set,ranks,battle){
  const ids=new Set([0,battle?'paths':'water'])
  const [,h,w]=set
+ if(set[0]===18)ids.add('myth')
  includeHat(ids,h,ranks[1])
  if(battle){
    ids.add('wind')
@@ -30,32 +31,35 @@ function standOnDock(c,base,plates,set,ranks){
  c.fillStyle='#161229'
  c.fill(new Path2D('M144 258L216 204L242 246L236 302L190 296L180 322L149 322Z'))
  originalPart(c,base,'M145 345L146 316L172 315L184 307L196 290L204 279L237 278L241 299L238 306L244 318L266 325L266 348Z')
- originalPart(c,base,'M215 198L241 177L266 200L279 256L264 272L251 273L250 287L239 301L202 300L202 282L214 268L232 269L234 256L222 235Z')
- // Fold the collar into the back of the cloak beneath the pack straps.
- const collar=c.createLinearGradient(170,165,184,208)
- collar.addColorStop(0,'#1c1027')
- collar.addColorStop(.46,goods[cloak][2])
- collar.addColorStop(.59,goods[cloak][3])
- collar.addColorStop(.68,goods[cloak][2])
- collar.addColorStop(1,'#241124')
- c.fillStyle=collar
- c.fill(new Path2D('M144 206Q143 173 177 147L219 147L246 176L220 225L174 241Z'))
- c.save();c.lineCap='round'
- const straps=new Path2D('M149 212Q147 184 163 174M188 213Q198 185 231 170')
- for(const [color,width] of [['#180d1d',10],['#612429',6],['#b96130',2]]){
-   c.strokeStyle=color;c.lineWidth=width;c.stroke(straps)
- }
- c.restore()
- if(ranks[0]===1){
-   c.save();c.translate(244,161);c.rotate(-.27)
-   windMantle(c,plates.wind,cloak,0,[-190,-3,197,135])
+ if(cloak===18)titan(c,plates,ranks[0],[118,146,164,173])
+ else{
+   originalPart(c,base,'M215 198L241 177L266 200L279 256L264 272L251 273L250 287L239 301L202 300L202 282L214 268L232 269L234 256L222 235Z')
+   // Fold the collar into the back of the cloak beneath the pack straps.
+   const collar=c.createLinearGradient(170,165,184,208)
+   collar.addColorStop(0,'#1c1027')
+   collar.addColorStop(.46,goods[cloak][2])
+   collar.addColorStop(.59,goods[cloak][3])
+   collar.addColorStop(.68,goods[cloak][2])
+   collar.addColorStop(1,'#241124')
+   c.fillStyle=collar
+   c.fill(new Path2D('M144 206Q143 173 177 147L219 147L246 176L220 225L174 241Z'))
+   c.save();c.lineCap='round'
+   const straps=new Path2D('M149 212Q147 184 163 174M188 213Q198 185 231 170')
+   for(const [color,width] of [['#180d1d',10],['#612429',6],['#b96130',2]]){
+     c.strokeStyle=color;c.lineWidth=width;c.stroke(straps)
+   }
    c.restore()
- }else mantle(c,plates,cloak,ranks[0],[52,156,202,166])
+   if(ranks[0]===1){
+     c.save();c.translate(244,161);c.rotate(-.27)
+     windMantle(c,plates.wind,cloak,0,[-190,-3,197,135])
+     c.restore()
+   }else mantle(c,plates,cloak,ranks[0],[52,156,202,166])
+ }
  c.save();c.translate(85,7);c.scale(1.15,1.15)
  paintHead(c,plates,cloak,h-5,ranks[1],true)
  c.restore()
  c.save();c.translate(86,15);c.scale(1.2,1.2)
- paintLoad(c,plates,w-10,ranks[2],true)
+ paintLoad(c,plates,w-10,ranks[2],cloak!==18)
  c.restore()
 }
 const windEdges=[6,363,714,1066,1416,1774]
@@ -86,22 +90,25 @@ function drawDuelist(c,base,plates,set,ranks,index){
  pose.clip(new Path2D('M144 280L175 207L204 134L245 125L268 144L272 161L297 197L288 211L289 241L322 279L269 282L234 225L192 238L179 278Z'))
  pose.drawImage(base,-dx,-dy)
  pose.restore()
- pose.fillStyle=['#6c1328','#0a4834','#16376a','#471770','#894219'][cloak]
- pose.fill(new Path2D('M173 162L194 109L248 108L264 144L219 178Z'))
- if(cloak){
-   const lining=surface(74,49)
-   lining.drawImage(base,194+dx,191+dy,74,49,0,0,74,49)
-   hoodDye(lining,cloak)
-   pose.save();pose.clip(new Path2D('M202 228L211 190L256 195L259 217L245 240L214 241Z'))
-   pose.drawImage(lining.canvas,194,191);pose.restore()
-   lining.canvas.width=1
+ if(cloak===18)titan(pose,plates,robeRank,[159,107,132,142])
+ else{
+   pose.fillStyle=['#6c1328','#0a4834','#16376a','#471770','#894219'][cloak]
+   pose.fill(new Path2D('M173 162L194 109L248 108L264 144L219 178Z'))
+   if(cloak){
+     const lining=surface(74,49)
+     lining.drawImage(base,194+dx,191+dy,74,49,0,0,74,49)
+     hoodDye(lining,cloak)
+     pose.save();pose.clip(new Path2D('M202 228L211 190L256 195L259 217L245 240L214 241Z'))
+     pose.drawImage(lining.canvas,194,191);pose.restore()
+     lining.canvas.width=1
+   }
+   windMantle(pose,plates.wind,cloak,robeRank-1,[22,116,249,139])
  }
- windMantle(pose,plates.wind,cloak,robeRank-1,[22,116,249,139])
  pose.save();pose.translate(128,-5);pose.scale(.93,.93)
  paintHead(pose,plates,cloak,h-5,hatRank,true)
  pose.restore()
  pose.save();pose.translate(133,5);pose.scale(.94,.89);pose.transform(1,.08,-.08,1,13,-8)
- paintLoad(pose,plates,0,w===10?armRank:1,true)
+ paintLoad(pose,plates,0,w===10?armRank:1,cloak!==18)
  pose.restore()
  if(w===10){
    pose.save()
@@ -115,6 +122,7 @@ function drawDuelist(c,base,plates,set,ranks,index){
      [284-(gripX[kind]-x)*length,199-[204,208,211][armRank-1]*length,width*length,286*length],2,null,[1774,887])
  }
  pose.save()
+ if(cloak===18)pose.clip(new Path2D('M255 161L278 162L318 201L286 229L261 196Z'))
  pose.clip(new Path2D('M243 145Q262 125 270 162L296 193L293 205L282 211L265 191L246 176Z'))
  pose.drawImage(base,-dx,-dy);pose.restore()
  if(index>=2){

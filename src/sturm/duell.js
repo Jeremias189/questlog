@@ -18,7 +18,9 @@ const gear=[
  ['Sonnenaxt','Angriff',[3,6,9],'atk','Schaden bei offener Flanke',[11,22,33],'open'],
  ['Gezeitenmantel','Schaden beim Runenkonter',[5,10,15],'counter','Heilung nach einem Runenkonter',[3,6,9],'regen'],
  ['Fluthelm','Rüstung',[2,3,4],'def','Lebenspunkte',[7,14,21],'life'],
- ['Eklipsenklinge','Angriff',[3,6,9],'atk','Schaden beim Runenkonter',[7,14,21],'counter']
+ ['Eklipsenklinge','Angriff',[3,6,9],'atk','Schaden beim Runenkonter',[7,14,21],'counter'],
+ ['Titanenrüstung','Rüstung',[2,4,5],'def','Lebenspunkte',[6,12,18],'life'],
+ ['Schwarze Diamantkrone','Startfokus',[1,1,1],'focus','Schaden beim Runenkonter',[5,10,15],'counter']
 ]
 const tasks=[
  ['Lesen','20 Seiten','book','focus',1,'+1 Startfokus'],
@@ -136,7 +138,7 @@ function course(stage,d,rng=Math.random){
 // It never grants equipment, changes the outfit or plays the player's real turn.
 function suggestKit(levels,perks,rank){
  let best=null,high=-Infinity
- const picks=[0,1,2].map(i=>[i*5,i*5+1,i*5+2,i*5+3,i*5+4,15+i].filter(k=>levels[k]))
+ const picks=[0,1,2].map(i=>[i*5,i*5+1,i*5+2,i*5+3,i*5+4,15+i,...(i<2?[18+i]:[])].filter(k=>levels[k]))
  for(const cloak of picks[0])for(const helm of picks[1])for(const arm of picks[2]){
    const ids=[cloak,helm,arm],s=stats(ids,ids.map(k=>levels[k]),perks)
    let weight=0

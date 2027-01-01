@@ -238,8 +238,8 @@ let ids,lv,slot=2,rank=0,autoRank=true,inspect=null,inspectLevel=null
 const dailyBonus=()=>state.perks
 const recommended=score=>score>=9?2:score>=6?1:0
 const sheet=()=>stats(ids,lv,dailyBonus())
-const gname=['Umhang','Kopf','Ausrüstung']
-function portrait(item,tier=lv[item>=15?item-15:Math.floor(item/5)],size=60){return icon('realm-g'+item+'-'+(tier-1),size)}
+const gname=['Körper','Kopf','Ausrüstung']
+function portrait(item,tier=lv[item>=18?item-18:item>=15?item-15:Math.floor(item/5)],size=60){if(item>=18)return api.mythSprite(item,tier,size);return icon('realm-g'+item+'-'+(tier-1),size)}
 function attr(g,n){
  return '<span class="mint">+'+g[2][n-1]+'</span> '+g[1]+(g[5]?' · <span class="mint">+'+g[5][n-1]+'</span> '+g[4]:'')
 }
@@ -259,12 +259,12 @@ function presets(){
 }
 function kit(){
  const perks=dailyBonus(),s=sheet(),item=inspect??ids[slot],g=gear[item],owned=state.levels[item],n=inspectLevel??(owned||1)
- const canBuy=item>=15&&owned<3&&state.scales>0&&state.open
- const extra=item>=15?(owned===3?'':button('upgrade '+(item-15)+' '+(owned+1),'Stufe '+(owned+1)+' · 1 Schuppe','full mt',canBuy?'':'disabled')):button('shop '+item,'Im Shop ansehen','full mt')
+ const canBuy=item>=15&&item<18&&owned<3&&state.scales>0&&state.open
+ const extra=item>=15&&item<18?(owned===3?'':button('upgrade '+(item-15)+' '+(owned+1),'Stufe '+(owned+1)+' · 1 Schuppe','full mt',canBuy?'':'disabled')):button('shop '+item,'Im Shop ansehen','full mt')
  return heading('Ausrüstung · '+(c.kit?'Kampfset':'Wie im Lager'),'Die Rüstkammer',5,button('goto boss',svg('boss')+'<span>Zum Kampf</span>','primary bottle','aria-label="Zum Kampf"'))+
  '<div class="cols mt"><section class="panel"><div class="line"><h2>Deine Ausrüstung</h2><span class="tag">Stärke '+s.score+' / 9</span></div>'+
  '<div class="slots mt">'+ids.map((k,i)=>button('slot '+i,portrait(k,lv[i],66)+'<span><small>'+gname[i]+'</small><b>'+gear[k][0]+'</b><small>Stufe '+lv[i]+'</small></span>','slot',press(slot===i))).join('')+'</div>'+
- '<div class="picks">'+[0,1,2,3,4,5].map(j=>{const k=j===5?slot+15:slot*5+j;return button('pick '+k,portrait(k,state.levels[k]||1,72)+'<b>'+gear[k][0].replace('rucksack','<wbr>rucksack').replace('schwert','<wbr>schwert')+'</b><small>'+(ids[slot]===k?'Aktiv':state.levels[k]?'Stufe '+state.levels[k]:'Gesperrt')+'</small>','item'+(j===5?' extra':''),press(k===item))}).join('')+'</div>'+
+ '<div class="picks">'+Array.from({length:slot===2?6:7},(_,j)=>{const k=j===6?18+slot:j===5?slot+15:slot*5+j;return button('pick '+k,portrait(k,state.levels[k]||1,72)+'<b>'+gear[k][0].replace(/(Titanen|Sonnen|Diamant|Gezeiten)(?=[a-z])/g,'$1<wbr>').replace('rucksack','<wbr>rucksack').replace('schwert','<wbr>schwert')+'</b><small>'+(ids[slot]===k?'Aktiv':state.levels[k]?'Stufe '+state.levels[k]:'Gesperrt')+'</small>','item'+(j===5?' extra':''),press(k===item))}).join('')+'</div>'+
  '<div class="itemFocus">'+portrait(item,n,112)+'<div class="grow"><div class="tagline">'+ranks[n-1]+'</div><h2>'+g[0]+'</h2><p>'+attr(g,n)+'</p></div></div>'+
  toggle('level',[1,2,3].map(i=>'Stufe '+i),n-1)+kitDifference(item,n)+
  (owned&&item!==ids[slot]?button('equip '+item,'Für Kämpfe anlegen · Stufe '+owned,'primary full mt'):'')+extra+
@@ -276,7 +276,7 @@ function kit(){
  '<div class="line mt"><b>Empfohlen</b><span class="tag">'+tiers[recommended(s.score)].name+'</span></div>'+
  button('goto boss','Zum Bosskampf','primary mt full')+'</aside></div>'+
  presets()+
- '<div class="ann">'+icon(11,54)+'<div class="grow"><h3>Gezeitenrüstung</h3><small>'+state.scales+' Schuppen verfügbar · Je eine pro Stufe</small></div>'+button('loot','Beute ansehen')+'</div>'+button('allgear','Alle 54 Werte im Vergleich','full mt')
+ '<div class="ann">'+icon(11,54)+'<div class="grow"><h3>Gezeitenrüstung</h3><small>'+state.scales+' Schuppen verfügbar · Je eine pro Stufe</small></div>'+button('loot','Beute ansehen')+'</div>'+button('allgear','Alle 60 Werte im Vergleich','full mt')
 }
 function compareTiers(){
  const item=inspect??ids[slot],g=gear[item]

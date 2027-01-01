@@ -90,6 +90,30 @@ const path=require('node:path')
     assert.deepEqual(await device.evaluate(()=>[today().pages,s.xp,s.money,count()]),[65,baseline[0]+86,baseline[1]+43,6])
   }
   console.log('concurrent 40 and 65 pages synced to 65, with exactly two bonus payouts')
+  // Two devices buy the same armor. One spends its hint, the other advances Trading.
+  await a.evaluate(()=>{s.money=3000;s.realm.secrets=[0,4];s.realm.awards=[4];save()})
+  await sync(a);await sync(z)
+  paused=true
+  for(const p of [a,z]){
+    assert(await p.evaluate(()=>{
+      if(!purchase(18,1)||!purchase(18,2)||!purchase(18,3))return false
+      save()
+      return true
+    }))
+  }
+  await a.evaluate(()=>{play(0);crystalHint();modal.close()})
+  await z.evaluate(()=>saveSeries('market',60))
+  await Promise.all([a.evaluate(()=>syncNow()),z.evaluate(()=>syncNow())])
+  paused=false
+  await sync(z);await sync(a);await sync(z);await sync(a)
+  for(const p of [a,z]){
+    assert(await p.evaluate(()=>{
+      checkSave(s)
+      return s.money===3000-1125+33&&s.worn[0]===18&&ownedGrade(18)===3&&
+        today().oracle&&today().pages===65&&today().tradingMinutes===60&&!warning
+    }))
+  }
+  console.log('concurrent armor purchases charged once, daily hint and Trading stages preserved')
   await a.clock.setFixedTime(new Date('2027-03-27T23:00:02Z'))
   await a.evaluate(()=>refresh())
   assert(await a.evaluate(()=>day==='2027-03-28'&&date(-1)==='2027-03-27'&&view===day&&!done('sport')&&s.days[date(-1)].claimed))

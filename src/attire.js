@@ -45,18 +45,33 @@ function heroLook(){
  const set=outfit()
  return {set,ranks:set.map(visibleGrade)}
 }
+// The same rear-view frames supply the shop, battle selector and all poses.
+const mythFrames=[
+ [[120,84,306,334],[602,73,332,367],[1092,64,345,404]],
+ [[122,607,307,317],[617,591,302,333],[1107,547,316,383]]
+]
+function mythSprite(i,n,size){
+ const frame=mythFrames[i-18][n-1]
+ const shape=size?'class="ic" style="--i:'+size+'px"':'class="piece"'
+ return '<svg '+shape+' viewBox="'+frame.join(' ')+'" role="img" aria-label="'+goods[i][0]+' Stufe '+n+'"><image href="worn-myth.webp" width="1536" height="1024"/></svg>'
+}
+function titan(c,plates,n,box){
+ wornPart(c,plates.myth,mythFrames[0][n-1],box,3,null,[1536,1024])
+}
 function includeHat(ids,hat,rank){
+ if(hat===19)return ids.add('myth')
  if(helmetIndex[hat-5]>=0)ids.add('helms')
  else if(rank>1)ids.add('head')
  else if(hat===8)ids.add(5)
 }
 function heroSources(set,ranks,cave=false){
  const ids=new Set([cave?7:0])
- if(ranks[0]>1)ids.add('mantle')
+ if(set[0]===18)ids.add('myth')
+ else if(ranks[0]>1)ids.add('mantle')
  includeHat(ids,set[1],ranks[1])
  if(ranks[2]>1)ids.add('carry')
  else if(set[2]!==10||ranks[0]>1)ids.add(handSources[set[2]-10])
- if(ranks[0]>1||ranks[1]>1||set[1]!==5)ids.add(cave?'falls':'bank')
+ if(set[0]===18||ranks[0]>1||ranks[1]>1||set[1]!==5)ids.add(cave?'falls':'bank')
  return ids
 }
 // Dye the hood fabric below the headpiece, preserving the red plumes, stones,
@@ -148,12 +163,13 @@ function paintHero(c,plates,set,ranks,cave=false){
    if(cave)clearCaveHood(c,empty)
    else patch('M44 50H161V124L141 137L124 137L110 132H76L64 139L44 127Z')
  }
- if(robeRank>1){
+ if(robeRank>1||cloak===18){
    patch(cave?'M1040 522L1040 493L1078 464L1084 430L1103 430L1148 431L1172 423L1178 430L1165 436L1156 479L1139 503L1126 519L1118 529L1088 531Z':
     'M3 240L31 198L32 157L58 151L71 159L91 156L106 150L120 145L132 140L143 147L123 162L114 201L77 265L22 255Z')
-   mantle(c,plates,cloak,robeRank,cave?[1040,410,142,121]:[4,131,144,135])
+   if(cloak===18)titan(c,plates,robeRank,cave?[1076,407,112,115]:[30,124,130,131])
+   else mantle(c,plates,cloak,robeRank,cave?[1040,410,142,121]:[4,131,144,135])
  }else if(cloak)tintFabric(c,cloak,cave?caveHem:campHem)
- if(cloak&&(hat||hatRank>1)){
+ if(cloak&&cloak!==18&&(hat||hatRank>1)){
    tintFabric(c,cloak,cave?'M1102 413H1170L1167 431L1145 441L1102 430Z':'M60 131L135 130L111 155L90 159L62 152Z')
  }
  c.save()
@@ -161,7 +177,7 @@ function paintHero(c,plates,set,ranks,cave=false){
  paintHead(c,plates,cloak,hat,hatRank,false)
  c.restore()
  if(cave)c.transform(.85,0,0,.85,1054,305)
- paintLoad(c,plates,weapon,armRank,robeRank>1)
+ paintLoad(c,plates,weapon,armRank,robeRank>1&&cloak!==18)
  c.restore()
 }
 function fittedPatch(c,d,source){
@@ -183,6 +199,11 @@ function paintLoad(c,plates,weapon,armRank,restoreBag){
  }
 }
 function paintHead(c,plates,cloak,hat,n,detached){
+ if(hat===14){
+   wornPart(c,plates.myth,mythFrames[1][n-1],[[49,38,109,113],[49,30,110,121],[44,8,119,144]][n-1],2,null,[1536,1024])
+   return
+ }
+ if(cloak===18)cloak=0
  if(hat||n>1||detached){
    c.fillStyle=['#540e26','#074535','#102458','#371466','#713018'][cloak]
    c.fill(new Path2D('M69 121L125 120L126 139L100 149L73 146Z'))
@@ -224,8 +245,9 @@ function mantle(c,plates,cloak,n,rect){
 function paintSitter(c,gear,[cloak,head,load],[robeRank,headRank,loadRank]){
  const body=surface(180,270)
  const rightSide='M101 150L125 135L136 139L144 148L148 151L151 164L164 172L164 180L168 189L167 202L164 206L167 212L162 218L142 220L132 217L119 224L100 218Z'
- fittedPatch(body,rightSide,gear[0])
- if(robeRank===1){
+ if(cloak!==18)fittedPatch(body,rightSide,gear[0])
+ if(cloak===18)titan(body,gear,robeRank,[30,124,130,131])
+ else if(robeRank===1){
    const cloth=surface(180,270)
    fittedPatch(cloth,'M8 234L17 222L28 215L41 202L40 171L50 154L61 151L62 145L72 137L129 136L139 140L124 151L120 168L114 202L104 220L92 238L79 259L56 257L46 253L26 250L15 241Z',gear[0])
    if(cloak)hoodDye(cloth,cloak)
@@ -233,7 +255,7 @@ function paintSitter(c,gear,[cloak,head,load],[robeRank,headRank,loadRank]){
    cloth.canvas.width=1
  }else mantle(body,gear,cloak,robeRank,[4,131,144,135])
  paintHead(body,gear,cloak,head-5,headRank,true)
- paintLoad(body,gear,load-10,loadRank,robeRank>1)
+ paintLoad(body,gear,load-10,loadRank,robeRank>1&&cloak!==18)
  c.save()
  c.shadowColor='#210e1fc9';c.shadowBlur=3;c.shadowOffsetY=3
  c.imageSmoothingQuality='high'

@@ -35,7 +35,9 @@ async function rehearsal(browser,width,height,count){
    s.skills=[2,2,1,1,0]
    s.owned.push(1,7,13);s.worn=[1,7,13];s.forge[1]=2;s.forge[7]=3
    s.extra.push(['q1234','Beispielaufgabe','Test','star',2,30])
-   s.realm.room=[1,0,1,0,0,0]
+   // The old build allowed the armor, crown and runes to occupy the desk.
+   s.realm.secrets=[0,2,4]
+   s.realm.room=[1,0,1,0,0,n===17?8:n===26?9:7]
    s.days[date(-3)]={...emptyDay(),done:{sport:60},gold:{sport:30}}
    s.xp=60
    for(const id of ['read','am','market','suppAM'])toggle(id)
@@ -47,9 +49,18 @@ async function rehearsal(browser,width,height,count){
  await p.reload()
  await p.waitForSelector('body[data-view=lake] .lake canvas[data-painted=yes]')
  const state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem(key)))
- assert.deepEqual(await state(),priorState)
+ const expected=structuredClone(priorState)
+ // The pre-series default was a 25-minute label. All balances and progress
+ // must remain identical through the change to 20-minute stages.
+ const study=expected.plan?.tasks.find(t=>t[0]==='study')
+ if(study?.[2]==='25 Minuten')study[2]='20 Minuten'
+ assert.deepEqual(await state(),expected)
+ assert(await p.evaluate(()=>available(5,8)&&available(5,9)&&available(5,7)&&
+   !ownedGrade(18)&&!ownedGrade(19)&&!roomArt(currentRoom(),true).includes('class="alcove"')))
  assert(await p.evaluate(()=>!warning&&!link&&!canSync&&typeof fixture==='undefined'&&typeof backup==='function'&&s.name==='Testfigur'&&today().claimed&&tasks().length===9))
- assert.equal(await p.locator('.daydesk .row').count(),3)
+ // Three open quests plus the next stages of the two completed series.
+ assert.equal(await p.locator('.daydesk .row:not(.nextStep)').count(),3)
+ assert.deepEqual((await p.locator('.daydesk .nextStep').evaluateAll(rows=>rows.map(r=>r.dataset.series))).sort(),['market','read'])
  const readBefore=await p.evaluate(()=>[s.money,s.xp])
  await p.evaluate(()=>claim())
  assert.deepEqual(await p.evaluate(()=>[s.money,s.xp]),readBefore)

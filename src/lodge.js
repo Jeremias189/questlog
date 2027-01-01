@@ -65,6 +65,7 @@ function trySet(k){
 }
 function tryPiece(j,k){
  if(!rooms[j]?.[k])return
+ if(j===5&&k&&!deskTreasures.includes(k))return openTreasure(k)
  if(page!=='home'||tab!==5)travel('home')
  closePop()
  roomSlot=j
@@ -80,15 +81,15 @@ function roomSave(){
    if(v!==s.realm.room[j]&&available(j,v)){s.realm.room[j]=v;changes++}
  })
  roomDraft=null
- if(s.realm.room[5]&&roomSlot===2)roomSlot=5
+ if(deskTreasures.includes(s.realm.room[5])&&roomSlot===2)roomSlot=5
  save();render();toast(changes?'Einrichtung gespeichert':'Dein Zimmer ist unverändert.')
 }
-function roomArt(parts,daylight,interactive=true){
+function roomArt(parts,daylight,interactive=true,preview=0){
  const [bed,fireplace,desk,rug,pet,prize]=parts
  const glow=rug===1&&hasBadge('hard0')
  // The wall recess can display one complete furnishing at a time.
  // Keep both saved selections. The table tab lets you inspect the desk behind a treasure.
- const showPrize=prize&&roomSlot!==2
+ const showPrize=deskTreasures.includes(prize)&&roomSlot!==2
  const niche=showPrize?prize:desk===5?0:null
  const areas=[[15,49,26,63],[54,41,17,55],[75,35,22,55],[54,82,43,22],[55,79,14,17],[83,73,13,35]]
  const layers=[bed,fireplace,niche===null?desk:0].map((k,j)=>k?'<div class="layer l'+j+' pic-r'+k+'"></div>':'').join('')
@@ -102,7 +103,7 @@ function roomArt(parts,daylight,interactive=true){
  '<div class="floorboards"></div>'+pic('mat'+rug,'woven'+(glow?' goldStitch':''))+
  (rug===1&&s.realm.wins[0]>=10?'<div class="rugSparks">'+sparks(1,20)+'</div>':'')+
  companion+(daylight?'<div class="rays"></div>':'')+
- sparks('home',12)+'<div class="embers"></div>'+touches+'</div>'
+ sparks('home',12)+'<div class="embers"></div>'+touches+curios(interactive,preview)+'</div>'
 }
 function largeRoom(){
  pop.classList.add('enlarged')
@@ -110,7 +111,9 @@ function largeRoom(){
 }
 pop.addEventListener('close',()=>{if(!pop.open)pop.classList.remove('enlarged')})
 function room(){
- const parts=currentRoom(),j=roomSlot,k=parts[j]
+ const parts=currentRoom(),j=roomSlot,k=j===5&&!deskTreasures.includes(parts[j])?0:parts[j]
+ // Share one decoded illustration between both rooms, without loading it at camp.
+ if(j===5||available(5,5)||available(5,6))loadPlate('realm-salons').catch(()=>{})
  shownSun=skyMode===0?sunUp():skyMode===1
  const blocked=parts.some((v,i)=>!available(i,v))
  const changes=parts.some((v,i)=>available(i,v)&&v!==s.realm.room[i])
@@ -119,8 +122,10 @@ function room(){
  const tabs=roomTabs.map((t,i)=>b('roomSlot='+i+';render()',t,'','aria-pressed="'+(i===j)+'"')).join('')
  const pieces=rooms[j].map((name,i)=>b('tryPiece('+j+','+i+')',styleArt(j,i)+'<span>'+name.replace(/(Drachen|Sternen|Zauber|Schatten|Kristall|Handels|Bücher|Eichen|Wander|Wolfs|Mond)(?=[a-z])/g,'$1&shy;')+'</span>'+(available(j,i)?'':ic('LockKeyhole',14)),'','aria-pressed="'+(k===i)+'"')).join('')
  const sets=decor.map((r,i)=>b('trySet('+i+')','<i class="landscape pic-r'+i+'"></i>'+r[0],'','aria-pressed="'+(design===i)+'"')).join('')
- const note=parts[5]&&(j===2||j===5)?(j===2?'Tischvorschau · Unter „Schätze“ kannst du die Nische freigeben.':'Der Schatz nutzt die Tischnische. „Freier Platz“ zeigt wieder deinen Tisch.'):parts[4]===1?(shownSun?'Der kleine Drache erkundet dein Zimmer.':'Der kleine Drache schläft am Kamin.'):'Tippe auf einen Bereich und wähle ein Möbelstück.'
+ const note=j===5?'Regal, Alchemietisch und Handelszimmer nutzen die Tischnische. Andere Schätze öffnen eigene Ansichten.':deskTreasures.includes(parts[5])&&j===2?'Tischvorschau · Unter „Schätze“ kannst du die Nische freigeben.':parts[4]===1?(shownSun?'Der kleine Drache erkundet dein Zimmer.':'Der kleine Drache schläft am Kamin.'):'Tippe auf einen Bereich und wähle ein Möbelstück.'
  return heading('Deine Waldhütte')+roomArt(parts,shownSun)+
+ (curioSpots.some(([id])=>available(5,id))?'<div role="group" class="curioLinks" aria-label="Schätze nutzen">'+
+ curioSpots.filter(([id])=>available(5,id)).map(([id])=>b('openTreasure('+id+')',({2:'Kristallkugel',5:'Ruhmeshalle',6:'Bibliothek',7:'Runentraining'})[id],'soft')).join('')+'</div>':'')+
  (sum(s.build)===36?b("openCoast('zimmer')",'Zum Turmzimmer','soft full end'):'')+
  '<div class="line roomTime"><div class="seg">'+mode+'</div>'+b('largeRoom()',ic('Eye',16)+'Groß ansehen')+'</div>'+
  '<div class="line roomNote"><span>'+note+'</span>'+b('dragonPath()','Drachenei','textbtn')+'</div>'+
@@ -157,7 +162,7 @@ function prizeDetails(i){
  const p=prizes()[i]
  const books=i===1?'<div class="volumes">'+seq(5,j=>'<span class="'+(p[3]>=(j+1)*100?'lit':'')+'">'+art('book',26)+(j+1)*100+'</span>')+'</div>':''
  popup(p[1],pic(p[0],'bigToken')+books+'<p>'+p[2]+'</p>'+prizeBar(i,p)+
- b('tryPiece('+p[7]+','+p[8]+')',unlockedPrize(i)?'Im Zimmer einrichten':'Im Zimmer ausprobieren','primary full end')+
+ b('tryPiece('+p[7]+','+p[8]+')',treasureLabel(p[7],p[8]),'primary full end')+
  b('pinWish('+i+')',s.realm.wish===i?'Wunsch entfernen':'Als Wunsch anheften','soft full end'))
 }
 function dragonPath(){
@@ -176,8 +181,78 @@ function secrets(){
  const i=secretIndex,open=s.realm.secrets.includes(i),[j,k]=secretSlot[i]
  return heading('Geheime Schätze',b('go(4)',ic('Shirt')+'Shop'))+
  '<div class="mystery">'+b('magnifySecret()',pic('v'+i,'bigToken'),'focusArt','aria-label="Schatz vergrößern"')+
- '<div><span class="tag">'+(open?'Freigeschaltet':'Anprobe')+'</span><h2>'+treasures[i]+'</h2><p>'+(open?'Dieser Schatz gehört dir.':'Die Aufgabe bleibt geheim.')+'</p>'+
- b('tryPiece('+j+','+k+')',open?'Im Zimmer einrichten':'Im Zimmer ansehen','primary')+'</div></div>'+
+ '<div><span class="tag">'+(open?'Freigeschaltet':'Anprobe')+'</span><h2>'+treasures[i]+'</h2><p>'+(open?(k>=8?'Freigeschaltet. Kaufe die Stufen in der Rüstkammer mit Gold.':'Dieser Schatz gehört dir.'):'Die Aufgabe bleibt geheim.')+'</p>'+
+ b('tryPiece('+j+','+k+')',treasureLabel(j,k),'primary')+'</div></div>'+
  '<div class="swatches rare">'+treasures.map((n,k)=>b('secretIndex='+k+';render()',pic('v'+k)+n,'','aria-pressed="'+(i===k)+'"')).join('')+'</div>'
 }
 function magnifySecret(){popup(treasures[secretIndex],pic('v'+secretIndex,'bigToken'))}
+
+// Legacy treasure numbers are persistent. Only full pieces of furniture
+// occupy the recess. The other treasures each have their own destination.
+const deskTreasures=[1,3,4]
+const curioSpots=[
+ [2,25.8,48,9,16,'Kristallkugel am Fenster'],
+ [6,26.6,70,11,12,'Buch der verzauberten Bibliothek'],
+ [7,92,18,14,18,'Runentraining über der Tür'],
+ [5,10,26,12,25,'Ruhmeshalle am Wandbanner']
+]
+function curios(interactive,preview){
+ return curioSpots.map(([k,x,y,w,h,title])=>{
+   if(k!==preview&&!available(5,k))return ''
+   const layer=k===5?'':'<i class="curio curio'+k+'"></i>'
+   return layer+(interactive?b('openTreasure('+k+')','','zone curioHit',
+     'aria-label="'+title+'" title="'+title+'" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%"'):'')
+ }).join('')
+}
+function treasureLabel(j,k){
+ if(j===5){
+   if(k>=8)return 'In der Rüstkammer ansehen'
+   if(k===5||k===6)return available(j,k)?'Raum betreten':'Raum ansehen'
+   if(k===7&&available(j,k))return 'Rätsel üben'
+   if(k===2&&available(j,k))return 'Kristallkugel nutzen'
+ }
+ return available(j,k)?'Im Zimmer einrichten':'Im Zimmer ausprobieren'
+}
+const chronicle=[
+ ['Die fehlende Insel','Als der See zufror, blieb eine Stelle offen. Direkt unter dem Steg spiegelte sich der Turm einer Insel, die auf keiner Karte stand. Der Fährmann beugte sich über das Wasser. Im Fenster des Turms hob jemand die Hand.'],
+ ['Ein Brief aus Salz','Am Morgen lag eine versiegelte Flasche im Boot. Der Brief darin trug die Handschrift des Fährmanns und das Datum des nächsten Winters. „Wenn du mich siehst, lösch das Licht. Ich finde den Weg an den Sternen.“'],
+ ['Die zweite Wache','Der Fährmann blies die Laterne aus. Das Spiegelbild trat aus dem See, legte ihm einen schweren Schlüssel in die Hand und ging heim. Im Turm wartete ein warmer Stuhl. Der Fährmann nahm Platz und winkte dem Mann unten am Steg.']
+]
+function openTreasure(k,chapter){
+ if(k>=8&&k<=9){
+   gearTab=k-8;go(4);showTiers(10+k,false);return
+ }
+ const unlocked=available(5,k)
+ const lock=unlocked?'':'<p>Vorschau · '+itemHint(5,k)+'</p>'
+ const title=rooms[5][k]
+ if(k===5||k===6){
+   const art='<div class="salon salon'+k+'"><span>Raum wird geladen …</span>'+
+     '<img src="realm-salons.webp" alt="'+title+'" onload="this.previousElementSibling.hidden=true" onerror="this.hidden=true;this.previousElementSibling.textContent=\'Raumbild konnte nicht geladen werden.\'"></div>'
+   if(!unlocked)return popup(title,art+lock)
+   if(k===5)return popup('Ruhmeshalle',art+'<h3>Deine Siege · '+sum(s.realm.wins)+'</h3>'+
+    mons.map((m,i)=>b("travel('map');intro("+i+")",'<strong>'+m.name+' · '+s.realm.wins[i]+'</strong><small>'+
+     [hasBadge('hard'+i)?'Albtraum':'',hasBadge('clean'+i)?'Makellos':'',hasBadge('dry'+i)?'Ohne Trank':''].filter(Boolean).join(' · ')+'</small>','soft full hallRow')).join(''))
+   const pages=milestones().pages,volumes=Math.floor(pages/100)
+   const count=Math.max(1,Math.min(chronicle.length,volumes-9))
+   const selected=Number.isInteger(chapter)&&chapter>=0&&chapter<count?chapter:count-1
+   const [heading,text]=chronicle[selected]
+   return popup(title,art+'<p>'+volumes+' Bände · '+pages+' gelesene Seiten</p><div class="seg mode">'+
+     chronicle.map((part,i)=>b('openTreasure(6,'+i+')','Kapitel '+(i+1),'',i>=count?'disabled':'aria-pressed="'+(selected===i)+'"')).join('')+
+     '</div><h3 class="end">'+heading+'</h3><p>'+text+'</p>'+(count===chronicle.length?'':'<small>Noch '+((10+count)*100-pages)+' Seiten bis zum nächsten Kapitel.</small>'))
+ }
+ if(k!==2&&k!==7)return
+ const training=k===7
+ const note=training?'Die Runen über der Tür öffnen zufällige Übungsrätsel. Du kannst beliebig oft üben. Dein Tagesfortschritt und dein Gold bleiben gleich.':
+   'Die Kugel am Fenster hilft einmal täglich bei einem Zug. Wähle im Rätsel „Kristallhilfe“. Die normalen Tipps bleiben kostenlos.'
+ if(!unlocked)return popup(title,roomArt(currentRoom(),shownSun,false,k)+'<p>'+note+'</p>'+lock)
+ popup(title,'<p>'+note+'</p>'+(!training&&today().oracle?'<p>Heute schon genutzt. Morgen ist die Kugel wieder bereit.</p>':'')+
+   games.map(([name],i)=>'<h3>'+name+'</h3><div class="seg mode">'+difficulties.map((label,j)=>{
+     const id=i*3+j
+     return b('startCurioPuzzle('+id+','+training+')',label,'',!training&&paid(id)?'disabled':'')
+   }).join('')+'</div>').join(''))
+}
+function startCurioPuzzle(id,training){
+ if(!available(5,training?7:2)||!training&&paid(id))return
+ closePop()
+ play(id,training)
+}
